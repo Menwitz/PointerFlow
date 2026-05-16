@@ -90,6 +90,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 - `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
 - `fixtures/path_cases.json` defines deterministic short, medium, and long movement cases.
+- `scripts/run_checks.py` runs the local QA pipeline and writes `reports/checks/latest.json`.
 - `tests/` covers the pure motion generator, CLI, and SVG plotting without moving the real cursor.
 - `ROADMAP.md` tracks implementation tasks and acceptance checks.
 
@@ -132,6 +133,14 @@ swiftc mouse_mover.swift -o /tmp/mouse_mover_build_check
 ```
 
 More reporting commands will be added as the roadmap tasks are implemented.
+
+Run the local QA pipeline:
+
+```bash
+python3 scripts/run_checks.py
+```
+
+The pipeline compiles Python files, runs unit tests, checks dry-run output, writes an SVG plot report, build-checks the Swift reference file, and writes a JSON report to `reports/checks/latest.json`.
 
 ## Development Process
 

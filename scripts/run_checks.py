@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+REPORT_PATH = PROJECT_ROOT / "reports" / "checks" / "latest.json"
+PLOT_PATH = PROJECT_ROOT / "reports" / "checks" / "path.svg"
+
+
+def main() -> int:
+    report = {
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "project_root": str(PROJECT_ROOT),
+        "steps": [],
+    }
+
+    steps = [
+        (
+            "python_compile",
+            [
+                sys.executable,
+                "-m",
+                "py_compile",
+                "human_mouse.py",
+                "motion.py",
+                "plotting.py",
+                "macos_events.py",
+                "tests/test_motion.py",
+                "tests/test_cli.py",
+                "tests/test_plotting.py",
+                "tests/test_fixtures.py",
+            ],
+        ),
+        ("unit_tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
+        (
+            "dry_run",
+            [
+                sys.executable,
+                "human_mouse.py",
+                "dry-run",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+            ],
+        ),
+        (
+            "plot_report",
+            [
+                sys.executable,
+                "human_mouse.py",
+                "plot",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+                "--output",
+                str(PLOT_PATH),
+            ],
+        ),
+        ("swift_build_check", ["swiftc", "mouse_mover.swift", "-o", "/tmp/mouse_mover_build_check"]),
+    ]
+
+    success = True
+    for name, command in steps:
+        step_result = run_step(name, command)
+        report["steps"].append(step_result)
+        success = success and step_result["returncode"] == 0
+        print_step_summary(step_result)
+
+        if not success:
+            break
+
+    report["finished_at"] = datetime.now(timezone.utc).isoformat()
+    report["ok"] = success
+    write_report(report)
+    return 0 if success else 1
+
+
+def run_step(name: str, command: list[str]) -> dict[str, object]:
+    started = time.perf_counter()
+    completed = subprocess.run(
+        command,
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    elapsed = time.perf_counter() - started
+
+    # Capturing stdout and stderr in the report makes failed local checks
+    # inspectable without rerunning the whole pipeline.
+    return {
+        "name": name,
+        "command": command,
+        "returncode": completed.returncode,
+        "duration_seconds": round(elapsed, 3),
+        "stdout": completed.stdout,
+        "stderr": completed.stderr,
+    }
+
+
+def print_step_summary(step_result: dict[str, object]) -> None:
+    status = "ok" if step_result["returncode"] == 0 else "failed"
+    print(
+        f"{step_result['name']}: {status} "
+        f"({step_result['duration_seconds']}s)"
+    )
+
+
+def write_report(report: dict[str, object]) -> None:
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"report: {REPORT_PATH}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

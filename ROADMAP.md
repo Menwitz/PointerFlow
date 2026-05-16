@@ -228,7 +228,7 @@ The project needs a way to inspect generated movement before controlling the rea
 
 - [x] A path can be reviewed without moving the cursor.
 - [ ] Curve, drift, tremor, overshoot, and easing are visible in plots.
-- [ ] Visual samples make regressions easier to spot.
+- [x] Visual samples make regressions easier to spot.
 
 ## Milestone 11: Add Automated Tests
 
@@ -281,7 +281,7 @@ Make the project maintainable after the main behavior is implemented.
 ### Tasks
 
 - [ ] Add a clean project layout.
-- [ ] Add dependency documentation.
+- [x] Add dependency documentation.
 - [ ] Add a reproducible setup command.
 - [x] Add a reproducible test command.
 - [x] Add a reproducible visual verification command.
@@ -291,7 +291,7 @@ Make the project maintainable after the main behavior is implemented.
 ### Acceptance Checks
 
 - [x] A new user can install, run, test, and verify the project from documentation.
-- [ ] The motion engine can be tested independently.
+- [x] The motion engine can be tested independently.
 - [x] The macOS event posting layer is small and easy to audit.
 
 ## First Implementation Checklist
@@ -327,7 +327,7 @@ The roadmap is complete when:
 
 - [ ] The cursor moves smoothly and continuously.
 - [ ] Motion is visually human-like without excessive shaking.
-- [ ] Behavior is configurable through presets.
+- [x] Behavior is configurable through presets.
 - [x] The project has dry-run and plot verification.
 - [x] The core motion engine has automated tests.
-- [ ] Documentation explains setup, permissions, usage, verification, and stopping the script.
+- [x] Documentation explains setup, permissions, usage, verification, and stopping the script.
