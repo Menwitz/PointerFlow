@@ -103,7 +103,7 @@ current script entry point.
 - [x] `python3 human_mouse.py --help` still works during the compatibility
       period.
 - [x] Existing dry-run, plot, and run modes remain available.
-- [ ] `python3 scripts/run_checks.py` passes after packaging.
+- [x] `python3 scripts/run_checks.py` passes after packaging.
 
 ### Packaging Evidence
 
@@ -131,6 +131,8 @@ current script entry point.
   passes with Python 3.11 and installs the declared PyObjC dependency.
 - Installed `pointerflow dry-run`, `pointerflow plot`, and `pointerflow run
   --help` all pass in the temporary install venv.
+- Post-packaging `python3 scripts/run_checks.py` passes with compile, unit
+  tests, `pointerflow_help`, motion quality, dry-run, plot, and Swift build.
 
 ## Milestone 2: Add External Configuration
 
