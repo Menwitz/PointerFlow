@@ -85,7 +85,7 @@ current script entry point.
 
 ### Tasks
 
-- [ ] Add `pyproject.toml` with project metadata.
+- [x] Add `pyproject.toml` with project metadata.
 - [ ] Define a console script named `pointerflow`.
 - [ ] Move reusable CLI code into a package module, for example
       `pointerflow/cli.py`.
@@ -104,6 +104,12 @@ current script entry point.
       period.
 - [ ] Existing dry-run, plot, and run modes remain available.
 - [ ] `python3 scripts/run_checks.py` passes after packaging.
+
+### Packaging Evidence
+
+- `pyproject.toml` parses with `tomllib`.
+- `python3.11 -m pip wheel --no-deps . -w /private/tmp/pointerflow-wheel-check`
+  builds `pointerflow-0.1.0-py3-none-any.whl`.
 
 ## Milestone 2: Add External Configuration
 

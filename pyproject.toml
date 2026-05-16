@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pointerflow"
+version = "0.1.0"
+description = "macOS cursor motion lab for smooth, inspectable pointer paths"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pyobjc-framework-Quartz",
+]
+
+[tool.setuptools]
+py-modules = [
+  "human_mouse",
+  "idle",
+  "macos_events",
+  "motion",
+  "motion_quality",
+  "plotting",
+]

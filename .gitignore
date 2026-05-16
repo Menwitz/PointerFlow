@@ -6,5 +6,10 @@ __pycache__/
 *.build
 *.tmp
 
+# Python packaging artifacts are reproducible from pyproject.toml.
+build/
+dist/
+*.egg-info/
+
 # Generated path reports are reproducible from the CLI.
 reports/
