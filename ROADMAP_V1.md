@@ -102,7 +102,7 @@ current script entry point.
 - [x] `pointerflow --help` shows the branded CLI help.
 - [x] `python3 human_mouse.py --help` still works during the compatibility
       period.
-- [ ] Existing dry-run, plot, and run modes remain available.
+- [x] Existing dry-run, plot, and run modes remain available.
 - [ ] `python3 scripts/run_checks.py` passes after packaging.
 
 ### Packaging Evidence
@@ -129,6 +129,8 @@ current script entry point.
   editable install with `--no-deps`.
 - `/private/tmp/pointerflow-install-venv/bin/python -m pip install -e .`
   passes with Python 3.11 and installs the declared PyObjC dependency.
+- Installed `pointerflow dry-run`, `pointerflow plot`, and `pointerflow run
+  --help` all pass in the temporary install venv.
 
 ## Milestone 2: Add External Configuration
 
