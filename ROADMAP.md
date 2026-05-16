@@ -34,7 +34,7 @@ Use Python as the main implementation unless there is a specific reason to ship 
 - [x] Document the decision in `README.md`.
 - [ ] Keep only one primary executable path for normal usage.
 - [ ] Move experimental or legacy code into a clearly named location if it stays in the project.
-- [ ] Remove the compiled `mouse_mover` binary after a reproducible build path exists.
+- [x] Remove the compiled `mouse_mover` binary after a reproducible build path exists.
 
 ### Acceptance Checks
 
@@ -285,7 +285,7 @@ Make the project maintainable after the main behavior is implemented.
 - [x] Add a reproducible setup command.
 - [x] Add a reproducible test command.
 - [x] Add a reproducible visual verification command.
-- [ ] Remove stale binaries or generated files from source control.
+- [x] Remove stale binaries or generated files from source control.
 - [x] Keep platform-specific code clearly separated.
 
 ### Acceptance Checks
