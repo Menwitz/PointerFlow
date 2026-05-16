@@ -27,13 +27,24 @@ def random_target(bounds, margin):
     )
 
 
-def human_move(start_x, start_y, end_x, end_y, bounds, profile, event_poster, seed=None):
+def human_move(
+    start_x,
+    start_y,
+    end_x,
+    end_y,
+    bounds,
+    profile,
+    event_poster,
+    seed=None,
+    overshoot_probability=None,
+):
     path = generate_human_path(
         start=(start_x, start_y),
         end=(end_x, end_y),
         bounds=bounds,
         profile=profile,
         seed=seed,
+        overshoot_probability=overshoot_probability,
     )
 
     for sample in path:
@@ -91,6 +102,7 @@ def generate_path_from_args(args):
         bounds=args.bounds,
         profile=args.profile,
         seed=args.seed,
+        overshoot_probability=args.overshoot_probability,
     )
 
 
@@ -126,6 +138,7 @@ def run_real_cursor(args):
             args.profile,
             post_mouse_move,
             seed=args.seed,
+            overshoot_probability=args.overshoot_probability,
         )
 
         if args.target is not None:
@@ -145,6 +158,7 @@ def build_parser():
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)
+    run_parser.add_argument("--overshoot-probability", type=float, default=None)
 
     dry_run_parser = subparsers.add_parser(
         "dry-run",
@@ -165,6 +179,7 @@ def build_parser():
 def add_path_arguments(parser):
     parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--overshoot-probability", type=float, default=None)
     parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
     parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
     parser.add_argument(

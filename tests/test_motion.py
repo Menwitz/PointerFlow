@@ -62,6 +62,7 @@ class GenerateHumanPathTests(unittest.TestCase):
             bounds=(0.0, 0.0, 1440.0, 900.0),
             profile="normal",
             seed=4,
+            overshoot_probability=0.0,
         )
 
         duration = sum(sample.delay for sample in path)
@@ -76,6 +77,7 @@ class GenerateHumanPathTests(unittest.TestCase):
             bounds=(0.0, 0.0, 1440.0, 900.0),
             profile="normal",
             seed=12,
+            overshoot_probability=0.0,
         )
 
         progress_deltas = [
@@ -95,6 +97,42 @@ class GenerateHumanPathTests(unittest.TestCase):
                 end=(10.0, 10.0),
                 bounds=(0.0, 0.0, 100.0, 100.0),
                 profile="robot",
+            )
+
+    def test_overshoot_probability_zero_disables_overshoot(self):
+        path = generate_human_path(
+            start=(100.0, 100.0),
+            end=(500.0, 100.0),
+            bounds=(0.0, 0.0, 1000.0, 500.0),
+            profile="normal",
+            seed=5,
+            overshoot_probability=0.0,
+        )
+
+        self.assertLessEqual(max(sample.x for sample in path), 502.0)
+        self.assertEqual((path[-1].x, path[-1].y), (500.0, 100.0))
+
+    def test_overshoot_probability_one_forces_correction_leg(self):
+        path = generate_human_path(
+            start=(100.0, 100.0),
+            end=(500.0, 100.0),
+            bounds=(0.0, 0.0, 1000.0, 500.0),
+            profile="normal",
+            seed=5,
+            overshoot_probability=1.0,
+        )
+
+        self.assertGreater(max(sample.x for sample in path), 500.0)
+        self.assertEqual((path[-1].x, path[-1].y), (500.0, 100.0))
+
+    def test_invalid_overshoot_probability_is_rejected(self):
+        with self.assertRaises(ValueError):
+            generate_human_path(
+                start=(100.0, 100.0),
+                end=(500.0, 100.0),
+                bounds=(0.0, 0.0, 1000.0, 500.0),
+                profile="normal",
+                overshoot_probability=1.5,
             )
 
     def test_configured_profiles_generate_distinct_paths(self):

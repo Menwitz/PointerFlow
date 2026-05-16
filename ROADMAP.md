@@ -8,7 +8,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 
 - [x] Cursor moves through visible intermediate points instead of teleporting.
 - [x] Motion accelerates and decelerates naturally.
-- [ ] Paths include subtle curve, drift, tremor, and occasional correction.
+- [x] Paths include subtle curve, drift, tremor, and occasional correction.
 - [ ] Idle behavior looks like a person thinking or scanning, not a random screensaver.
 - [x] Motion settings are configurable and testable.
 - [x] Generated movement can be inspected visually before it controls the real cursor.
@@ -152,17 +152,17 @@ Imperfection should make the motion believable without making it look noisy or b
 - [x] Generate curved paths with distance-scaled control points.
 - [x] Add low-frequency drift along the path.
 - [x] Add very small high-frequency hand tremor.
-- [ ] Add occasional overshoot.
-- [ ] Add correction movement after overshoot.
+- [x] Add occasional overshoot.
+- [x] Add correction movement after overshoot.
 - [ ] Add occasional pre-move hesitation.
 - [x] Make imperfection intensity configurable.
 
 ### Acceptance Checks
 
-- [ ] Motion is imperfect but still purposeful.
+- [x] Motion is imperfect but still purposeful.
 - [ ] The cursor does not visibly vibrate.
-- [ ] Overshoot happens sometimes, not every time.
-- [ ] Correction movement looks small and natural.
+- [x] Overshoot happens sometimes, not every time.
+- [x] Correction movement looks small and natural.
 
 ## Milestone 8: Add Intentful Idle Behavior
 
@@ -198,7 +198,7 @@ Move hardcoded constants into configuration so behavior can be tuned without edi
 - [x] Add minimum and maximum movement duration settings.
 - [x] Add motion intensity setting.
 - [x] Add jitter intensity setting.
-- [ ] Add overshoot probability setting.
+- [x] Add overshoot probability setting.
 - [ ] Add idle pause range settings.
 - [ ] Add target region and avoid region settings.
 - [x] Add optional random seed support.
@@ -227,7 +227,7 @@ The project needs a way to inspect generated movement before controlling the rea
 ### Acceptance Checks
 
 - [x] A path can be reviewed without moving the cursor.
-- [ ] Curve, drift, tremor, overshoot, and easing are visible in plots.
+- [x] Curve, drift, tremor, overshoot, and easing are visible in plots.
 - [x] Visual samples make regressions easier to spot.
 
 ## Milestone 11: Add Automated Tests
@@ -242,7 +242,7 @@ Test the behavior that can be verified without macOS event posting.
 - [x] Add tests for duration range.
 - [x] Add tests for seeded reproducibility.
 - [x] Add tests for non-linear speed profile.
-- [ ] Add tests for overshoot probability boundaries.
+- [x] Add tests for overshoot probability boundaries.
 - [x] Add tests for config preset loading.
 
 ### Acceptance Checks

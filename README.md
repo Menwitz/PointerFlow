@@ -59,6 +59,12 @@ Write an SVG path report without moving the cursor:
 python3 human_mouse.py plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42 --output reports/path.svg
 ```
 
+Force overshoot in dry-run output when inspecting correction behavior:
+
+```bash
+python3 human_mouse.py dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --overshoot-probability 1 --seed 5
+```
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script.
@@ -78,6 +84,7 @@ The current Python implementation:
 - Generates a cubic Bezier curve between the start and target.
 - Applies a minimum-jerk speed curve for natural acceleration and deceleration.
 - Adds low-frequency drift and small tremor while preserving exact endpoints.
+- Occasionally overshoots the target and corrects back.
 - Returns timing data for each generated point.
 - Adds random idle pauses between movements.
 
@@ -108,10 +115,11 @@ path = generate_human_path(
     bounds=(0, 0, 1440, 900),
     profile="normal",
     seed=42,
+    overshoot_probability=0.0,
 )
 ```
 
-Each returned sample has `x`, `y`, `delay`, and `progress` values. That keeps movement math separate from cursor event posting and allows later dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
+Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoot_probability` when a caller needs deterministic correction behavior for tests or reports. Keeping movement math separate from cursor event posting allows dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
 
 ## Verification Commands
 

@@ -30,6 +30,8 @@ class MotionProfile:
     curve_strength: float
     drift_strength: float
     tremor_strength: float
+    overshoot_probability: float
+    overshoot_distance_range: tuple[float, float]
 
 
 PROFILES: Mapping[str, MotionProfile] = {
@@ -41,6 +43,8 @@ PROFILES: Mapping[str, MotionProfile] = {
         curve_strength=0.08,
         drift_strength=0.006,
         tremor_strength=0.25,
+        overshoot_probability=0.04,
+        overshoot_distance_range=(0.018, 0.035),
     ),
     "normal": MotionProfile(
         min_duration=0.16,
@@ -50,6 +54,8 @@ PROFILES: Mapping[str, MotionProfile] = {
         curve_strength=0.15,
         drift_strength=0.012,
         tremor_strength=0.55,
+        overshoot_probability=0.12,
+        overshoot_distance_range=(0.025, 0.055),
     ),
     "exaggerated": MotionProfile(
         min_duration=0.24,
@@ -59,6 +65,8 @@ PROFILES: Mapping[str, MotionProfile] = {
         curve_strength=0.24,
         drift_strength=0.020,
         tremor_strength=0.95,
+        overshoot_probability=0.22,
+        overshoot_distance_range=(0.035, 0.080),
     ),
 }
 
@@ -69,6 +77,7 @@ def generate_human_path(
     bounds: Bounds,
     profile: str = "normal",
     seed: int | None = None,
+    overshoot_probability: float | None = None,
 ) -> list[PathSample]:
     """Generate a human-like path from `start` to `end` inside screen bounds.
 
@@ -78,6 +87,10 @@ def generate_human_path(
     """
 
     motion_profile = _resolve_profile(profile)
+    overshoot_chance = _resolve_overshoot_probability(
+        motion_profile,
+        overshoot_probability,
+    )
     rng = random.Random(seed)
     start = _clamp_point(start, bounds)
     end = _clamp_point(end, bounds)
@@ -86,11 +99,49 @@ def generate_human_path(
     if distance == 0:
         return [PathSample(x=start[0], y=start[1], delay=0.0, progress=1.0)]
 
+    if rng.random() < overshoot_chance:
+        overshoot = _overshoot_point(start, end, bounds, distance, motion_profile, rng)
+        first_leg = _generate_segment(start, overshoot, bounds, motion_profile, rng)
+        correction_leg = _generate_segment(
+            overshoot,
+            end,
+            bounds,
+            motion_profile,
+            rng,
+            duration_scale=0.45,
+            imperfection_scale=0.35,
+        )
+        return first_leg[:-1] + correction_leg
+
+    return _generate_segment(start, end, bounds, motion_profile, rng)
+
+
+def _generate_segment(
+    start: Point,
+    end: Point,
+    bounds: Bounds,
+    motion_profile: MotionProfile,
+    rng: random.Random,
+    duration_scale: float = 1.0,
+    imperfection_scale: float = 1.0,
+) -> list[PathSample]:
+    distance = _distance(start, end)
+    if distance == 0:
+        return [PathSample(x=start[0], y=start[1], delay=0.0, progress=1.0)]
+
     duration = _duration_for_distance(distance, motion_profile, rng)
+    duration = max(duration * duration_scale, 0.06)
     sample_rate = rng.randint(*motion_profile.sample_rate_range)
     step_count = max(2, math.ceil(duration * sample_rate))
     delays = _normalized_delays(step_count, duration, rng)
-    control_1, control_2 = _control_points(start, end, distance, motion_profile, rng)
+    control_1, control_2 = _control_points(
+        start,
+        end,
+        distance,
+        motion_profile,
+        rng,
+        curve_scale=imperfection_scale,
+    )
     drift_phase = rng.uniform(0.0, math.tau)
     drift_frequency = rng.uniform(1.1, 2.4)
 
@@ -115,6 +166,7 @@ def generate_human_path(
                 drift_phase=drift_phase,
                 drift_frequency=drift_frequency,
                 rng=rng,
+                imperfection_scale=imperfection_scale,
             )
             x, y = _clamp_point((x, y), bounds)
 
@@ -131,6 +183,16 @@ def _resolve_profile(profile: str) -> MotionProfile:
     return PROFILES[profile]
 
 
+def _resolve_overshoot_probability(
+    profile: MotionProfile,
+    override: float | None,
+) -> float:
+    probability = profile.overshoot_probability if override is None else override
+    if probability < 0.0 or probability > 1.0:
+        raise ValueError("overshoot_probability must be between 0.0 and 1.0")
+    return probability
+
+
 def _distance(start: Point, end: Point) -> float:
     return math.hypot(end[0] - start[0], end[1] - start[1])
 
@@ -140,6 +202,28 @@ def _clamp_point(point: Point, bounds: Bounds) -> Point:
     return (
         min(max(point[0], min_x), max_x),
         min(max(point[1], min_y), max_y),
+    )
+
+
+def _overshoot_point(
+    start: Point,
+    end: Point,
+    bounds: Bounds,
+    distance: float,
+    profile: MotionProfile,
+    rng: random.Random,
+) -> Point:
+    dx = end[0] - start[0]
+    dy = end[1] - start[1]
+    unit_x = dx / distance
+    unit_y = dy / distance
+    overshoot_distance = distance * rng.uniform(*profile.overshoot_distance_range)
+    return _clamp_point(
+        (
+            end[0] + unit_x * overshoot_distance,
+            end[1] + unit_y * overshoot_distance,
+        ),
+        bounds,
     )
 
 
@@ -170,6 +254,7 @@ def _control_points(
     distance: float,
     profile: MotionProfile,
     rng: random.Random,
+    curve_scale: float = 1.0,
 ) -> tuple[Point, Point]:
     dx = end[0] - start[0]
     dy = end[1] - start[1]
@@ -179,7 +264,7 @@ def _control_points(
     normal_y = unit_x
 
     control_distance = distance * rng.uniform(0.24, 0.46)
-    bend = distance * profile.curve_strength * rng.uniform(-1.0, 1.0)
+    bend = distance * profile.curve_strength * curve_scale * rng.uniform(-1.0, 1.0)
     second_bend = bend * rng.uniform(0.35, 0.85)
 
     return (
@@ -224,6 +309,7 @@ def _apply_imperfection(
     drift_phase: float,
     drift_frequency: float,
     rng: random.Random,
+    imperfection_scale: float,
 ) -> Point:
     dx = end[0] - start[0]
     dy = end[1] - start[1]
@@ -240,10 +326,11 @@ def _apply_imperfection(
         math.sin(progress * math.tau * drift_frequency + drift_phase)
         * distance
         * profile.drift_strength
+        * imperfection_scale
         * endpoint_fade
     )
-    tremor_x = rng.gauss(0.0, profile.tremor_strength) * endpoint_fade
-    tremor_y = rng.gauss(0.0, profile.tremor_strength) * endpoint_fade
+    tremor_x = rng.gauss(0.0, profile.tremor_strength * imperfection_scale) * endpoint_fade
+    tremor_y = rng.gauss(0.0, profile.tremor_strength * imperfection_scale) * endpoint_fade
 
     return (
         point[0] + normal_x * drift + tremor_x,
