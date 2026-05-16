@@ -69,7 +69,7 @@ Make the movement algorithm testable without moving the real mouse.
 ### Tasks
 
 - [x] Create a motion/path generation module.
-- [ ] Create a macOS event posting module.
+- [x] Create a macOS event posting module.
 - [x] Keep the runtime loop separate from the path generator.
 - [x] Make the path generator return points and timing data.
 - [x] Add comments for non-obvious motion math and platform-specific calls.
@@ -286,13 +286,13 @@ Make the project maintainable after the main behavior is implemented.
 - [x] Add a reproducible test command.
 - [ ] Add a reproducible visual verification command.
 - [ ] Remove stale binaries or generated files from source control.
-- [ ] Keep platform-specific code clearly separated.
+- [x] Keep platform-specific code clearly separated.
 
 ### Acceptance Checks
 
 - [ ] A new user can install, run, test, and verify the project from documentation.
 - [ ] The motion engine can be tested independently.
-- [ ] The macOS event posting layer is small and easy to audit.
+- [x] The macOS event posting layer is small and easy to audit.
 
 ## First Implementation Checklist
 

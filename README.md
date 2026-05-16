@@ -64,6 +64,14 @@ The current Python implementation:
 
 The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable motion engine with real screen bounds, duration-based speed profiles, configurable imperfection, dry-run output, plots, and automated tests.
 
+## Project Layout
+
+- `human_mouse.py` runs the current movement loop.
+- `motion.py` generates reusable cursor paths and timing data.
+- `macos_events.py` posts generated points to the macOS HID event tap.
+- `tests/test_motion.py` covers the pure motion generator without moving the real cursor.
+- `ROADMAP.md` tracks implementation tasks and acceptance checks.
+
 ## Motion Generator API
 
 Use `generate_human_path()` when code needs cursor points without posting macOS events:
@@ -87,7 +95,7 @@ Each returned sample has `x`, `y`, `delay`, and `progress` values. That keeps mo
 Run a Python syntax check:
 
 ```bash
-python3 -m py_compile human_mouse.py motion.py
+python3 -m py_compile human_mouse.py motion.py macos_events.py
 ```
 
 Run automated tests:

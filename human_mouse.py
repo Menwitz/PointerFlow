@@ -1,23 +1,12 @@
 import random
 import time
-from Quartz.CoreGraphics import (
-    CGEventCreateMouseEvent,
-    CGEventPost,
-    kCGHIDEventTap,
-    kCGEventMouseMoved
-)
 
+from macos_events import post_mouse_move
 from motion import generate_human_path
 
 # Screen resolution (auto-detect is possible, but hardcoded is safer)
 SCREEN_WIDTH = 1440   # adjust to your Mac
 SCREEN_HEIGHT = 900
-
-def move_mouse(x, y):
-    # Quartz posts the generated point to the HID event tap so macOS treats it
-    # as cursor movement instead of only updating an internal coordinate.
-    event = CGEventCreateMouseEvent(None, kCGEventMouseMoved, (x, y), 0)
-    CGEventPost(kCGHIDEventTap, event)
 
 def human_move(start_x, start_y, end_x, end_y):
     path = generate_human_path(
@@ -28,7 +17,7 @@ def human_move(start_x, start_y, end_x, end_y):
     )
 
     for sample in path:
-        move_mouse(sample.x, sample.y)
+        post_mouse_move(sample.x, sample.y)
         time.sleep(sample.delay)
 
 def random_idle_behavior():
