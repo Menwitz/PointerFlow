@@ -1,0 +1,315 @@
+"""Command-line implementation for PointerFlow."""
+
+import argparse
+import random
+import sys
+import time
+
+from idle import choose_idle_action
+from motion import PROFILES, generate_human_path
+from plotting import render_path_svg
+
+SCREEN_MARGIN = 100
+DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
+DEFAULT_START = (120.0, 400.0)
+DEFAULT_TARGET = (900.0, 240.0)
+DEFAULT_PLOT_OUTPUT = "reports/path.svg"
+BRAND_NAME = "PointerFlow"
+BRAND_DESCRIPTION = "generate, inspect, and replay natural macOS cursor motion"
+
+
+def random_target(bounds, margin, rng, target_region=None, avoid_region=None):
+    target_bounds = _intersect_bounds(bounds, target_region or bounds)
+    min_x, min_y, max_x, max_y = target_bounds
+    width = max_x - min_x
+    height = max_y - min_y
+
+    # The margin keeps random targets away from display edges while still
+    # shrinking safely on unusually small screens.
+    safe_margin = min(margin, max(width / 2 - 1, 0), max(height / 2 - 1, 0))
+    for _ in range(32):
+        target = (
+            rng.uniform(min_x + safe_margin, max_x - safe_margin),
+            rng.uniform(min_y + safe_margin, max_y - safe_margin),
+        )
+        if avoid_region is None or not _point_in_bounds(target, avoid_region):
+            return target
+
+    return _nearest_region_edge(target, target_bounds, avoid_region)
+
+
+def _intersect_bounds(bounds, region):
+    min_x = max(bounds[0], region[0])
+    min_y = max(bounds[1], region[1])
+    max_x = min(bounds[2], region[2])
+    max_y = min(bounds[3], region[3])
+    if min_x >= max_x or min_y >= max_y:
+        raise ValueError("target region must overlap the display bounds")
+    return (min_x, min_y, max_x, max_y)
+
+
+def _point_in_bounds(point, bounds):
+    return bounds[0] <= point[0] <= bounds[2] and bounds[1] <= point[1] <= bounds[3]
+
+
+def _nearest_region_edge(point, target_bounds, avoid_region):
+    if avoid_region is None:
+        return point
+
+    candidates = [
+        (avoid_region[0] - 1, point[1]),
+        (avoid_region[2] + 1, point[1]),
+        (point[0], avoid_region[1] - 1),
+        (point[0], avoid_region[3] + 1),
+    ]
+    clamped = [_clamp_point(candidate, target_bounds) for candidate in candidates]
+    outside = [
+        candidate
+        for candidate in clamped
+        if not _point_in_bounds(candidate, avoid_region)
+    ]
+    return outside[0] if outside else _clamp_point(point, target_bounds)
+
+
+def _clamp_point(point, bounds):
+    return (
+        min(max(point[0], bounds[0]), bounds[2]),
+        min(max(point[1], bounds[1]), bounds[3]),
+    )
+
+
+def human_move(
+    start_x,
+    start_y,
+    end_x,
+    end_y,
+    bounds,
+    profile,
+    event_poster,
+    seed=None,
+    overshoot_probability=None,
+    hesitation_probability=None,
+    speed_scale=1.0,
+):
+    path = generate_human_path(
+        start=(start_x, start_y),
+        end=(end_x, end_y),
+        bounds=bounds,
+        profile=profile,
+        seed=seed,
+        overshoot_probability=overshoot_probability,
+        hesitation_probability=hesitation_probability,
+        speed_scale=speed_scale,
+    )
+
+    for sample in path:
+        event_poster(sample.x, sample.y)
+        time.sleep(sample.delay)
+
+
+def parse_point(value):
+    try:
+        x_text, y_text = value.split(",", 1)
+        return (float(x_text), float(y_text))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected point format x,y") from error
+
+
+def parse_bounds(value):
+    try:
+        parts = [float(part) for part in value.split(",")]
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected numeric bounds") from error
+
+    if len(parts) != 4:
+        raise argparse.ArgumentTypeError("expected bounds format min_x,min_y,max_x,max_y")
+
+    return tuple(parts)
+
+
+def print_dry_run(args):
+    path = generate_path_from_args(args)
+
+    print("index,x,y,delay,progress")
+    for index, sample in enumerate(path):
+        print(
+            f"{index},{sample.x:.3f},{sample.y:.3f},"
+            f"{sample.delay:.6f},{sample.progress:.6f}"
+        )
+
+
+def generate_path_from_args(args):
+    return generate_human_path(
+        start=args.start,
+        end=args.target,
+        bounds=args.bounds,
+        profile=args.profile,
+        seed=args.seed,
+        overshoot_probability=args.overshoot_probability,
+        hesitation_probability=args.hesitation_probability,
+        speed_scale=args.speed_scale,
+    )
+
+
+def write_plot(args):
+    path = generate_path_from_args(args)
+    output_path = render_path_svg(path, args.bounds, args.output)
+    print(output_path)
+
+
+def run_real_cursor(args):
+    # Importing Quartz lazily keeps dry-run and tests available on machines
+    # that have not installed PyObjC or granted Accessibility permission yet.
+    from macos_events import get_cursor_position, get_main_display_bounds, post_mouse_move
+
+    rng = random.Random(args.seed)
+
+    while True:
+        display_bounds = get_main_display_bounds()
+        current_x, current_y = get_cursor_position()
+
+        if args.target is None:
+            target_x, target_y = random_target(
+                display_bounds,
+                args.margin,
+                rng,
+                target_region=args.target_region,
+                avoid_region=args.avoid_region,
+            )
+        else:
+            target_x, target_y = args.target
+
+        human_move(
+            current_x,
+            current_y,
+            target_x,
+            target_y,
+            display_bounds,
+            args.profile,
+            post_mouse_move,
+            seed=args.seed,
+            overshoot_probability=args.overshoot_probability,
+            hesitation_probability=args.hesitation_probability,
+            speed_scale=args.speed_scale,
+        )
+
+        if args.target is not None:
+            return
+
+        idle_x, idle_y = get_cursor_position()
+        perform_idle_behavior(
+            idle_x,
+            idle_y,
+            display_bounds,
+            args.profile,
+            post_mouse_move,
+            rng,
+        )
+
+
+def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, rng):
+    action = choose_idle_action((current_x, current_y), bounds, rng=rng)
+
+    if action.target is not None:
+        human_move(
+            current_x,
+            current_y,
+            action.target[0],
+            action.target[1],
+            bounds,
+            profile,
+            event_poster,
+            overshoot_probability=0.0,
+            hesitation_probability=0.0,
+            speed_scale=1.0,
+        )
+
+    time.sleep(action.pause)
+
+
+def build_parser():
+    # Keep the product copy centralized so README, help text, and report
+    # branding can stay aligned as the CLI evolves.
+    parser = argparse.ArgumentParser(
+        description=f"{BRAND_NAME}: {BRAND_DESCRIPTION}.",
+        epilog="Inspect paths with dry-run or plot before replaying them on the real cursor.",
+    )
+    subparsers = parser.add_subparsers(dest="command")
+
+    run_parser = subparsers.add_parser(
+        "run",
+        help="replay generated samples through the real macOS cursor",
+    )
+    run_parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    run_parser.add_argument("--seed", type=int, default=None)
+    run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
+    run_parser.add_argument("--target", type=parse_point, default=None)
+    run_parser.add_argument("--target-region", type=parse_bounds, default=None)
+    run_parser.add_argument("--avoid-region", type=parse_bounds, default=None)
+    run_parser.add_argument("--overshoot-probability", type=float, default=None)
+    run_parser.add_argument("--hesitation-probability", type=float, default=None)
+    run_parser.add_argument("--speed-scale", type=float, default=1.0)
+
+    dry_run_parser = subparsers.add_parser(
+        "dry-run",
+        help="print generated path samples without moving the cursor",
+    )
+    add_path_arguments(dry_run_parser)
+
+    plot_parser = subparsers.add_parser(
+        "plot",
+        help="write an SVG path inspection report without moving the cursor",
+    )
+    add_path_arguments(plot_parser)
+    plot_parser.add_argument("--output", default=DEFAULT_PLOT_OUTPUT)
+
+    return parser
+
+
+def add_path_arguments(parser):
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--overshoot-probability", type=float, default=None)
+    parser.add_argument("--hesitation-probability", type=float, default=None)
+    parser.add_argument("--speed-scale", type=float, default=1.0)
+    parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
+    parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
+    parser.add_argument(
+        "--bounds",
+        type=parse_bounds,
+        default=DEFAULT_BOUNDS,
+        help="screen bounds as min_x,min_y,max_x,max_y",
+    )
+
+
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        argv = ["run"]
+
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command == "run":
+        run_real_cursor(args)
+    elif args.command == "dry-run":
+        print_dry_run(args)
+    elif args.command == "plot":
+        write_plot(args)
+    else:
+        parser.error(f"unknown command {args.command}")
+
+
+def run_cli(argv=None):
+    try:
+        main(argv)
+    except KeyboardInterrupt:
+        print("\nInterrupted by user.", file=sys.stderr)
+        return 130
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_cli(sys.argv[1:]))

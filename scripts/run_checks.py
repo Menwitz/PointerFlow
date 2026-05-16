@@ -28,6 +28,8 @@ def main() -> int:
                 "-m",
                 "py_compile",
                 "human_mouse.py",
+                "pointerflow/__init__.py",
+                "pointerflow/cli.py",
                 "motion.py",
                 "idle.py",
                 "motion_quality.py",

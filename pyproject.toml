@@ -13,9 +13,10 @@ dependencies = [
 ]
 
 [project.scripts]
-pointerflow = "human_mouse:run_cli"
+pointerflow = "pointerflow.cli:run_cli"
 
 [tool.setuptools]
+packages = ["pointerflow"]
 py-modules = [
   "human_mouse",
   "idle",
