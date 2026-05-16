@@ -1,8 +1,13 @@
+import contextlib
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
+
+import human_mouse
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +95,17 @@ class HumanMouseCliTests(unittest.TestCase):
         self.assertIn("<svg", svg)
         self.assertIn("<polyline", svg)
         self.assertIn("PointerFlow path inspection", svg)
+
+    def test_keyboard_interrupt_exits_without_traceback(self):
+        with mock.patch.object(human_mouse, "main", side_effect=KeyboardInterrupt):
+            stderr = io.StringIO()
+
+            with contextlib.redirect_stderr(stderr):
+                exit_code = human_mouse.run_cli(["run"])
+
+        self.assertEqual(exit_code, 130)
+        self.assertIn("Interrupted by user.", stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
 
 
 if __name__ == "__main__":

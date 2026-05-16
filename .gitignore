@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+.venv/
 
 # Local build outputs used for verification should not be committed.
 *.build

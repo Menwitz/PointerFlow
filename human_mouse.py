@@ -295,5 +295,15 @@ def main(argv=None):
         parser.error(f"unknown command {args.command}")
 
 
+def run_cli(argv=None):
+    try:
+        main(argv)
+    except KeyboardInterrupt:
+        print("\nInterrupted by user.", file=sys.stderr)
+        return 130
+
+    return 0
+
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    raise SystemExit(run_cli(sys.argv[1:]))
