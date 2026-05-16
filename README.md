@@ -33,13 +33,25 @@ Real cursor movement requires Accessibility access.
 
 ## Running The Current Prototype
 
-Run the Python prototype:
+Move the real cursor continuously:
 
 ```bash
-python3 human_mouse.py
+python3 human_mouse.py run
 ```
 
-The script runs continuously, reads the current cursor position before each movement, detects the main display bounds, and chooses random targets inside a screen margin.
+The script runs continuously, reads the current cursor position before each movement, detects the main display bounds, and chooses random targets inside a screen margin. Running `python3 human_mouse.py` without a command defaults to `run`.
+
+Move once to a specific target:
+
+```bash
+python3 human_mouse.py run --target 900,240
+```
+
+Print a generated path without moving the cursor:
+
+```bash
+python3 human_mouse.py dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
+```
 
 ## Stopping The Script
 
@@ -67,7 +79,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 
 ## Project Layout
 
-- `human_mouse.py` runs the current movement loop.
+- `human_mouse.py` provides the `run` and `dry-run` command-line modes.
 - `motion.py` generates reusable cursor paths and timing data.
 - `macos_events.py` posts generated points to the macOS HID event tap.
 - `tests/test_motion.py` covers the pure motion generator without moving the real cursor.
@@ -111,7 +123,7 @@ Build-check the Swift reference file without replacing the checked-in binary:
 swiftc mouse_mover.swift -o /tmp/mouse_mover_build_check
 ```
 
-Dry-run verification, plotting, and reporting commands will be added as the roadmap tasks are implemented.
+Plotting and reporting commands will be added as the roadmap tasks are implemented.
 
 ## Development Process
 

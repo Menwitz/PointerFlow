@@ -1,0 +1,59 @@
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+class HumanMouseCliTests(unittest.TestCase):
+    def run_cli(self, *arguments):
+        return subprocess.run(
+            [sys.executable, "human_mouse.py", *arguments],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+        )
+
+    def test_dry_run_prints_generated_path_without_quartz(self):
+        result = self.run_cli(
+            "dry-run",
+            "--start",
+            "120,400",
+            "--target",
+            "900,240",
+            "--bounds",
+            "0,0,1440,900",
+            "--profile",
+            "normal",
+            "--seed",
+            "42",
+        )
+
+        lines = result.stdout.strip().splitlines()
+
+        self.assertEqual(lines[0], "index,x,y,delay,progress")
+        self.assertGreater(len(lines), 2)
+        self.assertTrue(lines[1].startswith("0,120.000,400.000,"))
+        self.assertTrue(lines[-1].startswith(f"{len(lines) - 2},900.000,240.000,0.000000,"))
+
+    def test_help_documents_available_modes_and_options(self):
+        result = self.run_cli("--help")
+
+        self.assertIn("dry-run", result.stdout)
+        self.assertIn("run", result.stdout)
+
+        run_help = self.run_cli("run", "--help")
+        dry_run_help = self.run_cli("dry-run", "--help")
+
+        self.assertIn("--margin", run_help.stdout)
+        self.assertIn("--target", run_help.stdout)
+        self.assertIn("--profile", dry_run_help.stdout)
+        self.assertIn("--seed", dry_run_help.stdout)
+        self.assertIn("--target", dry_run_help.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

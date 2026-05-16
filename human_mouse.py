@@ -1,10 +1,14 @@
+import argparse
 import random
+import sys
 import time
 
-from macos_events import get_cursor_position, get_main_display_bounds, post_mouse_move
-from motion import generate_human_path
+from motion import PROFILES, generate_human_path
 
 SCREEN_MARGIN = 100
+DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
+DEFAULT_START = (120.0, 400.0)
+DEFAULT_TARGET = (900.0, 240.0)
 
 
 def random_target(bounds, margin):
@@ -21,17 +25,19 @@ def random_target(bounds, margin):
     )
 
 
-def human_move(start_x, start_y, end_x, end_y, bounds):
+def human_move(start_x, start_y, end_x, end_y, bounds, profile, event_poster, seed=None):
     path = generate_human_path(
         start=(start_x, start_y),
         end=(end_x, end_y),
         bounds=bounds,
-        profile="normal",
+        profile=profile,
+        seed=seed,
     )
 
     for sample in path:
-        post_mouse_move(sample.x, sample.y)
+        event_poster(sample.x, sample.y)
         time.sleep(sample.delay)
+
 
 def random_idle_behavior():
     """Simulates human pauses"""
@@ -44,14 +50,124 @@ def random_idle_behavior():
     else:
         time.sleep(random.uniform(10, 30)) # long pause
 
-def main():
+
+def parse_point(value):
+    try:
+        x_text, y_text = value.split(",", 1)
+        return (float(x_text), float(y_text))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected point format x,y") from error
+
+
+def parse_bounds(value):
+    try:
+        parts = [float(part) for part in value.split(",")]
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected numeric bounds") from error
+
+    if len(parts) != 4:
+        raise argparse.ArgumentTypeError("expected bounds format min_x,min_y,max_x,max_y")
+
+    return tuple(parts)
+
+
+def print_dry_run(args):
+    path = generate_human_path(
+        start=args.start,
+        end=args.target,
+        bounds=args.bounds,
+        profile=args.profile,
+        seed=args.seed,
+    )
+
+    print("index,x,y,delay,progress")
+    for index, sample in enumerate(path):
+        print(
+            f"{index},{sample.x:.3f},{sample.y:.3f},"
+            f"{sample.delay:.6f},{sample.progress:.6f}"
+        )
+
+
+def run_real_cursor(args):
+    # Importing Quartz lazily keeps dry-run and tests available on machines
+    # that have not installed PyObjC or granted Accessibility permission yet.
+    from macos_events import get_cursor_position, get_main_display_bounds, post_mouse_move
+
+    if args.seed is not None:
+        random.seed(args.seed)
+
     while True:
         display_bounds = get_main_display_bounds()
         current_x, current_y = get_cursor_position()
-        target_x, target_y = random_target(display_bounds, SCREEN_MARGIN)
 
-        human_move(current_x, current_y, target_x, target_y, display_bounds)
+        if args.target is None:
+            target_x, target_y = random_target(display_bounds, args.margin)
+        else:
+            target_x, target_y = args.target
+
+        human_move(
+            current_x,
+            current_y,
+            target_x,
+            target_y,
+            display_bounds,
+            args.profile,
+            post_mouse_move,
+            seed=args.seed,
+        )
+
+        if args.target is not None:
+            return
+
         random_idle_behavior()
 
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description="Generate or replay human-like macOS cursor movement."
+    )
+    subparsers = parser.add_subparsers(dest="command")
+
+    run_parser = subparsers.add_parser("run", help="move the real macOS cursor")
+    run_parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    run_parser.add_argument("--seed", type=int, default=None)
+    run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
+    run_parser.add_argument("--target", type=parse_point, default=None)
+
+    dry_run_parser = subparsers.add_parser(
+        "dry-run",
+        help="print generated path samples without moving the cursor",
+    )
+    dry_run_parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    dry_run_parser.add_argument("--seed", type=int, default=None)
+    dry_run_parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
+    dry_run_parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
+    dry_run_parser.add_argument(
+        "--bounds",
+        type=parse_bounds,
+        default=DEFAULT_BOUNDS,
+        help="screen bounds as min_x,min_y,max_x,max_y",
+    )
+
+    return parser
+
+
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        argv = ["run"]
+
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command == "run":
+        run_real_cursor(args)
+    elif args.command == "dry-run":
+        print_dry_run(args)
+    else:
+        parser.error(f"unknown command {args.command}")
+
+
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

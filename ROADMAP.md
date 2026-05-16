@@ -89,7 +89,7 @@ The engine should move from the real cursor position and respect real display bo
 - [x] Read the current cursor position before each move.
 - [x] Detect the active display bounds.
 - [x] Replace hardcoded `SCREEN_WIDTH` and `SCREEN_HEIGHT`.
-- [ ] Add configurable screen margins.
+- [x] Add configurable screen margins.
 - [x] Clamp generated points inside valid screen bounds.
 - [x] Handle manual user mouse movement between automated moves.
 
@@ -194,7 +194,7 @@ Move hardcoded constants into configuration so behavior can be tuned without edi
 
 - [x] Add a configuration object or file.
 - [x] Add `subtle`, `normal`, and `exaggerated` presets.
-- [ ] Add screen margin setting.
+- [x] Add screen margin setting.
 - [x] Add minimum and maximum movement duration settings.
 - [x] Add motion intensity setting.
 - [x] Add jitter intensity setting.
@@ -205,7 +205,7 @@ Move hardcoded constants into configuration so behavior can be tuned without edi
 
 ### Acceptance Checks
 
-- [ ] The user can adjust behavior without editing the algorithm.
+- [x] The user can adjust behavior without editing the algorithm.
 - [x] The same movement can be reproduced with a seed.
 - [x] Presets visibly change motion intensity.
 
@@ -215,8 +215,8 @@ The project needs a way to inspect generated movement before controlling the rea
 
 ### Tasks
 
-- [ ] Add a dry-run mode.
-- [ ] Print generated points and timings in dry-run mode.
+- [x] Add a dry-run mode.
+- [x] Print generated points and timings in dry-run mode.
 - [ ] Add a plotting script for generated paths.
 - [ ] Render path plots to image files.
 - [ ] Add sample fixtures for short movement.
@@ -226,7 +226,7 @@ The project needs a way to inspect generated movement before controlling the rea
 
 ### Acceptance Checks
 
-- [ ] A path can be reviewed without moving the cursor.
+- [x] A path can be reviewed without moving the cursor.
 - [ ] Curve, drift, tremor, overshoot, and easing are visible in plots.
 - [ ] Visual samples make regressions easier to spot.
 
@@ -258,21 +258,21 @@ The project should be easy to run with explicit modes and settings.
 
 ### Tasks
 
-- [ ] Add a CLI entry point.
-- [ ] Add `run` mode for real cursor movement.
-- [ ] Add `dry-run` mode for generated path output.
+- [x] Add a CLI entry point.
+- [x] Add `run` mode for real cursor movement.
+- [x] Add `dry-run` mode for generated path output.
 - [ ] Add `plot` mode for visual path output.
-- [ ] Add `--profile` option.
-- [ ] Add `--seed` option.
+- [x] Add `--profile` option.
+- [x] Add `--seed` option.
 - [ ] Add `--duration` or speed control option.
-- [ ] Add `--margin` option.
-- [ ] Add `--target` option for testing a specific destination.
+- [x] Add `--margin` option.
+- [x] Add `--target` option for testing a specific destination.
 
 ### Acceptance Checks
 
-- [ ] The project can be run without editing source files.
-- [ ] Dry-run and real movement use the same motion generator.
-- [ ] CLI help explains every option.
+- [x] The project can be run without editing source files.
+- [x] Dry-run and real movement use the same motion generator.
+- [x] CLI help explains every option.
 
 ## Milestone 13: Package And Clean Up
 
@@ -317,7 +317,7 @@ path = generate_human_path(
 - [x] Ensure every generated point stays inside bounds.
 - [x] Ensure progress uses non-linear speed.
 - [x] Add subtle curve and imperfection.
-- [ ] Add dry-run output.
+- [x] Add dry-run output.
 - [ ] Add one visual plot output.
 - [x] Add basic tests for start, end, bounds, and seed reproducibility.
 
