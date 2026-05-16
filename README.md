@@ -188,6 +188,12 @@ Run automated tests:
 python3 -m unittest discover -s tests
 ```
 
+Verify the packaged CLI after editable install:
+
+```bash
+pointerflow --help
+```
+
 Build-check the Swift reference file without replacing the checked-in binary:
 
 ```bash

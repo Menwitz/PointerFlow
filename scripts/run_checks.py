@@ -53,6 +53,10 @@ def main() -> int:
         ),
         ("unit_tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
         (
+            "pointerflow_help",
+            [sys.executable, "-m", "pointerflow.cli", "--help"],
+        ),
+        (
             "motion_quality_report",
             [sys.executable, "scripts/write_quality_report.py"],
         ),
