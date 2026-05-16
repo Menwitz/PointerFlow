@@ -19,7 +19,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [x] Project contains a Python prototype in `human_mouse.py`.
 - [x] Swift version uses `CGWarpMouseCursorPosition`, which makes the cursor jump instantly.
 - [x] Python version has an early Bezier curve, jitter, and idle pause prototype.
-- [ ] Project has a README with setup and usage instructions.
+- [x] Project has a README with setup and usage instructions.
 - [ ] Project has automated tests.
 - [ ] Project has visual path verification.
 - [ ] Project has configurable movement profiles.
@@ -30,17 +30,17 @@ Use Python as the main implementation unless there is a specific reason to ship 
 
 ### Tasks
 
-- [ ] Decide whether Python or Swift is the source of truth.
-- [ ] Document the decision in `README.md`.
+- [x] Decide whether Python or Swift is the source of truth.
+- [x] Document the decision in `README.md`.
 - [ ] Keep only one primary executable path for normal usage.
 - [ ] Move experimental or legacy code into a clearly named location if it stays in the project.
 - [ ] Remove the compiled `mouse_mover` binary after a reproducible build path exists.
 
 ### Acceptance Checks
 
-- [ ] A new developer can tell which file to run first.
-- [ ] There is no confusion between the Swift and Python implementations.
-- [ ] Runtime requirements are documented.
+- [x] A new developer can tell which file to run first.
+- [x] There is no confusion between the Swift and Python implementations.
+- [x] Runtime requirements are documented.
 
 ## Milestone 2: Add Project Documentation
 
@@ -48,19 +48,19 @@ Create basic project documentation before making the behavior more complex.
 
 ### Tasks
 
-- [ ] Create `README.md`.
-- [ ] Add a short project purpose section.
-- [ ] Add macOS Accessibility permission instructions.
-- [ ] Add install instructions.
-- [ ] Add run instructions.
-- [ ] Add safety notes explaining how to stop the process.
-- [ ] Add a short explanation of the motion model.
+- [x] Create `README.md`.
+- [x] Add a short project purpose section.
+- [x] Add macOS Accessibility permission instructions.
+- [x] Add install instructions.
+- [x] Add run instructions.
+- [x] Add safety notes explaining how to stop the process.
+- [x] Add a short explanation of the motion model.
 
 ### Acceptance Checks
 
-- [ ] The project can be set up from the README.
-- [ ] The user knows how to grant permissions.
-- [ ] The user knows how to stop the cursor mover safely.
+- [x] The project can be set up from the README.
+- [x] The user knows how to grant permissions.
+- [x] The user knows how to stop the cursor mover safely.
 
 ## Milestone 3: Split Motion Logic From macOS Event Posting
 
@@ -298,7 +298,7 @@ Make the project maintainable after the main behavior is implemented.
 
 Start here in the next coding pass.
 
-- [ ] Create `README.md`.
+- [x] Create `README.md`.
 - [ ] Create a reusable path generator.
 - [ ] Add this public shape:
 

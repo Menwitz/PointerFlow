@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+
+# Local build outputs used for verification should not be committed.
+*.build
+*.tmp
