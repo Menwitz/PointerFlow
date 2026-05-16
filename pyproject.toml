@@ -12,6 +12,9 @@ dependencies = [
   "pyobjc-framework-Quartz",
 ]
 
+[project.scripts]
+pointerflow = "human_mouse:run_cli"
+
 [tool.setuptools]
 py-modules = [
   "human_mouse",

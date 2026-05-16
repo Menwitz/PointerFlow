@@ -86,7 +86,7 @@ current script entry point.
 ### Tasks
 
 - [x] Add `pyproject.toml` with project metadata.
-- [ ] Define a console script named `pointerflow`.
+- [x] Define a console script named `pointerflow`.
 - [ ] Move reusable CLI code into a package module, for example
       `pointerflow/cli.py`.
 - [ ] Keep `human_mouse.py` as a compatibility shim that calls the packaged CLI.
@@ -110,6 +110,8 @@ current script entry point.
 - `pyproject.toml` parses with `tomllib`.
 - `python3.11 -m pip wheel --no-deps . -w /private/tmp/pointerflow-wheel-check`
   builds `pointerflow-0.1.0-py3-none-any.whl`.
+- `pointerflow = human_mouse:run_cli` appears in built wheel entry-points
+  metadata.
 
 ## Milestone 2: Add External Configuration
 
