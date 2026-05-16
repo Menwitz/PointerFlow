@@ -10,7 +10,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [x] Motion accelerates and decelerates naturally.
 - [ ] Paths include subtle curve, drift, tremor, and occasional correction.
 - [ ] Idle behavior looks like a person thinking or scanning, not a random screensaver.
-- [ ] Motion settings are configurable and testable.
+- [x] Motion settings are configurable and testable.
 - [ ] Generated movement can be inspected visually before it controls the real cursor.
 
 ## Current State
@@ -20,7 +20,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [x] Swift version uses `CGWarpMouseCursorPosition`, which makes the cursor jump instantly.
 - [x] Python version has an early Bezier curve, jitter, and idle pause prototype.
 - [x] Project has a README with setup and usage instructions.
-- [ ] Project has automated tests.
+- [x] Project has automated tests.
 - [ ] Project has visual path verification.
 - [x] Project has configurable movement profiles.
 
@@ -236,21 +236,21 @@ Test the behavior that can be verified without macOS event posting.
 
 ### Tasks
 
-- [ ] Add tests for path start position.
-- [ ] Add tests for path end position.
-- [ ] Add tests for screen bounds clamping.
-- [ ] Add tests for duration range.
-- [ ] Add tests for seeded reproducibility.
-- [ ] Add tests for non-linear speed profile.
+- [x] Add tests for path start position.
+- [x] Add tests for path end position.
+- [x] Add tests for screen bounds clamping.
+- [x] Add tests for duration range.
+- [x] Add tests for seeded reproducibility.
+- [x] Add tests for non-linear speed profile.
 - [ ] Add tests for overshoot probability boundaries.
-- [ ] Add tests for config preset loading.
+- [x] Add tests for config preset loading.
 
 ### Acceptance Checks
 
-- [ ] Tests can run without moving the real cursor.
-- [ ] Tests catch paths that leave the screen.
-- [ ] Tests catch paths that miss the target.
-- [ ] Tests catch broken preset configuration.
+- [x] Tests can run without moving the real cursor.
+- [x] Tests catch paths that leave the screen.
+- [x] Tests catch paths that miss the target.
+- [x] Tests catch broken preset configuration.
 
 ## Milestone 12: Add A CLI
 
@@ -283,7 +283,7 @@ Make the project maintainable after the main behavior is implemented.
 - [ ] Add a clean project layout.
 - [ ] Add dependency documentation.
 - [ ] Add a reproducible setup command.
-- [ ] Add a reproducible test command.
+- [x] Add a reproducible test command.
 - [ ] Add a reproducible visual verification command.
 - [ ] Remove stale binaries or generated files from source control.
 - [ ] Keep platform-specific code clearly separated.
@@ -319,7 +319,7 @@ path = generate_human_path(
 - [x] Add subtle curve and imperfection.
 - [ ] Add dry-run output.
 - [ ] Add one visual plot output.
-- [ ] Add basic tests for start, end, bounds, and seed reproducibility.
+- [x] Add basic tests for start, end, bounds, and seed reproducibility.
 
 ## Done Definition
 
@@ -329,5 +329,5 @@ The roadmap is complete when:
 - [ ] Motion is visually human-like without excessive shaking.
 - [ ] Behavior is configurable through presets.
 - [ ] The project has dry-run and plot verification.
-- [ ] The core motion engine has automated tests.
+- [x] The core motion engine has automated tests.
 - [ ] Documentation explains setup, permissions, usage, verification, and stopping the script.

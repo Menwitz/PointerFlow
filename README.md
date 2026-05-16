@@ -87,7 +87,13 @@ Each returned sample has `x`, `y`, `delay`, and `progress` values. That keeps mo
 Run a Python syntax check:
 
 ```bash
-python3 -m py_compile human_mouse.py
+python3 -m py_compile human_mouse.py motion.py
+```
+
+Run automated tests:
+
+```bash
+python3 -m unittest discover -s tests
 ```
 
 Build-check the Swift reference file without replacing the checked-in binary:
@@ -96,7 +102,7 @@ Build-check the Swift reference file without replacing the checked-in binary:
 swiftc mouse_mover.swift -o /tmp/mouse_mover_build_check
 ```
 
-Automated tests, dry-run verification, plotting, and reporting commands will be added as the roadmap tasks are implemented.
+Dry-run verification, plotting, and reporting commands will be added as the roadmap tasks are implemented.
 
 ## Development Process
 
