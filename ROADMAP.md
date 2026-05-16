@@ -6,8 +6,8 @@ Upgrade this project from simple cursor jumps into a visually believable human-l
 
 The target behavior is smooth, purposeful, imperfect motion:
 
-- [ ] Cursor moves through visible intermediate points instead of teleporting.
-- [ ] Motion accelerates and decelerates naturally.
+- [x] Cursor moves through visible intermediate points instead of teleporting.
+- [x] Motion accelerates and decelerates naturally.
 - [ ] Paths include subtle curve, drift, tremor, and occasional correction.
 - [ ] Idle behavior looks like a person thinking or scanning, not a random screensaver.
 - [ ] Motion settings are configurable and testable.
@@ -22,7 +22,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [x] Project has a README with setup and usage instructions.
 - [ ] Project has automated tests.
 - [ ] Project has visual path verification.
-- [ ] Project has configurable movement profiles.
+- [x] Project has configurable movement profiles.
 
 ## Milestone 1: Choose The Main Runtime
 
@@ -68,17 +68,17 @@ Make the movement algorithm testable without moving the real mouse.
 
 ### Tasks
 
-- [ ] Create a motion/path generation module.
+- [x] Create a motion/path generation module.
 - [ ] Create a macOS event posting module.
-- [ ] Keep the runtime loop separate from the path generator.
-- [ ] Make the path generator return points and timing data.
-- [ ] Add comments for non-obvious motion math and platform-specific calls.
+- [x] Keep the runtime loop separate from the path generator.
+- [x] Make the path generator return points and timing data.
+- [x] Add comments for non-obvious motion math and platform-specific calls.
 
 ### Acceptance Checks
 
-- [ ] Path generation can run without posting mouse events.
-- [ ] Event posting code is isolated from movement math.
-- [ ] The same generated path can be tested, plotted, or replayed.
+- [x] Path generation can run without posting mouse events.
+- [x] Event posting code is isolated from movement math.
+- [x] The same generated path can be tested, plotted, or replayed.
 
 ## Milestone 4: Read Real Cursor And Screen State
 
@@ -106,11 +106,11 @@ Every normal movement should be replayed as a sequence of intermediate cursor po
 
 ### Tasks
 
-- [ ] Generate intermediate points between start and target.
-- [ ] Post one mouse move event per generated point.
-- [ ] Use a frame interval instead of a fixed step count.
-- [ ] Support short, medium, and long movements.
-- [ ] Ensure the final event lands exactly on the target.
+- [x] Generate intermediate points between start and target.
+- [x] Post one mouse move event per generated point.
+- [x] Use a frame interval instead of a fixed step count.
+- [x] Support short, medium, and long movements.
+- [x] Ensure the final event lands exactly on the target.
 
 ### Acceptance Checks
 
@@ -124,11 +124,11 @@ Human movement usually accelerates, reaches a peak, then slows near the destinat
 
 ### Tasks
 
-- [ ] Replace linear progress with an easing or minimum-jerk curve.
-- [ ] Scale movement duration by distance.
-- [ ] Add a configurable speed range.
-- [ ] Add subtle per-step timing variation.
-- [ ] Keep timing variation small enough that motion remains smooth.
+- [x] Replace linear progress with an easing or minimum-jerk curve.
+- [x] Scale movement duration by distance.
+- [x] Add a configurable speed range.
+- [x] Add subtle per-step timing variation.
+- [x] Keep timing variation small enough that motion remains smooth.
 
 ### Suggested Timing Targets
 
@@ -149,13 +149,13 @@ Imperfection should make the motion believable without making it look noisy or b
 
 ### Tasks
 
-- [ ] Generate curved paths with distance-scaled control points.
-- [ ] Add low-frequency drift along the path.
-- [ ] Add very small high-frequency hand tremor.
+- [x] Generate curved paths with distance-scaled control points.
+- [x] Add low-frequency drift along the path.
+- [x] Add very small high-frequency hand tremor.
 - [ ] Add occasional overshoot.
 - [ ] Add correction movement after overshoot.
 - [ ] Add occasional pre-move hesitation.
-- [ ] Make imperfection intensity configurable.
+- [x] Make imperfection intensity configurable.
 
 ### Acceptance Checks
 
@@ -192,22 +192,22 @@ Move hardcoded constants into configuration so behavior can be tuned without edi
 
 ### Tasks
 
-- [ ] Add a configuration object or file.
-- [ ] Add `subtle`, `normal`, and `exaggerated` presets.
+- [x] Add a configuration object or file.
+- [x] Add `subtle`, `normal`, and `exaggerated` presets.
 - [ ] Add screen margin setting.
-- [ ] Add minimum and maximum movement duration settings.
-- [ ] Add motion intensity setting.
-- [ ] Add jitter intensity setting.
+- [x] Add minimum and maximum movement duration settings.
+- [x] Add motion intensity setting.
+- [x] Add jitter intensity setting.
 - [ ] Add overshoot probability setting.
 - [ ] Add idle pause range settings.
 - [ ] Add target region and avoid region settings.
-- [ ] Add optional random seed support.
+- [x] Add optional random seed support.
 
 ### Acceptance Checks
 
 - [ ] The user can adjust behavior without editing the algorithm.
-- [ ] The same movement can be reproduced with a seed.
-- [ ] Presets visibly change motion intensity.
+- [x] The same movement can be reproduced with a seed.
+- [x] Presets visibly change motion intensity.
 
 ## Milestone 10: Add Dry Run And Visual Verification
 
@@ -299,8 +299,8 @@ Make the project maintainable after the main behavior is implemented.
 Start here in the next coding pass.
 
 - [x] Create `README.md`.
-- [ ] Create a reusable path generator.
-- [ ] Add this public shape:
+- [x] Create a reusable path generator.
+- [x] Add this public shape:
 
 ```python
 path = generate_human_path(
@@ -312,11 +312,11 @@ path = generate_human_path(
 )
 ```
 
-- [ ] Ensure the generated path starts at the exact start point.
-- [ ] Ensure the generated path ends at the exact target point.
-- [ ] Ensure every generated point stays inside bounds.
-- [ ] Ensure progress uses non-linear speed.
-- [ ] Add subtle curve and imperfection.
+- [x] Ensure the generated path starts at the exact start point.
+- [x] Ensure the generated path ends at the exact target point.
+- [x] Ensure every generated point stays inside bounds.
+- [x] Ensure progress uses non-linear speed.
+- [x] Add subtle curve and imperfection.
 - [ ] Add dry-run output.
 - [ ] Add one visual plot output.
 - [ ] Add basic tests for start, end, bounds, and seed reproducibility.

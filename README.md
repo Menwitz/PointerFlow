@@ -53,14 +53,34 @@ pkill -f human_mouse.py
 
 ## Current Motion Model
 
-The current Python prototype:
+The current Python implementation:
 
+- Uses `motion.generate_human_path()` to create a reusable path before moving the cursor.
 - Generates a cubic Bezier curve between the start and target.
-- Adds small random jitter to each point.
-- Adds variable sleep time between cursor events.
+- Applies a minimum-jerk speed curve for natural acceleration and deceleration.
+- Adds low-frequency drift and small tremor while preserving exact endpoints.
+- Returns timing data for each generated point.
 - Adds random idle pauses between movements.
 
 The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable motion engine with real screen bounds, duration-based speed profiles, configurable imperfection, dry-run output, plots, and automated tests.
+
+## Motion Generator API
+
+Use `generate_human_path()` when code needs cursor points without posting macOS events:
+
+```python
+from motion import generate_human_path
+
+path = generate_human_path(
+    start=(120, 400),
+    end=(900, 240),
+    bounds=(0, 0, 1440, 900),
+    profile="normal",
+    seed=42,
+)
+```
+
+Each returned sample has `x`, `y`, `delay`, and `progress` values. That keeps movement math separate from cursor event posting and allows later dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
 
 ## Verification Commands
 
