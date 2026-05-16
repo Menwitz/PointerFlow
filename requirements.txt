@@ -1,0 +1,2 @@
+# Quartz bindings used by the macOS event-posting runtime.
+pyobjc-framework-Quartz

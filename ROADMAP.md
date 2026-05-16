@@ -282,7 +282,7 @@ Make the project maintainable after the main behavior is implemented.
 
 - [ ] Add a clean project layout.
 - [x] Add dependency documentation.
-- [ ] Add a reproducible setup command.
+- [x] Add a reproducible setup command.
 - [x] Add a reproducible test command.
 - [x] Add a reproducible visual verification command.
 - [ ] Remove stale binaries or generated files from source control.

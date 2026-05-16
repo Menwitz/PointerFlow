@@ -15,10 +15,10 @@ The Python prototype in `human_mouse.py` already contains Bezier paths, timing v
 - PyObjC with Quartz bindings for real cursor movement
 - macOS Accessibility permission for the terminal or app running the script
 
-Install the Python dependency when it is missing:
+Install Python dependencies:
 
 ```bash
-python3 -m pip install pyobjc-framework-Quartz
+python3 -m pip install -r requirements.txt
 ```
 
 ## macOS Accessibility Permission
@@ -90,6 +90,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 - `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
 - `fixtures/path_cases.json` defines deterministic short, medium, and long movement cases.
+- `requirements.txt` lists Python runtime dependencies.
 - `scripts/run_checks.py` runs the local QA pipeline and writes `reports/checks/latest.json`.
 - `tests/` covers the pure motion generator, CLI, and SVG plotting without moving the real cursor.
 - `ROADMAP.md` tracks implementation tasks and acceptance checks.

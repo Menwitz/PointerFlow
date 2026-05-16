@@ -35,6 +35,7 @@ def main() -> int:
                 "tests/test_cli.py",
                 "tests/test_plotting.py",
                 "tests/test_fixtures.py",
+                "scripts/run_checks.py",
             ],
         ),
         ("unit_tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
