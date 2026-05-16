@@ -5,9 +5,9 @@ import random
 import sys
 import time
 
-from idle import choose_idle_action
-from motion import PROFILES, generate_human_path
-from plotting import render_path_svg
+from pointerflow.idle import choose_idle_action
+from pointerflow.motion import PROFILES, generate_human_path
+from pointerflow.plotting import render_path_svg
 
 SCREEN_MARGIN = 100
 DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
@@ -160,7 +160,11 @@ def write_plot(args):
 def run_real_cursor(args):
     # Importing Quartz lazily keeps dry-run and tests available on machines
     # that have not installed PyObjC or granted Accessibility permission yet.
-    from macos_events import get_cursor_position, get_main_display_bounds, post_mouse_move
+    from pointerflow.macos_events import (
+        get_cursor_position,
+        get_main_display_bounds,
+        post_mouse_move,
+    )
 
     rng = random.Random(args.seed)
 

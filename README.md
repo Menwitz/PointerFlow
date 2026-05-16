@@ -124,13 +124,21 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 
 ## Project Layout
 
-- `human_mouse.py` provides the `run`, `dry-run`, and `plot` command-line modes.
+- `pointerflow/cli.py` provides the packaged `run`, `dry-run`, and `plot`
+  command-line modes.
+- `human_mouse.py` remains as a compatibility shim for the historical script
+  entry point.
 - `BRANDING.md` documents the working product name, voice, terminology, and visual direction.
-- `motion.py` generates reusable cursor paths and timing data.
-- `motion_quality.py` measures continuity, timing, endpoint accuracy, and vibration risk.
-- `idle.py` chooses pause, hover, reposition, and scan actions between movements.
-- `plotting.py` writes SVG reports for visual path inspection.
-- `macos_events.py` posts generated points to the macOS HID event tap.
+- `pointerflow/motion.py` generates reusable cursor paths and timing data.
+- `pointerflow/motion_quality.py` measures continuity, timing, endpoint
+  accuracy, and vibration risk.
+- `pointerflow/idle.py` chooses pause, hover, reposition, and scan actions
+  between movements.
+- `pointerflow/plotting.py` writes SVG reports for visual path inspection.
+- `pointerflow/macos_events.py` posts generated points to the macOS HID event
+  tap.
+- Top-level `motion.py`, `motion_quality.py`, `idle.py`, `plotting.py`, and
+  `macos_events.py` are compatibility shims for existing imports.
 - `fixtures/path_cases.json` defines deterministic short, medium, and long movement cases.
 - `legacy/mouse_mover.swift` preserves the original Swift reference mover.
 - `requirements.txt` lists Python runtime dependencies.

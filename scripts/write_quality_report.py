@@ -9,8 +9,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from motion import generate_human_path
-from motion_quality import analyze_path_quality
+from pointerflow.motion import generate_human_path
+from pointerflow.motion_quality import analyze_path_quality
 
 FIXTURE_PATH = PROJECT_ROOT / "fixtures" / "path_cases.json"
 REPORT_PATH = PROJECT_ROOT / "reports" / "checks" / "motion_quality.json"
