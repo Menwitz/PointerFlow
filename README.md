@@ -1,12 +1,25 @@
-# Human Mouse Motion Simulator
+# PointerFlow
 
-This project experiments with macOS cursor movement that looks visually smooth and human-like. The current goal is to replace simple point-to-point cursor jumps with purposeful, imperfect motion that can be tested before it controls the real mouse.
+PointerFlow is a macOS cursor motion lab for smooth, inspectable pointer paths.
+It replaces point-to-point cursor jumps with purposeful, imperfect motion that
+can be tested, plotted, and reviewed before it controls the real pointer.
+
+## Brand Direction
+
+PointerFlow should read as an engineering tool, not a cursor bot. Public copy
+should emphasize natural cursor motion, path inspection, configurable profiles,
+and safe replay of generated samples. See `BRANDING.md` for the working brand
+guide, terminology, and visual direction.
 
 ## Runtime Decision
 
 Python is the source of truth for the next implementation phase.
 
-The Python prototype in `human_mouse.py` already contains Bezier paths, timing variation, and idle pauses, so it is the fastest place to evolve the motion model. The Swift file in `legacy/` is kept as a small macOS reference implementation for now, but normal development should happen in Python until a native binary is required.
+The Python implementation in `human_mouse.py` already contains Bezier paths,
+timing variation, and idle pauses, so it is the fastest place to evolve the
+motion model. The Swift file in `legacy/` is kept as a small macOS reference
+implementation for now, but normal development should happen in Python until a
+native binary is required.
 
 ## Requirements
 
@@ -95,7 +108,7 @@ pkill -f human_mouse.py
 
 ## Current Motion Model
 
-The current Python implementation:
+The current PointerFlow implementation:
 
 - Uses `motion.generate_human_path()` to create a reusable path before moving the cursor.
 - Reads the current cursor position and main display bounds through `macos_events.py`.
@@ -112,6 +125,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 ## Project Layout
 
 - `human_mouse.py` provides the `run`, `dry-run`, and `plot` command-line modes.
+- `BRANDING.md` documents the working product name, voice, terminology, and visual direction.
 - `motion.py` generates reusable cursor paths and timing data.
 - `motion_quality.py` measures continuity, timing, endpoint accuracy, and vibration risk.
 - `idle.py` chooses pause, hover, reposition, and scan actions between movements.

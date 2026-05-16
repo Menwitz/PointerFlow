@@ -43,6 +43,7 @@ class HumanMouseCliTests(unittest.TestCase):
     def test_help_documents_available_modes_and_options(self):
         result = self.run_cli("--help")
 
+        self.assertIn("PointerFlow", result.stdout)
         self.assertIn("dry-run", result.stdout)
         self.assertIn("plot", result.stdout)
         self.assertIn("run", result.stdout)
@@ -88,6 +89,7 @@ class HumanMouseCliTests(unittest.TestCase):
         self.assertIn(str(output_path), result.stdout)
         self.assertIn("<svg", svg)
         self.assertIn("<polyline", svg)
+        self.assertIn("PointerFlow path inspection", svg)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,8 @@ DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
 DEFAULT_START = (120.0, 400.0)
 DEFAULT_TARGET = (900.0, 240.0)
 DEFAULT_PLOT_OUTPUT = "reports/path.svg"
+BRAND_NAME = "PointerFlow"
+BRAND_DESCRIPTION = "generate, inspect, and replay natural macOS cursor motion"
 
 
 def random_target(bounds, margin, rng, target_region=None, avoid_region=None):
@@ -220,12 +222,18 @@ def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, r
 
 
 def build_parser():
+    # Keep the product copy centralized so README, help text, and report
+    # branding can stay aligned as the CLI evolves.
     parser = argparse.ArgumentParser(
-        description="Generate or replay human-like macOS cursor movement."
+        description=f"{BRAND_NAME}: {BRAND_DESCRIPTION}.",
+        epilog="Inspect paths with dry-run or plot before replaying them on the real cursor.",
     )
     subparsers = parser.add_subparsers(dest="command")
 
-    run_parser = subparsers.add_parser("run", help="move the real macOS cursor")
+    run_parser = subparsers.add_parser(
+        "run",
+        help="replay generated samples through the real macOS cursor",
+    )
     run_parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
@@ -244,7 +252,7 @@ def build_parser():
 
     plot_parser = subparsers.add_parser(
         "plot",
-        help="write an SVG path report without moving the cursor",
+        help="write an SVG path inspection report without moving the cursor",
     )
     add_path_arguments(plot_parser)
     plot_parser.add_argument("--output", default=DEFAULT_PLOT_OUTPUT)
