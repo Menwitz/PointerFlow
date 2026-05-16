@@ -98,7 +98,7 @@ current script entry point.
 
 ### Acceptance Checks
 
-- [ ] `python3 -m pip install -e .` works from a fresh checkout.
+- [x] `python3 -m pip install -e .` works from a fresh checkout.
 - [ ] `pointerflow --help` shows the branded CLI help.
 - [ ] `python3 human_mouse.py --help` still works during the compatibility
       period.
@@ -127,6 +127,8 @@ current script entry point.
   `README.md` documents `pointerflow --help` after editable install.
 - `/private/tmp/pointerflow-smoke-venv/bin/pointerflow --help` passes after
   editable install with `--no-deps`.
+- `/private/tmp/pointerflow-install-venv/bin/python -m pip install -e .`
+  passes with Python 3.11 and installs the declared PyObjC dependency.
 
 ## Milestone 2: Add External Configuration
 
