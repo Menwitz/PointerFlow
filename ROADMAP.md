@@ -264,7 +264,7 @@ The project should be easy to run with explicit modes and settings.
 - [x] Add `plot` mode for visual path output.
 - [x] Add `--profile` option.
 - [x] Add `--seed` option.
-- [ ] Add `--duration` or speed control option.
+- [x] Add `--duration` or speed control option.
 - [x] Add `--margin` option.
 - [x] Add `--target` option for testing a specific destination.
 

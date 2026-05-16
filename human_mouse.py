@@ -39,6 +39,7 @@ def human_move(
     seed=None,
     overshoot_probability=None,
     hesitation_probability=None,
+    speed_scale=1.0,
 ):
     path = generate_human_path(
         start=(start_x, start_y),
@@ -48,6 +49,7 @@ def human_move(
         seed=seed,
         overshoot_probability=overshoot_probability,
         hesitation_probability=hesitation_probability,
+        speed_scale=speed_scale,
     )
 
     for sample in path:
@@ -95,6 +97,7 @@ def generate_path_from_args(args):
         seed=args.seed,
         overshoot_probability=args.overshoot_probability,
         hesitation_probability=args.hesitation_probability,
+        speed_scale=args.speed_scale,
     )
 
 
@@ -131,6 +134,7 @@ def run_real_cursor(args):
             seed=args.seed,
             overshoot_probability=args.overshoot_probability,
             hesitation_probability=args.hesitation_probability,
+            speed_scale=args.speed_scale,
         )
 
         if args.target is not None:
@@ -161,6 +165,7 @@ def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, r
             event_poster,
             overshoot_probability=0.0,
             hesitation_probability=0.0,
+            speed_scale=1.0,
         )
 
     time.sleep(action.pause)
@@ -179,6 +184,7 @@ def build_parser():
     run_parser.add_argument("--target", type=parse_point, default=None)
     run_parser.add_argument("--overshoot-probability", type=float, default=None)
     run_parser.add_argument("--hesitation-probability", type=float, default=None)
+    run_parser.add_argument("--speed-scale", type=float, default=1.0)
 
     dry_run_parser = subparsers.add_parser(
         "dry-run",
@@ -201,6 +207,7 @@ def add_path_arguments(parser):
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--overshoot-probability", type=float, default=None)
     parser.add_argument("--hesitation-probability", type=float, default=None)
+    parser.add_argument("--speed-scale", type=float, default=1.0)
     parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
     parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
     parser.add_argument(

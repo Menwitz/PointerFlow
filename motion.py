@@ -87,6 +87,7 @@ def generate_human_path(
     seed: int | None = None,
     overshoot_probability: float | None = None,
     hesitation_probability: float | None = None,
+    speed_scale: float = 1.0,
 ) -> list[PathSample]:
     """Generate a human-like path from `start` to `end` inside screen bounds.
 
@@ -104,6 +105,7 @@ def generate_human_path(
         motion_profile,
         hesitation_probability,
     )
+    _validate_speed_scale(speed_scale)
     rng = random.Random(seed)
     start = _clamp_point(start, bounds)
     end = _clamp_point(end, bounds)
@@ -114,7 +116,14 @@ def generate_human_path(
 
     if rng.random() < overshoot_chance:
         overshoot = _overshoot_point(start, end, bounds, distance, motion_profile, rng)
-        first_leg = _generate_segment(start, overshoot, bounds, motion_profile, rng)
+        first_leg = _generate_segment(
+            start,
+            overshoot,
+            bounds,
+            motion_profile,
+            rng,
+            speed_scale=speed_scale,
+        )
         correction_leg = _generate_segment(
             overshoot,
             end,
@@ -123,6 +132,7 @@ def generate_human_path(
             rng,
             duration_scale=0.45,
             imperfection_scale=0.35,
+            speed_scale=speed_scale,
         )
         return _apply_pre_move_hesitation(
             first_leg[:-1] + correction_leg,
@@ -132,7 +142,14 @@ def generate_human_path(
         )
 
     return _apply_pre_move_hesitation(
-        _generate_segment(start, end, bounds, motion_profile, rng),
+        _generate_segment(
+            start,
+            end,
+            bounds,
+            motion_profile,
+            rng,
+            speed_scale=speed_scale,
+        ),
         motion_profile,
         rng,
         hesitation_chance,
@@ -147,12 +164,14 @@ def _generate_segment(
     rng: random.Random,
     duration_scale: float = 1.0,
     imperfection_scale: float = 1.0,
+    speed_scale: float = 1.0,
 ) -> list[PathSample]:
     distance = _distance(start, end)
     if distance == 0:
         return [PathSample(x=start[0], y=start[1], delay=0.0, progress=1.0)]
 
     duration = _duration_for_distance(distance, motion_profile, rng)
+    duration = duration / speed_scale
     duration = max(duration * duration_scale, 0.06)
     sample_rate = rng.randint(*motion_profile.sample_rate_range)
     step_count = max(2, math.ceil(duration * sample_rate))
@@ -224,6 +243,11 @@ def _resolve_hesitation_probability(
     if probability < 0.0 or probability > 1.0:
         raise ValueError("hesitation_probability must be between 0.0 and 1.0")
     return probability
+
+
+def _validate_speed_scale(speed_scale: float) -> None:
+    if speed_scale <= 0.0:
+        raise ValueError("speed_scale must be greater than 0.0")
 
 
 def _apply_pre_move_hesitation(

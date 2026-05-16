@@ -57,6 +57,7 @@ class HumanMouseCliTests(unittest.TestCase):
         self.assertIn("--seed", dry_run_help.stdout)
         self.assertIn("--overshoot-probability", dry_run_help.stdout)
         self.assertIn("--hesitation-probability", dry_run_help.stdout)
+        self.assertIn("--speed-scale", dry_run_help.stdout)
         self.assertIn("--target", dry_run_help.stdout)
         self.assertIn("--output", plot_help.stdout)
 

@@ -71,6 +71,12 @@ Force an initial hesitation before movement:
 python3 human_mouse.py dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --hesitation-probability 1 --seed 5
 ```
 
+Scale movement speed for inspection:
+
+```bash
+python3 human_mouse.py dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --speed-scale 1.5 --seed 42
+```
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script.
@@ -125,10 +131,11 @@ path = generate_human_path(
     seed=42,
     overshoot_probability=0.0,
     hesitation_probability=0.0,
+    speed_scale=1.0,
 )
 ```
 
-Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoot_probability` or `hesitation_probability` when a caller needs deterministic correction or hesitation behavior for tests and reports. Keeping movement math separate from cursor event posting allows dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
+Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoot_probability`, `hesitation_probability`, or `speed_scale` when a caller needs deterministic correction, hesitation, or timing behavior for tests and reports. Keeping movement math separate from cursor event posting allows dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
 
 ## Verification Commands
 

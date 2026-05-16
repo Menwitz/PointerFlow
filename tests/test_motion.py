@@ -173,6 +173,43 @@ class GenerateHumanPathTests(unittest.TestCase):
                 hesitation_probability=-0.2,
             )
 
+    def test_speed_scale_reduces_total_duration(self):
+        normal_path = generate_human_path(
+            start=(100.0, 100.0),
+            end=(1300.0, 780.0),
+            bounds=(0.0, 0.0, 1440.0, 900.0),
+            profile="normal",
+            seed=8,
+            overshoot_probability=0.0,
+            hesitation_probability=0.0,
+            speed_scale=1.0,
+        )
+        faster_path = generate_human_path(
+            start=(100.0, 100.0),
+            end=(1300.0, 780.0),
+            bounds=(0.0, 0.0, 1440.0, 900.0),
+            profile="normal",
+            seed=8,
+            overshoot_probability=0.0,
+            hesitation_probability=0.0,
+            speed_scale=2.0,
+        )
+
+        self.assertLess(
+            sum(sample.delay for sample in faster_path),
+            sum(sample.delay for sample in normal_path),
+        )
+
+    def test_invalid_speed_scale_is_rejected(self):
+        with self.assertRaises(ValueError):
+            generate_human_path(
+                start=(100.0, 100.0),
+                end=(500.0, 100.0),
+                bounds=(0.0, 0.0, 1000.0, 500.0),
+                profile="normal",
+                speed_scale=0.0,
+            )
+
     def test_configured_profiles_generate_distinct_paths(self):
         paths_by_profile = {
             profile_name: generate_human_path(
