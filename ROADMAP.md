@@ -200,7 +200,7 @@ Move hardcoded constants into configuration so behavior can be tuned without edi
 - [x] Add jitter intensity setting.
 - [x] Add overshoot probability setting.
 - [x] Add idle pause range settings.
-- [ ] Add target region and avoid region settings.
+- [x] Add target region and avoid region settings.
 - [x] Add optional random seed support.
 
 ### Acceptance Checks

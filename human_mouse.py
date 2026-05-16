@@ -14,17 +14,59 @@ DEFAULT_TARGET = (900.0, 240.0)
 DEFAULT_PLOT_OUTPUT = "reports/path.svg"
 
 
-def random_target(bounds, margin, rng):
-    min_x, min_y, max_x, max_y = bounds
+def random_target(bounds, margin, rng, target_region=None, avoid_region=None):
+    target_bounds = _intersect_bounds(bounds, target_region or bounds)
+    min_x, min_y, max_x, max_y = target_bounds
     width = max_x - min_x
     height = max_y - min_y
 
     # The margin keeps random targets away from display edges while still
     # shrinking safely on unusually small screens.
     safe_margin = min(margin, max(width / 2 - 1, 0), max(height / 2 - 1, 0))
+    for _ in range(32):
+        target = (
+            rng.uniform(min_x + safe_margin, max_x - safe_margin),
+            rng.uniform(min_y + safe_margin, max_y - safe_margin),
+        )
+        if avoid_region is None or not _point_in_bounds(target, avoid_region):
+            return target
+
+    return _nearest_region_edge(target, target_bounds, avoid_region)
+
+
+def _intersect_bounds(bounds, region):
+    min_x = max(bounds[0], region[0])
+    min_y = max(bounds[1], region[1])
+    max_x = min(bounds[2], region[2])
+    max_y = min(bounds[3], region[3])
+    if min_x >= max_x or min_y >= max_y:
+        raise ValueError("target region must overlap the display bounds")
+    return (min_x, min_y, max_x, max_y)
+
+
+def _point_in_bounds(point, bounds):
+    return bounds[0] <= point[0] <= bounds[2] and bounds[1] <= point[1] <= bounds[3]
+
+
+def _nearest_region_edge(point, target_bounds, avoid_region):
+    if avoid_region is None:
+        return point
+
+    candidates = [
+        (avoid_region[0] - 1, point[1]),
+        (avoid_region[2] + 1, point[1]),
+        (point[0], avoid_region[1] - 1),
+        (point[0], avoid_region[3] + 1),
+    ]
+    clamped = [_clamp_point(candidate, target_bounds) for candidate in candidates]
+    outside = [candidate for candidate in clamped if not _point_in_bounds(candidate, avoid_region)]
+    return outside[0] if outside else _clamp_point(point, target_bounds)
+
+
+def _clamp_point(point, bounds):
     return (
-        rng.uniform(min_x + safe_margin, max_x - safe_margin),
-        rng.uniform(min_y + safe_margin, max_y - safe_margin),
+        min(max(point[0], bounds[0]), bounds[2]),
+        min(max(point[1], bounds[1]), bounds[3]),
     )
 
 
@@ -119,7 +161,13 @@ def run_real_cursor(args):
         current_x, current_y = get_cursor_position()
 
         if args.target is None:
-            target_x, target_y = random_target(display_bounds, args.margin, rng)
+            target_x, target_y = random_target(
+                display_bounds,
+                args.margin,
+                rng,
+                target_region=args.target_region,
+                avoid_region=args.avoid_region,
+            )
         else:
             target_x, target_y = args.target
 
@@ -182,6 +230,8 @@ def build_parser():
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)
+    run_parser.add_argument("--target-region", type=parse_bounds, default=None)
+    run_parser.add_argument("--avoid-region", type=parse_bounds, default=None)
     run_parser.add_argument("--overshoot-probability", type=float, default=None)
     run_parser.add_argument("--hesitation-probability", type=float, default=None)
     run_parser.add_argument("--speed-scale", type=float, default=1.0)

@@ -47,6 +47,12 @@ Move once to a specific target:
 python3 human_mouse.py run --target 900,240
 ```
 
+Constrain random run targets to a region and avoid another:
+
+```bash
+python3 human_mouse.py run --target-region 100,100,900,700 --avoid-region 420,260,620,460
+```
+
 Print a generated path without moving the cursor:
 
 ```bash

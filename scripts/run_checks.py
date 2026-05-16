@@ -34,6 +34,7 @@ def main() -> int:
                 "macos_events.py",
                 "tests/test_motion.py",
                 "tests/test_idle.py",
+                "tests/test_targeting.py",
                 "tests/test_cli.py",
                 "tests/test_plotting.py",
                 "tests/test_fixtures.py",
