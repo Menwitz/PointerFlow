@@ -60,7 +60,7 @@ Lock in the existing working behavior before changing project shape.
 
 ### Acceptance Checks
 
-- [ ] The V1 work starts from a passing test and quality baseline.
+- [x] The V1 work starts from a passing test and quality baseline.
 - [ ] The old roadmap remains readable as completed project history.
 - [ ] No generated report output is accidentally committed unless intended.
 
