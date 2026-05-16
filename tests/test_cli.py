@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -43,16 +44,45 @@ class HumanMouseCliTests(unittest.TestCase):
         result = self.run_cli("--help")
 
         self.assertIn("dry-run", result.stdout)
+        self.assertIn("plot", result.stdout)
         self.assertIn("run", result.stdout)
 
         run_help = self.run_cli("run", "--help")
         dry_run_help = self.run_cli("dry-run", "--help")
+        plot_help = self.run_cli("plot", "--help")
 
         self.assertIn("--margin", run_help.stdout)
         self.assertIn("--target", run_help.stdout)
         self.assertIn("--profile", dry_run_help.stdout)
         self.assertIn("--seed", dry_run_help.stdout)
         self.assertIn("--target", dry_run_help.stdout)
+        self.assertIn("--output", plot_help.stdout)
+
+    def test_plot_writes_svg_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "path.svg"
+
+            result = self.run_cli(
+                "plot",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+                "--output",
+                str(output_path),
+            )
+
+            svg = output_path.read_text(encoding="utf-8")
+
+        self.assertIn(str(output_path), result.stdout)
+        self.assertIn("<svg", svg)
+        self.assertIn("<polyline", svg)
 
 
 if __name__ == "__main__":

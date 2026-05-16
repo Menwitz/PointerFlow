@@ -1,0 +1,44 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from motion import generate_human_path
+from plotting import render_path_svg
+
+
+class PathPlottingTests(unittest.TestCase):
+    def test_render_path_svg_writes_visual_report(self):
+        path = generate_human_path(
+            start=(120.0, 400.0),
+            end=(900.0, 240.0),
+            bounds=(0.0, 0.0, 1440.0, 900.0),
+            profile="normal",
+            seed=42,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "path.svg"
+
+            rendered_path = render_path_svg(
+                path=path,
+                bounds=(0.0, 0.0, 1440.0, 900.0),
+                output_path=output_path,
+            )
+
+            svg = rendered_path.read_text(encoding="utf-8")
+
+        self.assertIn("<svg", svg)
+        self.assertIn("<polyline", svg)
+        self.assertIn("samples=", svg)
+        self.assertIn("duration=", svg)
+
+    def test_render_path_svg_rejects_empty_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "empty.svg"
+
+            with self.assertRaises(ValueError):
+                render_path_svg([], (0.0, 0.0, 100.0, 100.0), output_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

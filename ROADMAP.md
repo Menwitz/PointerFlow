@@ -11,7 +11,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [ ] Paths include subtle curve, drift, tremor, and occasional correction.
 - [ ] Idle behavior looks like a person thinking or scanning, not a random screensaver.
 - [x] Motion settings are configurable and testable.
-- [ ] Generated movement can be inspected visually before it controls the real cursor.
+- [x] Generated movement can be inspected visually before it controls the real cursor.
 
 ## Current State
 
@@ -21,7 +21,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [x] Python version has an early Bezier curve, jitter, and idle pause prototype.
 - [x] Project has a README with setup and usage instructions.
 - [x] Project has automated tests.
-- [ ] Project has visual path verification.
+- [x] Project has visual path verification.
 - [x] Project has configurable movement profiles.
 
 ## Milestone 1: Choose The Main Runtime
@@ -217,12 +217,12 @@ The project needs a way to inspect generated movement before controlling the rea
 
 - [x] Add a dry-run mode.
 - [x] Print generated points and timings in dry-run mode.
-- [ ] Add a plotting script for generated paths.
-- [ ] Render path plots to image files.
+- [x] Add a plotting script for generated paths.
+- [x] Render path plots to image files.
 - [ ] Add sample fixtures for short movement.
 - [ ] Add sample fixtures for medium movement.
 - [ ] Add sample fixtures for long movement.
-- [ ] Document how to run visual verification.
+- [x] Document how to run visual verification.
 
 ### Acceptance Checks
 
@@ -261,7 +261,7 @@ The project should be easy to run with explicit modes and settings.
 - [x] Add a CLI entry point.
 - [x] Add `run` mode for real cursor movement.
 - [x] Add `dry-run` mode for generated path output.
-- [ ] Add `plot` mode for visual path output.
+- [x] Add `plot` mode for visual path output.
 - [x] Add `--profile` option.
 - [x] Add `--seed` option.
 - [ ] Add `--duration` or speed control option.
@@ -284,13 +284,13 @@ Make the project maintainable after the main behavior is implemented.
 - [ ] Add dependency documentation.
 - [ ] Add a reproducible setup command.
 - [x] Add a reproducible test command.
-- [ ] Add a reproducible visual verification command.
+- [x] Add a reproducible visual verification command.
 - [ ] Remove stale binaries or generated files from source control.
 - [x] Keep platform-specific code clearly separated.
 
 ### Acceptance Checks
 
-- [ ] A new user can install, run, test, and verify the project from documentation.
+- [x] A new user can install, run, test, and verify the project from documentation.
 - [ ] The motion engine can be tested independently.
 - [x] The macOS event posting layer is small and easy to audit.
 
@@ -318,7 +318,7 @@ path = generate_human_path(
 - [x] Ensure progress uses non-linear speed.
 - [x] Add subtle curve and imperfection.
 - [x] Add dry-run output.
-- [ ] Add one visual plot output.
+- [x] Add one visual plot output.
 - [x] Add basic tests for start, end, bounds, and seed reproducibility.
 
 ## Done Definition
@@ -328,6 +328,6 @@ The roadmap is complete when:
 - [ ] The cursor moves smoothly and continuously.
 - [ ] Motion is visually human-like without excessive shaking.
 - [ ] Behavior is configurable through presets.
-- [ ] The project has dry-run and plot verification.
+- [x] The project has dry-run and plot verification.
 - [x] The core motion engine has automated tests.
 - [ ] Documentation explains setup, permissions, usage, verification, and stopping the script.

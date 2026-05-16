@@ -4,11 +4,13 @@ import sys
 import time
 
 from motion import PROFILES, generate_human_path
+from plotting import render_path_svg
 
 SCREEN_MARGIN = 100
 DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
 DEFAULT_START = (120.0, 400.0)
 DEFAULT_TARGET = (900.0, 240.0)
+DEFAULT_PLOT_OUTPUT = "reports/path.svg"
 
 
 def random_target(bounds, margin):
@@ -72,13 +74,7 @@ def parse_bounds(value):
 
 
 def print_dry_run(args):
-    path = generate_human_path(
-        start=args.start,
-        end=args.target,
-        bounds=args.bounds,
-        profile=args.profile,
-        seed=args.seed,
-    )
+    path = generate_path_from_args(args)
 
     print("index,x,y,delay,progress")
     for index, sample in enumerate(path):
@@ -86,6 +82,22 @@ def print_dry_run(args):
             f"{index},{sample.x:.3f},{sample.y:.3f},"
             f"{sample.delay:.6f},{sample.progress:.6f}"
         )
+
+
+def generate_path_from_args(args):
+    return generate_human_path(
+        start=args.start,
+        end=args.target,
+        bounds=args.bounds,
+        profile=args.profile,
+        seed=args.seed,
+    )
+
+
+def write_plot(args):
+    path = generate_path_from_args(args)
+    output_path = render_path_svg(path, args.bounds, args.output)
+    print(output_path)
 
 
 def run_real_cursor(args):
@@ -138,18 +150,29 @@ def build_parser():
         "dry-run",
         help="print generated path samples without moving the cursor",
     )
-    dry_run_parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
-    dry_run_parser.add_argument("--seed", type=int, default=None)
-    dry_run_parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
-    dry_run_parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
-    dry_run_parser.add_argument(
+    add_path_arguments(dry_run_parser)
+
+    plot_parser = subparsers.add_parser(
+        "plot",
+        help="write an SVG path report without moving the cursor",
+    )
+    add_path_arguments(plot_parser)
+    plot_parser.add_argument("--output", default=DEFAULT_PLOT_OUTPUT)
+
+    return parser
+
+
+def add_path_arguments(parser):
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
+    parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
+    parser.add_argument(
         "--bounds",
         type=parse_bounds,
         default=DEFAULT_BOUNDS,
         help="screen bounds as min_x,min_y,max_x,max_y",
     )
-
-    return parser
 
 
 def main(argv=None):
@@ -165,6 +188,8 @@ def main(argv=None):
         run_real_cursor(args)
     elif args.command == "dry-run":
         print_dry_run(args)
+    elif args.command == "plot":
+        write_plot(args)
     else:
         parser.error(f"unknown command {args.command}")
 

@@ -53,6 +53,12 @@ Print a generated path without moving the cursor:
 python3 human_mouse.py dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
 ```
 
+Write an SVG path report without moving the cursor:
+
+```bash
+python3 human_mouse.py plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42 --output reports/path.svg
+```
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script.
@@ -79,10 +85,11 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 
 ## Project Layout
 
-- `human_mouse.py` provides the `run` and `dry-run` command-line modes.
+- `human_mouse.py` provides the `run`, `dry-run`, and `plot` command-line modes.
 - `motion.py` generates reusable cursor paths and timing data.
+- `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
-- `tests/test_motion.py` covers the pure motion generator without moving the real cursor.
+- `tests/` covers the pure motion generator, CLI, and SVG plotting without moving the real cursor.
 - `ROADMAP.md` tracks implementation tasks and acceptance checks.
 
 ## Motion Generator API
@@ -123,7 +130,7 @@ Build-check the Swift reference file without replacing the checked-in binary:
 swiftc mouse_mover.swift -o /tmp/mouse_mover_build_check
 ```
 
-Plotting and reporting commands will be added as the roadmap tasks are implemented.
+More reporting commands will be added as the roadmap tasks are implemented.
 
 ## Development Process
 
