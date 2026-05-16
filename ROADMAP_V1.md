@@ -100,7 +100,7 @@ current script entry point.
 
 - [x] `python3 -m pip install -e .` works from a fresh checkout.
 - [x] `pointerflow --help` shows the branded CLI help.
-- [ ] `python3 human_mouse.py --help` still works during the compatibility
+- [x] `python3 human_mouse.py --help` still works during the compatibility
       period.
 - [ ] Existing dry-run, plot, and run modes remain available.
 - [ ] `python3 scripts/run_checks.py` passes after packaging.
