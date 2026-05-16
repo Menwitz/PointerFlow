@@ -219,9 +219,9 @@ The project needs a way to inspect generated movement before controlling the rea
 - [x] Print generated points and timings in dry-run mode.
 - [x] Add a plotting script for generated paths.
 - [x] Render path plots to image files.
-- [ ] Add sample fixtures for short movement.
-- [ ] Add sample fixtures for medium movement.
-- [ ] Add sample fixtures for long movement.
+- [x] Add sample fixtures for short movement.
+- [x] Add sample fixtures for medium movement.
+- [x] Add sample fixtures for long movement.
 - [x] Document how to run visual verification.
 
 ### Acceptance Checks

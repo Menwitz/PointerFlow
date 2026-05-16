@@ -89,6 +89,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 - `motion.py` generates reusable cursor paths and timing data.
 - `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
+- `fixtures/path_cases.json` defines deterministic short, medium, and long movement cases.
 - `tests/` covers the pure motion generator, CLI, and SVG plotting without moving the real cursor.
 - `ROADMAP.md` tracks implementation tasks and acceptance checks.
 

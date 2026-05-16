@@ -1,0 +1,26 @@
+[
+  {
+    "name": "short",
+    "start": [220.0, 320.0],
+    "target": [300.0, 350.0],
+    "bounds": [0.0, 0.0, 1440.0, 900.0],
+    "profile": "normal",
+    "seed": 101
+  },
+  {
+    "name": "medium",
+    "start": [180.0, 620.0],
+    "target": [760.0, 360.0],
+    "bounds": [0.0, 0.0, 1440.0, 900.0],
+    "profile": "normal",
+    "seed": 202
+  },
+  {
+    "name": "long",
+    "start": [90.0, 780.0],
+    "target": [1320.0, 120.0],
+    "bounds": [0.0, 0.0, 1440.0, 900.0],
+    "profile": "normal",
+    "seed": 303
+  }
+]
