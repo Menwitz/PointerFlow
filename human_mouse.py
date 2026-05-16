@@ -3,6 +3,7 @@ import random
 import sys
 import time
 
+from idle import choose_idle_action
 from motion import PROFILES, generate_human_path
 from plotting import render_path_svg
 
@@ -13,7 +14,7 @@ DEFAULT_TARGET = (900.0, 240.0)
 DEFAULT_PLOT_OUTPUT = "reports/path.svg"
 
 
-def random_target(bounds, margin):
+def random_target(bounds, margin, rng):
     min_x, min_y, max_x, max_y = bounds
     width = max_x - min_x
     height = max_y - min_y
@@ -22,8 +23,8 @@ def random_target(bounds, margin):
     # shrinking safely on unusually small screens.
     safe_margin = min(margin, max(width / 2 - 1, 0), max(height / 2 - 1, 0))
     return (
-        random.uniform(min_x + safe_margin, max_x - safe_margin),
-        random.uniform(min_y + safe_margin, max_y - safe_margin),
+        rng.uniform(min_x + safe_margin, max_x - safe_margin),
+        rng.uniform(min_y + safe_margin, max_y - safe_margin),
     )
 
 
@@ -52,18 +53,6 @@ def human_move(
     for sample in path:
         event_poster(sample.x, sample.y)
         time.sleep(sample.delay)
-
-
-def random_idle_behavior():
-    """Simulates human pauses"""
-    choice = random.random()
-
-    if choice < 0.3:
-        time.sleep(random.uniform(1, 3))   # short pause
-    elif choice < 0.6:
-        time.sleep(random.uniform(3, 8))   # medium pause
-    else:
-        time.sleep(random.uniform(10, 30)) # long pause
 
 
 def parse_point(value):
@@ -120,15 +109,14 @@ def run_real_cursor(args):
     # that have not installed PyObjC or granted Accessibility permission yet.
     from macos_events import get_cursor_position, get_main_display_bounds, post_mouse_move
 
-    if args.seed is not None:
-        random.seed(args.seed)
+    rng = random.Random(args.seed)
 
     while True:
         display_bounds = get_main_display_bounds()
         current_x, current_y = get_cursor_position()
 
         if args.target is None:
-            target_x, target_y = random_target(display_bounds, args.margin)
+            target_x, target_y = random_target(display_bounds, args.margin, rng)
         else:
             target_x, target_y = args.target
 
@@ -148,7 +136,34 @@ def run_real_cursor(args):
         if args.target is not None:
             return
 
-        random_idle_behavior()
+        idle_x, idle_y = get_cursor_position()
+        perform_idle_behavior(
+            idle_x,
+            idle_y,
+            display_bounds,
+            args.profile,
+            post_mouse_move,
+            rng,
+        )
+
+
+def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, rng):
+    action = choose_idle_action((current_x, current_y), bounds, rng=rng)
+
+    if action.target is not None:
+        human_move(
+            current_x,
+            current_y,
+            action.target[0],
+            action.target[1],
+            bounds,
+            profile,
+            event_poster,
+            overshoot_probability=0.0,
+            hesitation_probability=0.0,
+        )
+
+    time.sleep(action.pause)
 
 
 def build_parser():

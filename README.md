@@ -92,8 +92,8 @@ The current Python implementation:
 - Adds low-frequency drift and small tremor while preserving exact endpoints.
 - Occasionally overshoots the target and corrects back.
 - Occasionally pauses before beginning a movement.
+- Chooses weighted idle actions such as pauses, hover drift, nearby repositioning, and occasional scan movement.
 - Returns timing data for each generated point.
-- Adds random idle pauses between movements.
 
 The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable motion engine with real screen bounds, duration-based speed profiles, configurable imperfection, dry-run output, plots, and automated tests.
 
@@ -101,6 +101,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 
 - `human_mouse.py` provides the `run`, `dry-run`, and `plot` command-line modes.
 - `motion.py` generates reusable cursor paths and timing data.
+- `idle.py` chooses pause, hover, reposition, and scan actions between movements.
 - `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
 - `fixtures/path_cases.json` defines deterministic short, medium, and long movement cases.

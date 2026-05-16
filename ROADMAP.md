@@ -9,7 +9,7 @@ The target behavior is smooth, purposeful, imperfect motion:
 - [x] Cursor moves through visible intermediate points instead of teleporting.
 - [x] Motion accelerates and decelerates naturally.
 - [x] Paths include subtle curve, drift, tremor, and occasional correction.
-- [ ] Idle behavior looks like a person thinking or scanning, not a random screensaver.
+- [x] Idle behavior looks like a person thinking or scanning, not a random screensaver.
 - [x] Motion settings are configurable and testable.
 - [x] Generated movement can be inspected visually before it controls the real cursor.
 
@@ -170,21 +170,21 @@ Idle behavior should look like a person pausing, thinking, scanning, or making s
 
 ### Tasks
 
-- [ ] Add weighted idle behavior modes.
-- [ ] Add short pause mode.
-- [ ] Add medium pause mode.
-- [ ] Add long pause mode.
-- [ ] Add tiny hover drift mode.
-- [ ] Add nearby reposition mode.
-- [ ] Add occasional wider scan movement.
-- [ ] Avoid repeating a left-right or grid-like pattern.
-- [ ] Prefer nearby targets after recent movement.
+- [x] Add weighted idle behavior modes.
+- [x] Add short pause mode.
+- [x] Add medium pause mode.
+- [x] Add long pause mode.
+- [x] Add tiny hover drift mode.
+- [x] Add nearby reposition mode.
+- [x] Add occasional wider scan movement.
+- [x] Avoid repeating a left-right or grid-like pattern.
+- [x] Prefer nearby targets after recent movement.
 
 ### Acceptance Checks
 
-- [ ] The cursor spends most idle time paused or moving slightly.
-- [ ] Repeated runs do not have the same rhythm.
-- [ ] Movement has clusters, pauses, and direction changes.
+- [x] The cursor spends most idle time paused or moving slightly.
+- [x] Repeated runs do not have the same rhythm.
+- [x] Movement has clusters, pauses, and direction changes.
 
 ## Milestone 9: Add Configuration Presets
 
@@ -199,7 +199,7 @@ Move hardcoded constants into configuration so behavior can be tuned without edi
 - [x] Add motion intensity setting.
 - [x] Add jitter intensity setting.
 - [x] Add overshoot probability setting.
-- [ ] Add idle pause range settings.
+- [x] Add idle pause range settings.
 - [ ] Add target region and avoid region settings.
 - [x] Add optional random seed support.
 
