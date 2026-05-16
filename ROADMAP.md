@@ -154,7 +154,7 @@ Imperfection should make the motion believable without making it look noisy or b
 - [x] Add very small high-frequency hand tremor.
 - [x] Add occasional overshoot.
 - [x] Add correction movement after overshoot.
-- [ ] Add occasional pre-move hesitation.
+- [x] Add occasional pre-move hesitation.
 - [x] Make imperfection intensity configurable.
 
 ### Acceptance Checks

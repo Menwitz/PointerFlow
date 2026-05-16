@@ -65,6 +65,12 @@ Force overshoot in dry-run output when inspecting correction behavior:
 python3 human_mouse.py dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --overshoot-probability 1 --seed 5
 ```
 
+Force an initial hesitation before movement:
+
+```bash
+python3 human_mouse.py dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --hesitation-probability 1 --seed 5
+```
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script.
@@ -85,6 +91,7 @@ The current Python implementation:
 - Applies a minimum-jerk speed curve for natural acceleration and deceleration.
 - Adds low-frequency drift and small tremor while preserving exact endpoints.
 - Occasionally overshoots the target and corrects back.
+- Occasionally pauses before beginning a movement.
 - Returns timing data for each generated point.
 - Adds random idle pauses between movements.
 
@@ -116,10 +123,11 @@ path = generate_human_path(
     profile="normal",
     seed=42,
     overshoot_probability=0.0,
+    hesitation_probability=0.0,
 )
 ```
 
-Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoot_probability` when a caller needs deterministic correction behavior for tests or reports. Keeping movement math separate from cursor event posting allows dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
+Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoot_probability` or `hesitation_probability` when a caller needs deterministic correction or hesitation behavior for tests and reports. Keeping movement math separate from cursor event posting allows dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
 
 ## Verification Commands
 

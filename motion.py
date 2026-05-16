@@ -32,6 +32,8 @@ class MotionProfile:
     tremor_strength: float
     overshoot_probability: float
     overshoot_distance_range: tuple[float, float]
+    hesitation_probability: float
+    hesitation_range: tuple[float, float]
 
 
 PROFILES: Mapping[str, MotionProfile] = {
@@ -45,6 +47,8 @@ PROFILES: Mapping[str, MotionProfile] = {
         tremor_strength=0.25,
         overshoot_probability=0.04,
         overshoot_distance_range=(0.018, 0.035),
+        hesitation_probability=0.08,
+        hesitation_range=(0.05, 0.16),
     ),
     "normal": MotionProfile(
         min_duration=0.16,
@@ -56,6 +60,8 @@ PROFILES: Mapping[str, MotionProfile] = {
         tremor_strength=0.55,
         overshoot_probability=0.12,
         overshoot_distance_range=(0.025, 0.055),
+        hesitation_probability=0.14,
+        hesitation_range=(0.07, 0.26),
     ),
     "exaggerated": MotionProfile(
         min_duration=0.24,
@@ -67,6 +73,8 @@ PROFILES: Mapping[str, MotionProfile] = {
         tremor_strength=0.95,
         overshoot_probability=0.22,
         overshoot_distance_range=(0.035, 0.080),
+        hesitation_probability=0.20,
+        hesitation_range=(0.10, 0.42),
     ),
 }
 
@@ -78,6 +86,7 @@ def generate_human_path(
     profile: str = "normal",
     seed: int | None = None,
     overshoot_probability: float | None = None,
+    hesitation_probability: float | None = None,
 ) -> list[PathSample]:
     """Generate a human-like path from `start` to `end` inside screen bounds.
 
@@ -90,6 +99,10 @@ def generate_human_path(
     overshoot_chance = _resolve_overshoot_probability(
         motion_profile,
         overshoot_probability,
+    )
+    hesitation_chance = _resolve_hesitation_probability(
+        motion_profile,
+        hesitation_probability,
     )
     rng = random.Random(seed)
     start = _clamp_point(start, bounds)
@@ -111,9 +124,19 @@ def generate_human_path(
             duration_scale=0.45,
             imperfection_scale=0.35,
         )
-        return first_leg[:-1] + correction_leg
+        return _apply_pre_move_hesitation(
+            first_leg[:-1] + correction_leg,
+            motion_profile,
+            rng,
+            hesitation_chance,
+        )
 
-    return _generate_segment(start, end, bounds, motion_profile, rng)
+    return _apply_pre_move_hesitation(
+        _generate_segment(start, end, bounds, motion_profile, rng),
+        motion_profile,
+        rng,
+        hesitation_chance,
+    )
 
 
 def _generate_segment(
@@ -191,6 +214,38 @@ def _resolve_overshoot_probability(
     if probability < 0.0 or probability > 1.0:
         raise ValueError("overshoot_probability must be between 0.0 and 1.0")
     return probability
+
+
+def _resolve_hesitation_probability(
+    profile: MotionProfile,
+    override: float | None,
+) -> float:
+    probability = profile.hesitation_probability if override is None else override
+    if probability < 0.0 or probability > 1.0:
+        raise ValueError("hesitation_probability must be between 0.0 and 1.0")
+    return probability
+
+
+def _apply_pre_move_hesitation(
+    path: list[PathSample],
+    profile: MotionProfile,
+    rng: random.Random,
+    probability: float,
+) -> list[PathSample]:
+    if not path or rng.random() >= probability:
+        return path
+
+    hesitation = rng.uniform(*profile.hesitation_range)
+    first = path[0]
+    return [
+        PathSample(
+            x=first.x,
+            y=first.y,
+            delay=first.delay + hesitation,
+            progress=first.progress,
+        ),
+        *path[1:],
+    ]
 
 
 def _distance(start: Point, end: Point) -> float:

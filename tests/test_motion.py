@@ -63,6 +63,7 @@ class GenerateHumanPathTests(unittest.TestCase):
             profile="normal",
             seed=4,
             overshoot_probability=0.0,
+            hesitation_probability=0.0,
         )
 
         duration = sum(sample.delay for sample in path)
@@ -78,6 +79,7 @@ class GenerateHumanPathTests(unittest.TestCase):
             profile="normal",
             seed=12,
             overshoot_probability=0.0,
+            hesitation_probability=0.0,
         )
 
         progress_deltas = [
@@ -133,6 +135,42 @@ class GenerateHumanPathTests(unittest.TestCase):
                 bounds=(0.0, 0.0, 1000.0, 500.0),
                 profile="normal",
                 overshoot_probability=1.5,
+            )
+
+    def test_hesitation_probability_one_adds_initial_delay(self):
+        base_path = generate_human_path(
+            start=(100.0, 100.0),
+            end=(500.0, 100.0),
+            bounds=(0.0, 0.0, 1000.0, 500.0),
+            profile="normal",
+            seed=5,
+            overshoot_probability=0.0,
+            hesitation_probability=0.0,
+        )
+        hesitating_path = generate_human_path(
+            start=(100.0, 100.0),
+            end=(500.0, 100.0),
+            bounds=(0.0, 0.0, 1000.0, 500.0),
+            profile="normal",
+            seed=5,
+            overshoot_probability=0.0,
+            hesitation_probability=1.0,
+        )
+
+        self.assertEqual(
+            [(sample.x, sample.y) for sample in base_path],
+            [(sample.x, sample.y) for sample in hesitating_path],
+        )
+        self.assertGreater(hesitating_path[0].delay, base_path[0].delay)
+
+    def test_invalid_hesitation_probability_is_rejected(self):
+        with self.assertRaises(ValueError):
+            generate_human_path(
+                start=(100.0, 100.0),
+                end=(500.0, 100.0),
+                bounds=(0.0, 0.0, 1000.0, 500.0),
+                profile="normal",
+                hesitation_probability=-0.2,
             )
 
     def test_configured_profiles_generate_distinct_paths(self):
