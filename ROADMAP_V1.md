@@ -55,7 +55,7 @@ Lock in the existing working behavior before changing project shape.
 - [x] Review the completed `ROADMAP.md` and keep it as the historical prototype
       roadmap.
 - [x] Confirm `README.md` still describes the current `human_mouse.py` commands.
-- [ ] Confirm generated report files are ignored or handled intentionally by
+- [x] Confirm generated report files are ignored or handled intentionally by
       source control.
 
 ### Acceptance Checks
@@ -75,6 +75,8 @@ Lock in the existing working behavior before changing project shape.
 - README command baseline: `README.md` still documents `human_mouse.py run`,
   `dry-run`, `plot`, target regions, overshoot, hesitation, speed scaling, and
   stopping instructions.
+- Report artifacts: `.gitignore` excludes `reports/`; `git ls-files reports`
+  returns no tracked report output.
 
 ## Milestone 1: Package A Real CLI
 
