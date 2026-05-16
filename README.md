@@ -151,7 +151,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 Use `generate_human_path()` when code needs cursor points without posting macOS events:
 
 ```python
-from motion import generate_human_path
+from pointerflow.motion import generate_human_path
 
 path = generate_human_path(
     start=(120, 400),
@@ -172,7 +172,7 @@ Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoo
 Run a Python syntax check:
 
 ```bash
-python3 -m py_compile human_mouse.py motion.py macos_events.py
+python3 -m py_compile human_mouse.py pointerflow/*.py motion.py macos_events.py
 ```
 
 Run automated tests:

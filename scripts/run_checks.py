@@ -60,7 +60,8 @@ def main() -> int:
             "dry_run",
             [
                 sys.executable,
-                "human_mouse.py",
+                "-m",
+                "pointerflow.cli",
                 "dry-run",
                 "--start",
                 "120,400",
@@ -78,7 +79,8 @@ def main() -> int:
             "plot_report",
             [
                 sys.executable,
-                "human_mouse.py",
+                "-m",
+                "pointerflow.cli",
                 "plot",
                 "--start",
                 "120,400",

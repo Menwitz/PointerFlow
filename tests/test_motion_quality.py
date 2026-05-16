@@ -2,8 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
-from motion import generate_human_path
-from motion_quality import analyze_path_quality
+from pointerflow.motion import generate_human_path
+from pointerflow.motion_quality import analyze_path_quality
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

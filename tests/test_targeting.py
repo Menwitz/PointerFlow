@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from human_mouse import random_target
+from pointerflow.cli import random_target
 
 
 class TargetSelectionTests(unittest.TestCase):

@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from motion import generate_human_path
-from plotting import render_path_svg
+from pointerflow.motion import generate_human_path
+from pointerflow.plotting import render_path_svg
 
 
 class PathPlottingTests(unittest.TestCase):

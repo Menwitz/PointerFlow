@@ -8,15 +8,16 @@ from unittest import mock
 from pathlib import Path
 
 import human_mouse
+import pointerflow.cli as pointerflow_cli
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
-class HumanMouseCliTests(unittest.TestCase):
+class PointerFlowCliTests(unittest.TestCase):
     def run_cli(self, *arguments):
         return subprocess.run(
-            [sys.executable, "human_mouse.py", *arguments],
+            [sys.executable, "-m", "pointerflow.cli", *arguments],
             cwd=PROJECT_ROOT,
             capture_output=True,
             check=True,
@@ -97,6 +98,29 @@ class HumanMouseCliTests(unittest.TestCase):
         self.assertIn("PointerFlow path inspection", svg)
 
     def test_keyboard_interrupt_exits_without_traceback(self):
+        with mock.patch.object(pointerflow_cli, "main", side_effect=KeyboardInterrupt):
+            stderr = io.StringIO()
+
+            with contextlib.redirect_stderr(stderr):
+                exit_code = pointerflow_cli.run_cli(["run"])
+
+        self.assertEqual(exit_code, 130)
+        self.assertIn("Interrupted by user.", stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
+
+    def test_human_mouse_shim_still_exposes_help(self):
+        result = subprocess.run(
+            [sys.executable, "human_mouse.py", "--help"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            check=True,
+            text=True,
+        )
+
+        self.assertIn("PointerFlow", result.stdout)
+        self.assertIn("dry-run", result.stdout)
+
+    def test_human_mouse_shim_keeps_keyboard_interrupt_behavior(self):
         with mock.patch.object(human_mouse, "main", side_effect=KeyboardInterrupt):
             stderr = io.StringIO()
 

@@ -92,7 +92,7 @@ current script entry point.
 - [x] Keep `human_mouse.py` as a compatibility shim that calls the packaged CLI.
 - [x] Move motion, idle, plotting, quality, and macOS event modules into the
       package or document why they remain top-level for V1.
-- [ ] Update imports and tests after the package layout change.
+- [x] Update imports and tests after the package layout change.
 - [ ] Add an install command to `README.md`.
 - [ ] Add a smoke command that verifies `pointerflow --help`.
 
@@ -120,6 +120,8 @@ current script entry point.
   after the shim move.
 - Motion, idle, plotting, quality, and macOS event modules moved under
   `pointerflow/`; top-level files remain as compatibility shims.
+- Tests, README API examples, quality reporting, and QA dry-run/plot checks now
+  use packaged `pointerflow.*` imports or `python -m pointerflow.cli`.
 
 ## Milestone 2: Add External Configuration
 

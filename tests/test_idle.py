@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from idle import DEFAULT_IDLE_SETTINGS, choose_idle_action
+from pointerflow.idle import DEFAULT_IDLE_SETTINGS, choose_idle_action
 
 
 class IdleActionTests(unittest.TestCase):

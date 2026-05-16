@@ -1,6 +1,6 @@
 import unittest
 
-from motion import PROFILES, generate_human_path
+from pointerflow.motion import PROFILES, generate_human_path
 
 
 class GenerateHumanPathTests(unittest.TestCase):
