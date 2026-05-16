@@ -39,7 +39,7 @@ Run the Python prototype:
 python3 human_mouse.py
 ```
 
-The script currently runs continuously and chooses random targets on a hardcoded `1440x900` screen. This will be replaced by real display detection in a later roadmap task.
+The script runs continuously, reads the current cursor position before each movement, detects the main display bounds, and chooses random targets inside a screen margin.
 
 ## Stopping The Script
 
@@ -56,6 +56,7 @@ pkill -f human_mouse.py
 The current Python implementation:
 
 - Uses `motion.generate_human_path()` to create a reusable path before moving the cursor.
+- Reads the current cursor position and main display bounds through `macos_events.py`.
 - Generates a cubic Bezier curve between the start and target.
 - Applies a minimum-jerk speed curve for natural acceleration and deceleration.
 - Adds low-frequency drift and small tremor while preserving exact endpoints.

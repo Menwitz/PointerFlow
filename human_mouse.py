@@ -1,18 +1,31 @@
 import random
 import time
 
-from macos_events import post_mouse_move
+from macos_events import get_cursor_position, get_main_display_bounds, post_mouse_move
 from motion import generate_human_path
 
-# Screen resolution (auto-detect is possible, but hardcoded is safer)
-SCREEN_WIDTH = 1440   # adjust to your Mac
-SCREEN_HEIGHT = 900
+SCREEN_MARGIN = 100
 
-def human_move(start_x, start_y, end_x, end_y):
+
+def random_target(bounds, margin):
+    min_x, min_y, max_x, max_y = bounds
+    width = max_x - min_x
+    height = max_y - min_y
+
+    # The margin keeps random targets away from display edges while still
+    # shrinking safely on unusually small screens.
+    safe_margin = min(margin, max(width / 2 - 1, 0), max(height / 2 - 1, 0))
+    return (
+        random.uniform(min_x + safe_margin, max_x - safe_margin),
+        random.uniform(min_y + safe_margin, max_y - safe_margin),
+    )
+
+
+def human_move(start_x, start_y, end_x, end_y, bounds):
     path = generate_human_path(
         start=(start_x, start_y),
         end=(end_x, end_y),
-        bounds=(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT),
+        bounds=bounds,
         profile="normal",
     )
 
@@ -32,17 +45,12 @@ def random_idle_behavior():
         time.sleep(random.uniform(10, 30)) # long pause
 
 def main():
-    current_x = SCREEN_WIDTH // 2
-    current_y = SCREEN_HEIGHT // 2
-
     while True:
-        target_x = random.randint(100, SCREEN_WIDTH - 100)
-        target_y = random.randint(100, SCREEN_HEIGHT - 100)
+        display_bounds = get_main_display_bounds()
+        current_x, current_y = get_cursor_position()
+        target_x, target_y = random_target(display_bounds, SCREEN_MARGIN)
 
-        human_move(current_x, current_y, target_x, target_y)
-
-        current_x, current_y = target_x, target_y
-
+        human_move(current_x, current_y, target_x, target_y, display_bounds)
         random_idle_behavior()
 
 if __name__ == "__main__":

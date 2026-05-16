@@ -86,19 +86,19 @@ The engine should move from the real cursor position and respect real display bo
 
 ### Tasks
 
-- [ ] Read the current cursor position before each move.
-- [ ] Detect the active display bounds.
-- [ ] Replace hardcoded `SCREEN_WIDTH` and `SCREEN_HEIGHT`.
+- [x] Read the current cursor position before each move.
+- [x] Detect the active display bounds.
+- [x] Replace hardcoded `SCREEN_WIDTH` and `SCREEN_HEIGHT`.
 - [ ] Add configurable screen margins.
-- [ ] Clamp generated points inside valid screen bounds.
-- [ ] Handle manual user mouse movement between automated moves.
+- [x] Clamp generated points inside valid screen bounds.
+- [x] Handle manual user mouse movement between automated moves.
 
 ### Acceptance Checks
 
-- [ ] Movement starts from the actual current cursor location.
-- [ ] Generated paths stay inside the screen bounds.
-- [ ] The script works on screens that are not `1440x900`.
-- [ ] Manual user movement does not break the next generated path.
+- [x] Movement starts from the actual current cursor location.
+- [x] Generated paths stay inside the screen bounds.
+- [x] The script works on screens that are not `1440x900`.
+- [x] Manual user movement does not break the next generated path.
 
 ## Milestone 5: Replace Teleporting With Continuous Motion
 
