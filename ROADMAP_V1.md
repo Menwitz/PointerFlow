@@ -89,7 +89,7 @@ current script entry point.
 - [x] Define a console script named `pointerflow`.
 - [x] Move reusable CLI code into a package module, for example
       `pointerflow/cli.py`.
-- [ ] Keep `human_mouse.py` as a compatibility shim that calls the packaged CLI.
+- [x] Keep `human_mouse.py` as a compatibility shim that calls the packaged CLI.
 - [ ] Move motion, idle, plotting, quality, and macOS event modules into the
       package or document why they remain top-level for V1.
 - [ ] Update imports and tests after the package layout change.
@@ -116,6 +116,8 @@ current script entry point.
   re-exports the public compatibility surface.
 - `scripts/run_checks.py` compiles the new package files so the QA report
   monitors packaged CLI syntax.
+- `python3 human_mouse.py --help` and focused CLI compatibility tests pass
+  after the shim move.
 
 ## Milestone 2: Add External Configuration
 
