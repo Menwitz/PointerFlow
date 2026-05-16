@@ -93,7 +93,7 @@ current script entry point.
 - [x] Move motion, idle, plotting, quality, and macOS event modules into the
       package or document why they remain top-level for V1.
 - [x] Update imports and tests after the package layout change.
-- [ ] Add an install command to `README.md`.
+- [x] Add an install command to `README.md`.
 - [ ] Add a smoke command that verifies `pointerflow --help`.
 
 ### Acceptance Checks
@@ -122,6 +122,7 @@ current script entry point.
   `pointerflow/`; top-level files remain as compatibility shims.
 - Tests, README API examples, quality reporting, and QA dry-run/plot checks now
   use packaged `pointerflow.*` imports or `python -m pointerflow.cli`.
+- `README.md` documents `python3 -m pip install -e .` for the packaged CLI.
 
 ## Milestone 2: Add External Configuration
 

@@ -28,7 +28,14 @@ native binary is required.
 - PyObjC with Quartz bindings for real cursor movement
 - macOS Accessibility permission for the terminal or app running the script
 
-Install Python dependencies:
+Install PointerFlow in editable mode for local development:
+
+```bash
+python3 -m pip install -e .
+```
+
+Install only the legacy script dependencies when you do not need the packaged
+`pointerflow` command:
 
 ```bash
 python3 -m pip install -r requirements.txt
