@@ -32,8 +32,8 @@ Use Python as the main implementation unless there is a specific reason to ship 
 
 - [x] Decide whether Python or Swift is the source of truth.
 - [x] Document the decision in `README.md`.
-- [ ] Keep only one primary executable path for normal usage.
-- [ ] Move experimental or legacy code into a clearly named location if it stays in the project.
+- [x] Keep only one primary executable path for normal usage.
+- [x] Move experimental or legacy code into a clearly named location if it stays in the project.
 - [x] Remove the compiled `mouse_mover` binary after a reproducible build path exists.
 
 ### Acceptance Checks
@@ -280,7 +280,7 @@ Make the project maintainable after the main behavior is implemented.
 
 ### Tasks
 
-- [ ] Add a clean project layout.
+- [x] Add a clean project layout.
 - [x] Add dependency documentation.
 - [x] Add a reproducible setup command.
 - [x] Add a reproducible test command.

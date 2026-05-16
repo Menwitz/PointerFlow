@@ -80,7 +80,10 @@ def main() -> int:
                 str(PLOT_PATH),
             ],
         ),
-        ("swift_build_check", ["swiftc", "mouse_mover.swift", "-o", "/tmp/mouse_mover_build_check"]),
+        (
+            "swift_build_check",
+            ["swiftc", "legacy/mouse_mover.swift", "-o", "/tmp/mouse_mover_build_check"],
+        ),
     ]
 
     success = True

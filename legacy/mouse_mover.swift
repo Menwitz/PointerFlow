@@ -29,7 +29,7 @@ while true {
         y: current.y
     )
 
-    print("Before:", current, " → Moving to:", next)
+    print("Before:", current, " -> Moving to:", next)
 
     CGWarpMouseCursorPosition(next)
     CGAssociateMouseAndMouseCursorPosition(boolean_t(1))

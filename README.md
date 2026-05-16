@@ -6,7 +6,7 @@ This project experiments with macOS cursor movement that looks visually smooth a
 
 Python is the source of truth for the next implementation phase.
 
-The Python prototype in `human_mouse.py` already contains Bezier paths, timing variation, and idle pauses, so it is the fastest place to evolve the motion model. The Swift file is kept as a small macOS reference implementation for now, but normal development should happen in Python until a native binary is required.
+The Python prototype in `human_mouse.py` already contains Bezier paths, timing variation, and idle pauses, so it is the fastest place to evolve the motion model. The Swift file in `legacy/` is kept as a small macOS reference implementation for now, but normal development should happen in Python until a native binary is required.
 
 ## Requirements
 
@@ -117,6 +117,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 - `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
 - `fixtures/path_cases.json` defines deterministic short, medium, and long movement cases.
+- `legacy/mouse_mover.swift` preserves the original Swift reference mover.
 - `requirements.txt` lists Python runtime dependencies.
 - `scripts/run_checks.py` runs the local QA pipeline and writes `reports/checks/latest.json`.
 - `tests/` covers the pure motion generator, CLI, and SVG plotting without moving the real cursor.
@@ -160,7 +161,7 @@ python3 -m unittest discover -s tests
 Build-check the Swift reference file without replacing the checked-in binary:
 
 ```bash
-swiftc mouse_mover.swift -o /tmp/mouse_mover_build_check
+swiftc legacy/mouse_mover.swift -o /tmp/mouse_mover_build_check
 ```
 
 More reporting commands will be added as the roadmap tasks are implemented.
