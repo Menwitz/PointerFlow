@@ -54,7 +54,7 @@ Lock in the existing working behavior before changing project shape.
       `reports/checks/latest.json`.
 - [x] Review the completed `ROADMAP.md` and keep it as the historical prototype
       roadmap.
-- [ ] Confirm `README.md` still describes the current `human_mouse.py` commands.
+- [x] Confirm `README.md` still describes the current `human_mouse.py` commands.
 - [ ] Confirm generated report files are ignored or handled intentionally by
       source control.
 
@@ -72,6 +72,9 @@ Lock in the existing working behavior before changing project shape.
   dry-run, plot report, and Swift reference build check.
 - Historical roadmap: `ROADMAP.md` reviewed with no unchecked prototype items;
   left unchanged as completed project history.
+- README command baseline: `README.md` still documents `human_mouse.py run`,
+  `dry-run`, `plot`, target regions, overshoot, hesitation, speed scaling, and
+  stopping instructions.
 
 ## Milestone 1: Package A Real CLI
 
