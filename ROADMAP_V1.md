@@ -1,0 +1,243 @@
+# PointerFlow V1 Roadmap
+
+## Goal
+
+Ship PointerFlow as a usable macOS cursor motion tool with a packaged CLI,
+external configuration, inspectable reports, runtime safety controls, and a
+clear release gate.
+
+V1 should productize the existing motion engine rather than expand into broader
+automation. The current engine already generates, tests, plots, and replays
+natural cursor paths; this roadmap turns that capability into a reliable first
+version.
+
+## V1 Release Definition
+
+PointerFlow V1 is complete when:
+
+- [ ] A user can install and run a `pointerflow` command.
+- [ ] Motion profiles can be configured without editing Python source files.
+- [ ] Dry-run and plot outputs are machine-readable or visually inspectable.
+- [ ] Real cursor replay has bounded run controls and safer failure messages.
+- [ ] Documentation explains installation, configuration, verification, and V1
+      non-goals.
+- [ ] The release passes the local QA pipeline with one documented command.
+
+## Product Boundaries
+
+### In Scope
+
+- [ ] Package the existing Python implementation as the source of truth.
+- [ ] Keep deterministic path generation and fixture-based quality checks.
+- [ ] Support real cursor replay on macOS through the existing Quartz event
+      adapter.
+- [ ] Support safe inspection before real cursor movement.
+- [ ] Make profiles and runtime options easier to share and review.
+
+### Non-Goals
+
+- [ ] Do not add click, drag, typing, or broader workflow automation in V1.
+- [ ] Do not make claims about stealth, bot detection, or bypass behavior.
+- [ ] Do not rewrite the engine in Swift unless Python becomes a measured
+      bottleneck.
+- [ ] Do not build a GUI before the CLI and reporting contract are stable.
+
+## Milestone 0: Baseline Current State
+
+Lock in the existing working behavior before changing project shape.
+
+### Tasks
+
+- [ ] Run `python3 scripts/run_checks.py` and confirm the current baseline
+      passes.
+- [ ] Save or reference the generated check report from
+      `reports/checks/latest.json`.
+- [ ] Review the completed `ROADMAP.md` and keep it as the historical prototype
+      roadmap.
+- [ ] Confirm `README.md` still describes the current `human_mouse.py` commands.
+- [ ] Confirm generated report files are ignored or handled intentionally by
+      source control.
+
+### Acceptance Checks
+
+- [ ] The V1 work starts from a passing test and quality baseline.
+- [ ] The old roadmap remains readable as completed project history.
+- [ ] No generated report output is accidentally committed unless intended.
+
+## Milestone 1: Package A Real CLI
+
+Create a proper installable command while preserving compatibility with the
+current script entry point.
+
+### Tasks
+
+- [ ] Add `pyproject.toml` with project metadata.
+- [ ] Define a console script named `pointerflow`.
+- [ ] Move reusable CLI code into a package module, for example
+      `pointerflow/cli.py`.
+- [ ] Keep `human_mouse.py` as a compatibility shim that calls the packaged CLI.
+- [ ] Move motion, idle, plotting, quality, and macOS event modules into the
+      package or document why they remain top-level for V1.
+- [ ] Update imports and tests after the package layout change.
+- [ ] Add an install command to `README.md`.
+- [ ] Add a smoke command that verifies `pointerflow --help`.
+
+### Acceptance Checks
+
+- [ ] `python3 -m pip install -e .` works from a fresh checkout.
+- [ ] `pointerflow --help` shows the branded CLI help.
+- [ ] `python3 human_mouse.py --help` still works during the compatibility
+      period.
+- [ ] Existing dry-run, plot, and run modes remain available.
+- [ ] `python3 scripts/run_checks.py` passes after packaging.
+
+## Milestone 2: Add External Configuration
+
+Let users tune motion without editing `motion.py`.
+
+### Tasks
+
+- [ ] Choose the V1 config format: TOML is preferred if using `pyproject.toml`
+      conventions, JSON is acceptable if avoiding a new dependency.
+- [ ] Add a default config file example, such as `examples/pointerflow.toml`.
+- [ ] Add a config loader module with validation and helpful error messages.
+- [ ] Support loading profiles from `--config`.
+- [ ] Keep built-in `subtle`, `normal`, and `exaggerated` profiles as defaults.
+- [ ] Allow config files to override profile values explicitly.
+- [ ] Validate probability fields stay between `0.0` and `1.0`.
+- [ ] Validate duration, speed, sample rate, and intensity ranges.
+- [ ] Add tests for valid config loading.
+- [ ] Add tests for invalid config errors.
+- [ ] Document all V1 config fields.
+
+### Acceptance Checks
+
+- [ ] A user can run dry-run with a custom profile from a config file.
+- [ ] Invalid config fails before moving the real cursor.
+- [ ] Built-in profiles still work without any config file.
+- [ ] Seeded generation remains reproducible with config-loaded profiles.
+- [ ] Config behavior is covered by automated tests.
+
+## Milestone 3: Improve Inspection Outputs
+
+Make generated movement easier to review by humans and scripts.
+
+### Tasks
+
+- [ ] Add `dry-run --format csv`.
+- [ ] Add `dry-run --format json`.
+- [ ] Keep the current CSV-like output as the default or document any change.
+- [ ] Add a `--output` option to dry-run so samples can be written to a file.
+- [ ] Add duration, sample count, bounds, profile, and seed metadata to JSON
+      output.
+- [ ] Extend SVG reports with basic quality metrics.
+- [ ] Add velocity or pacing summary data to plot reports.
+- [ ] Add a timestamped report output convention, such as
+      `reports/runs/<timestamp>/`.
+- [ ] Add tests for CSV output.
+- [ ] Add tests for JSON output.
+- [ ] Add tests for report metadata.
+
+### Acceptance Checks
+
+- [ ] Path samples can be consumed by another script without parsing terminal
+      text.
+- [ ] SVG reports still render a clear path with start and end markers.
+- [ ] Quality metrics in reports match `motion_quality.py`.
+- [ ] Inspection commands do not require Quartz or macOS Accessibility
+      permission.
+
+## Milestone 4: Add Runtime Safety Controls
+
+Bound real cursor movement and make failures safer to understand.
+
+### Tasks
+
+- [ ] Add `run --once` as an explicit alias for one movement.
+- [ ] Add `run --count <n>` to stop after a fixed number of movements.
+- [ ] Add `run --max-duration <seconds>` to stop after a wall-clock limit.
+- [ ] Add `run --idle` or equivalent control if continuous idle behavior remains
+      optional.
+- [ ] Add validation that `--count` and `--max-duration` are positive.
+- [ ] Add an Accessibility permission preflight check or a clear permission
+      error.
+- [ ] Add an emergency-stop behavior that is documented and easy to trigger.
+- [ ] Ensure `KeyboardInterrupt` exits without a traceback.
+- [ ] Add tests for argument validation.
+- [ ] Add tests for bounded run-loop behavior using mocked event posting.
+
+### Acceptance Checks
+
+- [ ] A user can run exactly one movement with no ambiguity.
+- [ ] A user can run a bounded session that stops on its own.
+- [ ] Missing macOS permission produces an actionable message.
+- [ ] Runtime safety controls are documented in `README.md`.
+- [ ] Tests cover bounded loop behavior without moving the real cursor.
+
+## Milestone 5: Make QA The Release Gate
+
+Turn the current check script into the official V1 verification contract.
+
+### Tasks
+
+- [ ] Review `scripts/run_checks.py` and update it for the packaged CLI.
+- [ ] Add config loader tests to the QA pipeline.
+- [ ] Add dry-run JSON and CSV checks to the QA pipeline.
+- [ ] Add bounded run-loop tests to the QA pipeline.
+- [ ] Keep the Swift reference build check only if the file remains in V1.
+- [ ] Write a clear pass/fail summary to `reports/checks/latest.json`.
+- [ ] Document `python3 scripts/run_checks.py` as the release gate.
+- [ ] Add a short troubleshooting section for common check failures.
+
+### Acceptance Checks
+
+- [ ] One command verifies compile, tests, quality metrics, dry-run, plot, and
+      packaging.
+- [ ] Failed checks include enough captured output to diagnose the issue.
+- [ ] The generated report clearly states whether the release candidate is OK.
+
+## Milestone 6: Documentation And Release Notes
+
+Make V1 understandable without reading the implementation.
+
+### Tasks
+
+- [ ] Update `README.md` around the new `pointerflow` command.
+- [ ] Add installation instructions for editable local development.
+- [ ] Add configuration examples.
+- [ ] Add inspection workflow examples.
+- [ ] Add bounded real-run examples.
+- [ ] Add a `CHANGELOG.md` with an initial V1 section.
+- [ ] Add `docs/v1.md` describing supported behavior and non-goals.
+- [ ] Add a migration note from `human_mouse.py` to `pointerflow`.
+- [ ] Review `BRANDING.md` and keep public language aligned with V1 behavior.
+
+### Acceptance Checks
+
+- [ ] A new user can install, inspect, and replay from documentation alone.
+- [ ] Safety and Accessibility permission guidance is easy to find.
+- [ ] V1 limitations are explicit.
+- [ ] Public copy avoids stealth or bot-detection language.
+
+## Suggested V1 Work Order
+
+1. [ ] Complete Milestone 0 baseline.
+2. [ ] Package the CLI.
+3. [ ] Update the QA pipeline for the package layout.
+4. [ ] Add external config.
+5. [ ] Improve dry-run and report outputs.
+6. [ ] Add runtime safety controls.
+7. [ ] Finish documentation and release notes.
+8. [ ] Run the full release gate.
+
+## V1.1 Backlog
+
+These are good follow-up tasks after V1 ships.
+
+- [ ] Add multi-display awareness beyond the main display.
+- [ ] Add saved path replay from JSON sample files.
+- [ ] Add richer statistical quality reports across many seeds.
+- [ ] Add profile comparison plots.
+- [ ] Add optional report export to PNG or PDF.
+- [ ] Add a native macOS wrapper only if the CLI contract has stabilized.
+
