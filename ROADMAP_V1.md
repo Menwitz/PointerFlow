@@ -50,7 +50,7 @@ Lock in the existing working behavior before changing project shape.
 
 - [x] Run `python3 scripts/run_checks.py` and confirm the current baseline
       passes.
-- [ ] Save or reference the generated check report from
+- [x] Save or reference the generated check report from
       `reports/checks/latest.json`.
 - [ ] Review the completed `ROADMAP.md` and keep it as the historical prototype
       roadmap.
@@ -63,6 +63,13 @@ Lock in the existing working behavior before changing project shape.
 - [ ] The V1 work starts from a passing test and quality baseline.
 - [ ] The old roadmap remains readable as completed project history.
 - [ ] No generated report output is accidentally committed unless intended.
+
+### Baseline Evidence
+
+- Report path: `reports/checks/latest.json`
+- Report timestamp: `2026-05-16T23:40:52.285280+00:00`
+- Result: passing QA pipeline with compile, 32 unit tests, motion quality,
+  dry-run, plot report, and Swift reference build check.
 
 ## Milestone 1: Package A Real CLI
 
