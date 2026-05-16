@@ -48,7 +48,7 @@ Lock in the existing working behavior before changing project shape.
 
 ### Tasks
 
-- [ ] Run `python3 scripts/run_checks.py` and confirm the current baseline
+- [x] Run `python3 scripts/run_checks.py` and confirm the current baseline
       passes.
 - [ ] Save or reference the generated check report from
       `reports/checks/latest.json`.
@@ -240,4 +240,3 @@ These are good follow-up tasks after V1 ships.
 - [ ] Add profile comparison plots.
 - [ ] Add optional report export to PNG or PDF.
 - [ ] Add a native macOS wrapper only if the CLI contract has stabilized.
-
