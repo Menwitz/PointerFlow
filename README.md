@@ -113,6 +113,7 @@ The roadmap in `ROADMAP.md` tracks the upgrade from this prototype to a testable
 
 - `human_mouse.py` provides the `run`, `dry-run`, and `plot` command-line modes.
 - `motion.py` generates reusable cursor paths and timing data.
+- `motion_quality.py` measures continuity, timing, endpoint accuracy, and vibration risk.
 - `idle.py` chooses pause, hover, reposition, and scan actions between movements.
 - `plotting.py` writes SVG reports for visual path inspection.
 - `macos_events.py` posts generated points to the macOS HID event tap.
@@ -172,7 +173,7 @@ Run the local QA pipeline:
 python3 scripts/run_checks.py
 ```
 
-The pipeline compiles Python files, runs unit tests, checks dry-run output, writes an SVG plot report, build-checks the Swift reference file, and writes a JSON report to `reports/checks/latest.json`.
+The pipeline compiles Python files, runs unit tests, writes a motion quality report, checks dry-run output, writes an SVG plot report, build-checks the Swift reference file, and writes a JSON report to `reports/checks/latest.json`.
 
 ## Development Process
 

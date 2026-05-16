@@ -114,9 +114,9 @@ Every normal movement should be replayed as a sequence of intermediate cursor po
 
 ### Acceptance Checks
 
-- [ ] A movement from point A to point B is visibly continuous.
-- [ ] The cursor does not jump during normal movement.
-- [ ] The final cursor position is accurate.
+- [x] A movement from point A to point B is visibly continuous.
+- [x] The cursor does not jump during normal movement.
+- [x] The final cursor position is accurate.
 
 ## Milestone 6: Add Human-Like Speed Profiles
 
@@ -132,16 +132,16 @@ Human movement usually accelerates, reaches a peak, then slows near the destinat
 
 ### Suggested Timing Targets
 
-- [ ] Short movement: 120-350 ms.
-- [ ] Medium movement: 350-900 ms.
-- [ ] Long movement: 900-1800 ms.
-- [ ] Frame pacing: roughly 60-120 updates per second.
+- [x] Short movement: 120-350 ms.
+- [x] Medium movement: 350-900 ms.
+- [x] Long movement: 900-1800 ms.
+- [x] Frame pacing: roughly 60-120 updates per second.
 
 ### Acceptance Checks
 
-- [ ] Short movements are quick but not instant.
-- [ ] Long movements are smooth and not robotic.
-- [ ] The cursor visibly slows before landing.
+- [x] Short movements are quick but not instant.
+- [x] Long movements are smooth and not robotic.
+- [x] The cursor visibly slows before landing.
 
 ## Milestone 7: Add Controlled Imperfection
 
@@ -160,7 +160,7 @@ Imperfection should make the motion believable without making it look noisy or b
 ### Acceptance Checks
 
 - [x] Motion is imperfect but still purposeful.
-- [ ] The cursor does not visibly vibrate.
+- [x] The cursor does not visibly vibrate.
 - [x] Overshoot happens sometimes, not every time.
 - [x] Correction movement looks small and natural.
 
@@ -325,8 +325,8 @@ path = generate_human_path(
 
 The roadmap is complete when:
 
-- [ ] The cursor moves smoothly and continuously.
-- [ ] Motion is visually human-like without excessive shaking.
+- [x] The cursor moves smoothly and continuously.
+- [x] Motion is visually human-like without excessive shaking.
 - [x] Behavior is configurable through presets.
 - [x] The project has dry-run and plot verification.
 - [x] The core motion engine has automated tests.
