@@ -307,7 +307,7 @@ Turn the current check script into the official V1 verification contract.
 - [x] Keep the Swift reference build check only if the file remains in V1.
 - [x] Write a clear pass/fail summary to `reports/checks/latest.json`.
 - [x] Document `python3 scripts/run_checks.py` as the release gate.
-- [ ] Add a short troubleshooting section for common check failures.
+- [x] Add a short troubleshooting section for common check failures.
 
 ### Acceptance Checks
 

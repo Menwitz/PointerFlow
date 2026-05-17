@@ -293,6 +293,23 @@ checks dry-run CSV, JSON, config, and plot output, writes a motion quality
 report, build-checks the Swift reference file, and writes a JSON report to
 `reports/checks/latest.json`.
 
+Troubleshooting failed checks:
+
+- `python_compile` or `unit_tests`: inspect the captured `stderr` in
+  `reports/checks/latest.json`, fix the syntax or failing assertion, then rerun
+  the release gate.
+- `pointerflow_help`: run `python3 -m pip install -e .` again and confirm the
+  console script in `pyproject.toml` still points to `pointerflow.cli:run_cli`.
+- `config_dry_run` or `config_override_dry_run`: validate the TOML file names,
+  profile names, numeric ranges, and probability values in `examples/`.
+- `motion_quality_report`: open `reports/checks/motion_quality.json` and compare
+  the failed metric with the deterministic fixtures in `tests/fixtures/`.
+- `dry_run`, `json_dry_run`, `json_dry_run_file`, or `plot_report`: rerun the
+  matching `pointerflow dry-run` or `pointerflow plot` command shown in the
+  captured `command` field.
+- `swift_build_check`: install or repair the Xcode command line tools, or remove
+  the Swift reference from the V1 contract if it is no longer shipped.
+
 ## Development Process
 
 Work should move task by task through `ROADMAP.md`.
