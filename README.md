@@ -85,6 +85,12 @@ Print generated path samples as structured JSON:
 pointerflow dry-run --format json --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
 ```
 
+Write dry-run samples to a file:
+
+```bash
+pointerflow dry-run --format json --output reports/path.json --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
+```
+
 Write an SVG path report without moving the cursor:
 
 ```bash

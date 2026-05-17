@@ -5,6 +5,7 @@ import json
 import random
 import sys
 import time
+from pathlib import Path
 
 from pointerflow.config import ConfigError, load_profiles
 from pointerflow.idle import choose_idle_action
@@ -135,18 +136,25 @@ def print_dry_run(args):
     path = generate_path_from_args(args)
 
     if args.format == "json":
-        print_json_dry_run(args, path)
+        output = format_json_dry_run(args, path)
+        write_dry_run_output(output, args.output)
         return
 
-    print("index,x,y,delay,progress")
+    output = format_csv_dry_run(path)
+    write_dry_run_output(output, args.output)
+
+
+def format_csv_dry_run(path):
+    lines = ["index,x,y,delay,progress"]
     for index, sample in enumerate(path):
-        print(
+        lines.append(
             f"{index},{sample.x:.3f},{sample.y:.3f},"
             f"{sample.delay:.6f},{sample.progress:.6f}"
         )
+    return "\n".join(lines) + "\n"
 
 
-def print_json_dry_run(args, path):
+def format_json_dry_run(args, path):
     payload = {
         "metadata": {
             "profile": args.profile,
@@ -169,8 +177,20 @@ def print_json_dry_run(args, path):
             for index, sample in enumerate(path)
         ],
     }
-    json.dump(payload, sys.stdout, indent=2)
-    print()
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def write_dry_run_output(output, output_path):
+    if output_path is None:
+        print(output, end="")
+        return
+
+    # Create report directories lazily so inspection commands can write to a
+    # fresh reports path without a separate setup step.
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(output, encoding="utf-8")
+    print(path)
 
 
 def generate_path_from_args(args):
@@ -312,6 +332,7 @@ def build_parser():
         help="print generated path samples without moving the cursor",
     )
     add_path_arguments(dry_run_parser)
+    dry_run_parser.add_argument("--output", default=None)
 
     plot_parser = subparsers.add_parser(
         "plot",

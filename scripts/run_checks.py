@@ -11,6 +11,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = PROJECT_ROOT / "reports" / "checks" / "latest.json"
 PLOT_PATH = PROJECT_ROOT / "reports" / "checks" / "path.svg"
+DRY_RUN_JSON_PATH = PROJECT_ROOT / "reports" / "checks" / "path.json"
 
 
 def main() -> int:
@@ -144,6 +145,29 @@ def main() -> int:
                 "normal",
                 "--seed",
                 "42",
+            ],
+        ),
+        (
+            "json_dry_run_file",
+            [
+                sys.executable,
+                "-m",
+                "pointerflow.cli",
+                "dry-run",
+                "--format",
+                "json",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+                "--output",
+                str(DRY_RUN_JSON_PATH),
             ],
         ),
         (
