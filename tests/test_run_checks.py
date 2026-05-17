@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 
-from scripts.run_checks import run_step
+from scripts.run_checks import build_summary, run_step
 
 
 class RunChecksTests(unittest.TestCase):
@@ -28,6 +28,29 @@ class RunChecksTests(unittest.TestCase):
         self.assertIn("diagnostic stderr", result["stderr"])
         self.assertEqual(result["command"][0], sys.executable)
         self.assertGreaterEqual(result["duration_seconds"], 0.0)
+
+    def test_build_summary_names_release_candidate_status(self) -> None:
+        summary = build_summary(
+            [{"name": "unit_tests", "returncode": 0}],
+            success=True,
+        )
+
+        self.assertTrue(summary["release_candidate_ok"])
+        self.assertEqual(summary["release_candidate_status"], "ok")
+        self.assertEqual(summary["failed_steps"], [])
+
+    def test_build_summary_names_failed_release_candidate_status(self) -> None:
+        summary = build_summary(
+            [
+                {"name": "unit_tests", "returncode": 0},
+                {"name": "dry_run", "returncode": 2},
+            ],
+            success=False,
+        )
+
+        self.assertFalse(summary["release_candidate_ok"])
+        self.assertEqual(summary["release_candidate_status"], "failed")
+        self.assertEqual(summary["failed_steps"], ["dry_run"])
 
 
 if __name__ == "__main__":

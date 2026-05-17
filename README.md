@@ -291,7 +291,8 @@ python3 scripts/run_checks.py
 The pipeline compiles Python files, runs unit tests, verifies packaged CLI help,
 checks package metadata, checks dry-run CSV, JSON, config, and plot output,
 writes a motion quality report, build-checks the Swift reference file, and
-writes a JSON report to `reports/checks/latest.json`.
+writes a JSON report to `reports/checks/latest.json` with an explicit
+`release_candidate_ok` summary field.
 
 Troubleshooting failed checks:
 

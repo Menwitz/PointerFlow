@@ -239,6 +239,8 @@ def build_summary(
     passed_steps = len(steps) - len(failed_steps)
     return {
         "status": "ok" if success else "failed",
+        "release_candidate_ok": success,
+        "release_candidate_status": "ok" if success else "failed",
         "total_steps": len(steps),
         "passed_steps": passed_steps,
         "failed_steps": failed_steps,
@@ -280,7 +282,7 @@ def write_report(report: dict[str, object]) -> None:
     REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     summary = report["summary"]
     print(
-        f"summary: {summary['status']} "
+        f"summary: release candidate {summary['release_candidate_status']} "
         f"({summary['passed_steps']}/{summary['total_steps']} steps passed)"
     )
     print(f"report: {REPORT_PATH}")
