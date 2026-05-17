@@ -289,9 +289,9 @@ python3 scripts/run_checks.py
 ```
 
 The pipeline compiles Python files, runs unit tests, verifies packaged CLI help,
-checks dry-run CSV, JSON, config, and plot output, writes a motion quality
-report, build-checks the Swift reference file, and writes a JSON report to
-`reports/checks/latest.json`.
+checks package metadata, checks dry-run CSV, JSON, config, and plot output,
+writes a motion quality report, build-checks the Swift reference file, and
+writes a JSON report to `reports/checks/latest.json`.
 
 Troubleshooting failed checks:
 
@@ -300,6 +300,8 @@ Troubleshooting failed checks:
   the release gate.
 - `pointerflow_help`: run `python3 -m pip install -e .` again and confirm the
   console script in `pyproject.toml` still points to `pointerflow.cli:run_cli`.
+- `package_metadata`: confirm `pyproject.toml` declares the `pointerflow`
+  package and keeps the console script pointed at `pointerflow.cli:run_cli`.
 - `config_dry_run` or `config_override_dry_run`: validate the TOML file names,
   profile names, numeric ranges, and probability values in `examples/`.
 - `motion_quality_report`: open `reports/checks/motion_quality.json` and compare

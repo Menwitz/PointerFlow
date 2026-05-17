@@ -15,6 +15,7 @@ DRY_RUN_JSON_PATH = PROJECT_ROOT / "reports" / "checks" / "path.json"
 
 
 def main() -> int:
+    prepare_output_dirs()
     report = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "project_root": str(PROJECT_ROOT),
@@ -50,6 +51,7 @@ def main() -> int:
                 "tests/test_config.py",
                 "tests/test_plotting.py",
                 "tests/test_fixtures.py",
+                "scripts/check_package_metadata.py",
                 "scripts/run_checks.py",
                 "scripts/write_quality_report.py",
             ],
@@ -58,6 +60,10 @@ def main() -> int:
         (
             "pointerflow_help",
             [sys.executable, "-m", "pointerflow.cli", "--help"],
+        ),
+        (
+            "package_metadata",
+            [sys.executable, "scripts/check_package_metadata.py"],
         ),
         (
             "motion_quality_report",
@@ -212,6 +218,12 @@ def main() -> int:
     report["summary"] = build_summary(report["steps"], success)
     write_report(report)
     return 0 if success else 1
+
+
+def prepare_output_dirs() -> None:
+    # Keep release-gate artifacts in the ignored reports tree so failed checks
+    # can be inspected without polluting tracked files.
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def build_summary(
