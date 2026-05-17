@@ -150,7 +150,7 @@ Let users tune motion without editing `motion.py`.
 - [x] Validate probability fields stay between `0.0` and `1.0`.
 - [x] Validate duration, speed, sample rate, and intensity ranges.
 - [x] Add tests for valid config loading.
-- [ ] Add tests for invalid config errors.
+- [x] Add tests for invalid config errors.
 - [ ] Document all V1 config fields.
 
 ### Acceptance Checks
@@ -181,6 +181,9 @@ Let users tune motion without editing `motion.py`.
   positive integer sample rates, and non-negative intensity fields.
 - `tests/test_config.py` covers the complete example profile and partial
   built-in override loading.
+- `tests/test_config.py` covers missing files, unknown sections, unknown
+  fields, incomplete new profiles, invalid probabilities, and invalid numeric
+  ranges.
 
 ## Milestone 3: Improve Inspection Outputs
 

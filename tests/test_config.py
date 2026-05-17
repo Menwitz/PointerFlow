@@ -32,6 +32,57 @@ class ConfigLoadingTests(unittest.TestCase):
         self.assertEqual(profiles["normal"].min_duration, built_in.min_duration)
         self.assertEqual(profiles["normal"].speed_range, built_in.speed_range)
 
+    def test_missing_config_file_reports_path(self):
+        missing_path = PROJECT_ROOT / "examples" / "missing-pointerflow.toml"
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(missing_path)
+
+        self.assertIn("config file not found", str(context.exception))
+        self.assertIn(str(missing_path), str(context.exception))
+
+    def test_unknown_top_level_section_is_rejected(self):
+        config_path = self.write_config(
+            """
+            [motion]
+            profile = "normal"
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("unknown top-level config section", str(context.exception))
+        self.assertIn("motion", str(context.exception))
+
+    def test_unknown_profile_field_is_rejected(self):
+        config_path = self.write_config(
+            """
+            [profiles.normal]
+            wobble = 0.2
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("unknown field", str(context.exception))
+        self.assertIn("wobble", str(context.exception))
+
+    def test_new_profiles_must_define_all_fields(self):
+        config_path = self.write_config(
+            """
+            [profiles.incomplete]
+            min_duration = 0.1
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("missing required field", str(context.exception))
+        self.assertIn("max_duration", str(context.exception))
+
     def test_probability_fields_must_be_between_zero_and_one(self):
         config_path = self.write_config(
             """
