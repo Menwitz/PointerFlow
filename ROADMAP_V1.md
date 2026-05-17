@@ -15,7 +15,7 @@ version.
 
 PointerFlow V1 is complete when:
 
-- [ ] A user can install and run a `pointerflow` command.
+- [x] A user can install and run a `pointerflow` command.
 - [ ] Motion profiles can be configured without editing Python source files.
 - [ ] Dry-run and plot outputs are machine-readable or visually inspectable.
 - [ ] Real cursor replay has bounded run controls and safer failure messages.
