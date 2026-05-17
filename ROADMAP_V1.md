@@ -159,7 +159,7 @@ Let users tune motion without editing `motion.py`.
 - [x] Invalid config fails before moving the real cursor.
 - [x] Built-in profiles still work without any config file.
 - [x] Seeded generation remains reproducible with config-loaded profiles.
-- [ ] Config behavior is covered by automated tests.
+- [x] Config behavior is covered by automated tests.
 
 ### Configuration Evidence
 
