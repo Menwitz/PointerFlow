@@ -1,0 +1,366 @@
+# PointerFlow V2 Autonomy Roadmap
+
+## Goal
+
+Turn PointerFlow from a cursor motion tool into a full-autopilot macOS navigation agent that can perceive apps and system UI, decide actions, move/click/type/drag/scroll, recover from failures, and complete real desktop tasks from a natural-language CLI.
+
+V2 stays pure CLI and intelligence-first. No GUI, installer, menu bar app, or native wrapper is part of this roadmap.
+
+## V2 Release Definition
+
+PointerFlow V2 is complete when:
+
+- [ ] A user can run `pointerflow agent "<task>"`.
+- [ ] The agent can observe macOS UI through Accessibility snapshots.
+- [ ] The agent can capture screenshots as visual fallback evidence.
+- [ ] The agent can execute real click, double-click, right-click, drag, scroll, typing, key press, and hotkey actions.
+- [ ] The agent can navigate Finder, System Settings, menus, dialogs, windows, and file pickers.
+- [ ] The agent uses a provider-neutral LLM planner adapter.
+- [ ] The agent runs in full autopilot without confirmation prompts.
+- [ ] Every run is bounded by a default 300-action budget.
+- [ ] The agent retries failed or uncertain steps up to three times.
+- [ ] The agent stores local memory across runs.
+- [ ] Every run writes a full trace with actions, observations, screenshots, planner decisions, errors, and final report.
+- [ ] The release gate verifies all non-live behavior with one command.
+- [ ] Manual live macOS acceptance scenarios are documented.
+
+## Product Boundaries
+
+### In Scope
+
+- [ ] Keep `pointerflow` as the only product surface.
+- [ ] Add real macOS input actions beyond movement.
+- [ ] Add Accessibility-based UI perception.
+- [ ] Add screenshot capture and image evidence.
+- [ ] Add an LLM planner loop.
+- [ ] Add local memory for controls and successful workflows.
+- [ ] Add full run traces for audit and debugging.
+- [ ] Add mocked tests for action execution and agent planning.
+- [ ] Add manual live acceptance scripts for real macOS workflows.
+
+### Out Of Scope
+
+- [ ] Do not build a GUI.
+- [ ] Do not build an installer.
+- [ ] Do not build a menu bar app.
+- [ ] Do not ship a native wrapper in this roadmap.
+- [ ] Do not add browser-specific automation as the primary path.
+- [ ] Do not claim hidden operation, bypass behavior, or platform-rule workarounds.
+
+## Public CLI Contract
+
+### New Commands
+
+- [ ] Add `pointerflow agent "<task>"`.
+- [ ] Add `pointerflow agent --task-file <path>`.
+- [ ] Add `pointerflow agent --budget <n>`.
+- [ ] Add `pointerflow agent --trace-dir <path>`.
+- [ ] Add `pointerflow observe`.
+- [ ] Add `pointerflow observe --json`.
+- [ ] Add `pointerflow observe --screenshot`.
+- [ ] Add `pointerflow actions --list`.
+- [ ] Add `pointerflow memory --list`.
+- [ ] Add `pointerflow memory --clear`.
+
+### Environment Configuration
+
+- [ ] Support `POINTERFLOW_LLM_PROVIDER`.
+- [ ] Support `POINTERFLOW_LLM_MODEL`.
+- [ ] Support provider-specific API keys through environment variables.
+- [ ] Fail clearly when the LLM provider is not configured.
+- [ ] Document required macOS Accessibility permission.
+- [ ] Document required screen-recording permission for screenshots.
+
+## Milestone 0: Baseline And Safety Contract
+
+Lock in the current V1/V1.1 behavior before adding autonomy.
+
+### Tasks
+
+- [ ] Run `python3 scripts/run_checks.py` and record the passing baseline.
+- [ ] Confirm `ROADMAP_V1.md` remains fully checked.
+- [ ] Confirm `pointerflow run`, `dry-run`, `plot`, `compare`, and `replay` still work.
+- [ ] Add `ROADMAP_V2_AUTONOMY.md`.
+- [ ] Add `docs/agent.md` placeholder with V2 command overview.
+- [ ] Document that V2 is full-autopilot, no confirmation prompts.
+- [ ] Document hard runtime bounds: action budget, retry limit, `Ctrl+C`, trace report.
+- [ ] Document no GUI, installer, menu bar app, or native wrapper.
+
+### Acceptance Checks
+
+- [ ] V1 release gate passes before V2 changes begin.
+- [ ] V2 autonomy boundaries are explicit.
+- [ ] V2 does not weaken existing inspection/reporting commands.
+- [ ] V2 roadmap is checkable and action-oriented.
+
+## Milestone 1: Real Input Action Primitives
+
+Add the physical action layer needed for real macOS usage.
+
+### Tasks
+
+- [ ] Add `pointerflow/actions.py`.
+- [ ] Define action schema for `move`.
+- [ ] Define action schema for `click`.
+- [ ] Define action schema for `double_click`.
+- [ ] Define action schema for `right_click`.
+- [ ] Define action schema for `drag`.
+- [ ] Define action schema for `scroll`.
+- [ ] Define action schema for `type_text`.
+- [ ] Define action schema for `press_key`.
+- [ ] Define action schema for `hotkey`.
+- [ ] Define action schema for `wait`.
+- [ ] Define action schema for `open_app`.
+- [ ] Define action schema for `menu_click`.
+- [ ] Add Quartz mouse down/up events for clicks.
+- [ ] Add Quartz scroll events.
+- [ ] Add Quartz keyboard events for text and hotkeys.
+- [ ] Reuse PointerFlow motion before click/drag endpoints.
+- [ ] Add action validation before event posting.
+- [ ] Add `--dry-run-actions` support for agent execution.
+- [ ] Add mocked tests for every action primitive.
+- [ ] Add action examples to `docs/agent.md`.
+
+### Acceptance Checks
+
+- [ ] Every action can be validated without posting events.
+- [ ] Every action can be tested with mocked event posting.
+- [ ] Clicks and drags use generated pointer motion before final events.
+- [ ] Invalid action payloads fail before any real event is posted.
+- [ ] Existing motion tests still pass.
+
+## Milestone 2: macOS Perception Layer
+
+Create a reliable observation model for native macOS UI.
+
+### Tasks
+
+- [ ] Add `pointerflow/perception.py`.
+- [ ] Capture focused app name and process id.
+- [ ] Capture focused window title and bounds.
+- [ ] Capture visible window list.
+- [ ] Capture Accessibility tree for focused app.
+- [ ] Normalize AX roles, labels, values, enabled state, and bounds.
+- [ ] Include stable element paths where possible.
+- [ ] Capture menu bar items when available.
+- [ ] Capture dialogs and sheets.
+- [ ] Capture screenshots to report artifacts.
+- [ ] Add screenshot crop helpers for focused window and target bounds.
+- [ ] Add `pointerflow observe`.
+- [ ] Add `pointerflow observe --json`.
+- [ ] Add `pointerflow observe --screenshot`.
+- [ ] Add fallback observation when AX is incomplete.
+- [ ] Add saved AX fixture tests.
+- [ ] Add screenshot artifact tests that mock the capture backend.
+
+### Acceptance Checks
+
+- [ ] Observation works without moving the cursor.
+- [ ] Observation JSON includes app, window, controls, bounds, roles, labels, and screenshot path.
+- [ ] Missing Accessibility permission produces an actionable error.
+- [ ] Screenshot capture failure does not crash AX-only observation.
+- [ ] Observations are saved in traces during agent runs.
+
+## Milestone 3: Provider-Neutral LLM Planner
+
+Add the intelligence layer without hardwiring one model provider.
+
+### Tasks
+
+- [ ] Add `pointerflow/llm.py`.
+- [ ] Define provider adapter interface.
+- [ ] Load provider and model from environment variables.
+- [ ] Add request/response dataclasses or typed dictionaries.
+- [ ] Add planner prompt template for macOS navigation.
+- [ ] Require one JSON action per planner response.
+- [ ] Validate planner response against action schema.
+- [ ] Reject free-form or malformed planner responses.
+- [ ] Include task, observation, memory hits, history, and last error in planner input.
+- [ ] Add model-call timeout handling.
+- [ ] Add provider-not-configured error.
+- [ ] Add fake provider for tests.
+- [ ] Add parser tests for valid and invalid planner responses.
+- [ ] Add docs for provider configuration.
+
+### Acceptance Checks
+
+- [ ] Planner output is always validated before execution.
+- [ ] Invalid planner output counts as a retry.
+- [ ] Tests do not require a real API key.
+- [ ] Provider configuration errors are clear.
+- [ ] Agent code depends on the adapter, not a specific vendor SDK.
+
+## Milestone 4: Agent Loop
+
+Implement the full-autopilot loop.
+
+### Tasks
+
+- [ ] Add `pointerflow/agent.py`.
+- [ ] Add `pointerflow agent "<task>"`.
+- [ ] Add `--task-file`.
+- [ ] Add `--budget`, default `300`.
+- [ ] Add `--trace-dir`, default `reports/agent/<timestamp>/`.
+- [ ] Add loop step: observe.
+- [ ] Add loop step: retrieve memory.
+- [ ] Add loop step: ask planner.
+- [ ] Add loop step: validate action.
+- [ ] Add loop step: execute action.
+- [ ] Add loop step: observe result.
+- [ ] Add loop step: record trace event.
+- [ ] Add success stop condition.
+- [ ] Add action-budget stop condition.
+- [ ] Add `Ctrl+C` clean stop condition.
+- [ ] Add three-retry recovery policy.
+- [ ] Add stale-state detection.
+- [ ] Add failed-action detection.
+- [ ] Add final report generation.
+- [ ] Add fake-observation/fake-planner tests.
+
+### Acceptance Checks
+
+- [ ] Agent can complete a mocked multi-step task.
+- [ ] Agent stops after 300 actions by default.
+- [ ] Agent retries failed steps up to three times.
+- [ ] Agent writes a final report on success.
+- [ ] Agent writes a final report on failure.
+- [ ] `Ctrl+C` exits cleanly without traceback.
+- [ ] No confirmation prompts block literal full autopilot.
+
+## Milestone 5: Local Memory
+
+Let the agent improve across runs.
+
+### Tasks
+
+- [ ] Add `pointerflow/memory.py`.
+- [ ] Create memory root at `~/.pointerflow/memory/`.
+- [ ] Store successful control selectors in `controls.jsonl`.
+- [ ] Store successful workflow summaries in `workflows.jsonl`.
+- [ ] Store failed recovery patterns in `failures.jsonl`.
+- [ ] Add memory lookup by app name.
+- [ ] Add memory lookup by task intent.
+- [ ] Add memory lookup by control label/role.
+- [ ] Include memory hits in planner context.
+- [ ] Add `pointerflow memory --list`.
+- [ ] Add `pointerflow memory --clear`.
+- [ ] Add tests using temporary memory directories.
+- [ ] Document memory files and privacy implications.
+
+### Acceptance Checks
+
+- [ ] Memory persists across runs.
+- [ ] Memory can be disabled or cleared.
+- [ ] Memory never stores screenshots by default.
+- [ ] Planner receives relevant memory hits.
+- [ ] Corrupt memory records are skipped with a warning.
+
+## Milestone 6: Full Trace And Reports
+
+Make autonomous behavior debuggable.
+
+### Tasks
+
+- [ ] Add `pointerflow/trace.py`.
+- [ ] Create one trace directory per agent run.
+- [ ] Write `trace.jsonl`.
+- [ ] Write `final.json`.
+- [ ] Save planner prompts.
+- [ ] Save planner responses.
+- [ ] Save normalized AX observations.
+- [ ] Save screenshots.
+- [ ] Save action execution results.
+- [ ] Save retry attempts.
+- [ ] Save final success/failure reason.
+- [ ] Add trace schema tests.
+- [ ] Add docs for reading traces.
+- [ ] Add trace summary to terminal output.
+
+### Acceptance Checks
+
+- [ ] Every agent run has a trace directory.
+- [ ] Every action has before/after observation references.
+- [ ] Every failure has an error and recovery attempt record.
+- [ ] Final report includes task, status, action count, retries, artifacts, and reason.
+- [ ] Trace output is usable without reading terminal scrollback.
+
+## Milestone 7: Core Mac Navigation Skills
+
+Prove real app and system navigation.
+
+### Tasks
+
+- [ ] Add app-opening helper.
+- [ ] Add app-focus helper.
+- [ ] Add window focus helper.
+- [ ] Add window close helper.
+- [ ] Add menu item selection helper.
+- [ ] Add dialog button selection helper.
+- [ ] Add text field targeting helper.
+- [ ] Add Finder sidebar navigation helper.
+- [ ] Add Finder list/table interaction helper.
+- [ ] Add file picker navigation helper.
+- [ ] Add System Settings pane navigation helper.
+- [ ] Add workflow fixture descriptions for manual live acceptance.
+- [ ] Add mocked skill tests with AX fixtures.
+
+### Acceptance Checks
+
+- [ ] Agent can navigate Finder in a manual live test.
+- [ ] Agent can create and rename a folder in a safe test directory.
+- [ ] Agent can open System Settings and navigate to Displays without changing settings.
+- [ ] Agent can use menu bar navigation in a manual live test.
+- [ ] Agent can handle a basic dialog in a manual live test.
+- [ ] Agent can use a file picker in a manual live test.
+
+## Milestone 8: QA Release Gate
+
+Extend the release gate for autonomy.
+
+### Tasks
+
+- [ ] Add action primitive tests to `scripts/run_checks.py`.
+- [ ] Add perception fixture tests to `scripts/run_checks.py`.
+- [ ] Add planner parser tests to `scripts/run_checks.py`.
+- [ ] Add agent loop tests to `scripts/run_checks.py`.
+- [ ] Add memory tests to `scripts/run_checks.py`.
+- [ ] Add trace schema tests to `scripts/run_checks.py`.
+- [ ] Add mocked skill tests to `scripts/run_checks.py`.
+- [ ] Keep existing V1 checks in the release gate.
+- [ ] Update `reports/checks/latest.json` summary for autonomy steps.
+- [ ] Add manual live test checklist under `docs/agent.md`.
+
+### Acceptance Checks
+
+- [ ] `python3 scripts/run_checks.py` verifies all non-live autonomy behavior.
+- [ ] Release gate does not require real mouse movement.
+- [ ] Release gate does not require a real LLM API key.
+- [ ] Manual live checks are documented separately.
+- [ ] Failed autonomy checks include captured output and artifact paths.
+
+## Manual Live Acceptance Checklist
+
+Run only on a macOS session with Accessibility and screen-recording permissions granted.
+
+- [ ] `pointerflow agent "open Finder and go to Downloads"`
+- [ ] `pointerflow agent "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done"`
+- [ ] `pointerflow agent "open System Settings and navigate to Displays without changing anything"`
+- [ ] `pointerflow agent "open Finder, use the menu bar to open a new window, then close it"`
+- [ ] `pointerflow agent "use a file picker in a test app flow and choose a file from /tmp"`
+- [ ] Confirm each run writes a full trace under `reports/agent/`.
+- [ ] Confirm failed manual runs include screenshots, AX snapshots, planner decisions, and retry history.
+
+## Suggested V2 Work Order
+
+1. [ ] Lock baseline and add this roadmap.
+2. [ ] Add input action primitives.
+3. [ ] Add perception and observation commands.
+4. [ ] Add provider-neutral LLM adapter.
+5. [ ] Add autonomous agent loop.
+6. [ ] Add local memory.
+7. [ ] Add full trace artifacts.
+8. [ ] Add Core Mac navigation skills.
+9. [ ] Extend the release gate.
+10. [ ] Run manual live acceptance.
+11. [ ] Update docs and changelog.
+12. [ ] Mark V2 release definition complete.
