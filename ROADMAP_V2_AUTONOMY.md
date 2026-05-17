@@ -11,7 +11,7 @@ V2 stays pure CLI and intelligence-first. No GUI, installer, menu bar app, or na
 PointerFlow V2 is complete when:
 
 - [x] A user can run `pointerflow agent "<task>"`.
-- [ ] The agent can observe macOS UI through Accessibility snapshots.
+- [x] The agent can observe macOS UI through Accessibility snapshots.
 - [ ] The agent can capture screenshots as visual fallback evidence.
 - [ ] The agent can execute real click, double-click, right-click, drag, scroll, typing, key press, and hotkey actions.
 - [ ] The agent can navigate Finder, System Settings, menus, dialogs, windows, and file pickers.
@@ -412,6 +412,10 @@ Extend the release gate for autonomy.
 ## Manual Live Acceptance Checklist
 
 Run only on a macOS session with Accessibility and screen-recording permissions granted.
+
+Live preflight on 2026-05-17 passed Python/PyObjC runtime and Accessibility
+observation checks, but blocked live acceptance on missing LLM provider
+configuration and missing Screen Recording permission for screenshot evidence.
 
 - [ ] `pointerflow agent "open Finder and go to Downloads"`
 - [ ] `pointerflow agent "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done"`
