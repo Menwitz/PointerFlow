@@ -325,7 +325,7 @@ Make V1 understandable without reading the implementation.
 - [x] Update `README.md` around the new `pointerflow` command.
 - [x] Add installation instructions for editable local development.
 - [x] Add configuration examples.
-- [ ] Add inspection workflow examples.
+- [x] Add inspection workflow examples.
 - [ ] Add bounded real-run examples.
 - [ ] Add a `CHANGELOG.md` with an initial V1 section.
 - [ ] Add `docs/v1.md` describing supported behavior and non-goals.

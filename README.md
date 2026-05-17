@@ -168,6 +168,29 @@ Scale movement speed for inspection:
 pointerflow dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --speed-scale 1.5 --seed 42
 ```
 
+## Inspection Workflow
+
+Use this sequence before real cursor replay:
+
+1. Generate deterministic samples without Quartz or Accessibility access.
+
+   ```bash
+   pointerflow dry-run --format json --output reports/inspection/path.json --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
+   ```
+
+2. Render the same movement as an SVG report with quality metrics.
+
+   ```bash
+   pointerflow plot --output reports/inspection/path.svg --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
+   ```
+
+3. Run the release gate when changing motion, config, monitoring, or reporting
+   code.
+
+   ```bash
+   python3 scripts/run_checks.py
+   ```
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script. This is the V1 emergency
