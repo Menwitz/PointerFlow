@@ -47,6 +47,26 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertTrue(lines[1].startswith("0,120.000,400.000,"))
         self.assertTrue(lines[-1].startswith(f"{len(lines) - 2},900.000,240.000,0.000000,"))
 
+    def test_dry_run_format_csv_prints_generated_path(self):
+        result = self.run_cli(
+            "dry-run",
+            "--format",
+            "csv",
+            "--start",
+            "120,400",
+            "--target",
+            "900,240",
+            "--bounds",
+            "0,0,1440,900",
+            "--profile",
+            "normal",
+            "--seed",
+            "42",
+        )
+
+        self.assertTrue(result.stdout.startswith("index,x,y,delay,progress\n"))
+        self.assertIn(",900.000,240.000,0.000000,1.000000", result.stdout)
+
     def test_help_documents_available_modes_and_options(self):
         result = self.run_cli("--help")
 

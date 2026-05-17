@@ -207,7 +207,7 @@ Make generated movement easier to review by humans and scripts.
 - [x] Add velocity or pacing summary data to plot reports.
 - [x] Add a timestamped report output convention, such as
       `reports/runs/<timestamp>/`.
-- [ ] Add tests for CSV output.
+- [x] Add tests for CSV output.
 - [ ] Add tests for JSON output.
 - [ ] Add tests for report metadata.
 
@@ -237,6 +237,7 @@ Make generated movement easier to review by humans and scripts.
   data.
 - Default plot output now uses `reports/runs/<timestamp>/path.svg` when
   `--output` is omitted.
+- `tests/test_cli.py` covers explicit `dry-run --format csv` output.
 
 ## Milestone 4: Add Runtime Safety Controls
 
