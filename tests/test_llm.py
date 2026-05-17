@@ -1,15 +1,20 @@
 from __future__ import annotations
 
+from io import BytesIO
 import json
+import urllib.error
 import unittest
+from unittest import mock
 
 from pointerflow.llm import (
     FakePlannerProvider,
     LLMPlanner,
+    PlannerError,
     PlannerRequest,
     PlannerResponseError,
     PlannerTimeoutError,
     ProviderNotConfiguredError,
+    _post_json,
     build_planner_prompt,
     load_provider_from_env,
     parse_planner_action,
@@ -158,6 +163,31 @@ class LLMPlannerTests(unittest.TestCase):
             )
 
         self.assertIn("POINTERFLOW_LLM_COMMAND", str(context.exception))
+
+    def test_http_provider_errors_include_status_and_body(self):
+        error = urllib.error.HTTPError(
+            "https://api.example.test",
+            401,
+            "Unauthorized",
+            hdrs={},
+            fp=BytesIO(b'{"error":"bad key"}'),
+        )
+
+        with mock.patch("pointerflow.llm.urllib.request.urlopen", side_effect=error):
+            with self.assertRaises(PlannerError) as context:
+                _post_json("https://api.example.test", {}, timeout=1, headers={})
+
+        self.assertIn("status 401", str(context.exception))
+        self.assertIn("bad key", str(context.exception))
+
+    def test_url_provider_errors_are_wrapped(self):
+        error = urllib.error.URLError("network down")
+
+        with mock.patch("pointerflow.llm.urllib.request.urlopen", side_effect=error):
+            with self.assertRaises(PlannerError) as context:
+                _post_json("https://api.example.test", {}, timeout=1, headers={})
+
+        self.assertIn("network down", str(context.exception))
 
 
 if __name__ == "__main__":

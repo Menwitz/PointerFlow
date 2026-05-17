@@ -14,6 +14,7 @@ from typing import Any, Mapping, Protocol, Sequence
 from pointerflow.actions import ActionValidationError, ValidatedAction, action_schema_catalog, validate_action
 
 DEFAULT_PLANNER_TIMEOUT_SECONDS = 30.0
+MAX_PROVIDER_ERROR_BODY_LENGTH = 500
 
 PLANNER_SYSTEM_PROMPT = (
     "You are the PointerFlow macOS navigation planner. Return exactly one JSON "
@@ -325,7 +326,25 @@ def _post_json(
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        body = _read_http_error_body(error)
+        detail = f": {body}" if body else ""
+        raise PlannerError(f"planner HTTP request failed with status {error.code}{detail}") from error
+    except urllib.error.URLError as error:
+        if isinstance(error.reason, socket.timeout):
+            raise PlannerTimeoutError("planner model call timed out") from error
+        raise PlannerError(f"planner HTTP request failed: {error.reason}") from error
     except TimeoutError as error:
         raise PlannerTimeoutError("planner model call timed out") from error
     except socket.timeout as error:
         raise PlannerTimeoutError("planner model call timed out") from error
+
+
+def _read_http_error_body(error: urllib.error.HTTPError) -> str:
+    try:
+        body = error.read().decode("utf-8", errors="replace").strip()
+    except Exception:
+        return ""
+    if len(body) > MAX_PROVIDER_ERROR_BODY_LENGTH:
+        return body[:MAX_PROVIDER_ERROR_BODY_LENGTH] + "...[truncated]"
+    return body
