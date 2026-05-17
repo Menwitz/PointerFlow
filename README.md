@@ -51,6 +51,10 @@ Real cursor movement requires Accessibility access.
 4. Enable the terminal application or Codex app that runs this project.
 5. Restart the terminal session if events are not posted after granting permission.
 
+If real cursor replay fails before or during movement, PointerFlow prints a
+runtime error that points back to the Quartz dependency and Accessibility
+permission requirement.
+
 ## Running The Current Prototype
 
 Move the real cursor continuously:

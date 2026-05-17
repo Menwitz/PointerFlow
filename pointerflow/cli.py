@@ -20,6 +20,14 @@ DEFAULT_TARGET = (900.0, 240.0)
 DEFAULT_PLOT_FILENAME = "path.svg"
 BRAND_NAME = "PointerFlow"
 BRAND_DESCRIPTION = "generate, inspect, and replay natural macOS cursor motion"
+ACCESSIBILITY_HELP = (
+    "Real cursor replay requires PyObjC Quartz bindings and macOS Accessibility "
+    "permission for the terminal or app running PointerFlow."
+)
+
+
+class RuntimeSafetyError(RuntimeError):
+    """Raised when real cursor replay cannot safely access macOS events."""
 
 
 def random_target(bounds, margin, rng, target_region=None, avoid_region=None):
@@ -256,14 +264,7 @@ def write_plot(args):
 
 def run_real_cursor(args):
     profiles = profiles_from_args(args)
-
-    # Importing Quartz lazily keeps dry-run and tests available on machines
-    # that have not installed PyObjC or granted Accessibility permission yet.
-    from pointerflow.macos_events import (
-        get_cursor_position,
-        get_main_display_bounds,
-        post_mouse_move,
-    )
+    get_cursor_position, get_main_display_bounds, post_mouse_move = macos_event_api()
 
     rng = random.Random(args.seed)
     movements_completed = 0
@@ -273,8 +274,8 @@ def run_real_cursor(args):
         if max_duration_elapsed(args, started_at):
             return
 
-        display_bounds = get_main_display_bounds()
-        current_x, current_y = get_cursor_position()
+        display_bounds = read_main_display_bounds(get_main_display_bounds)
+        current_x, current_y = read_cursor_position(get_cursor_position)
 
         if args.target is None:
             target_x, target_y = random_target(
@@ -294,7 +295,7 @@ def run_real_cursor(args):
             target_y,
             display_bounds,
             args.profile,
-            post_mouse_move,
+            checked_mouse_poster(post_mouse_move),
             seed=args.seed,
             overshoot_probability=args.overshoot_probability,
             hesitation_probability=args.hesitation_probability,
@@ -309,7 +310,7 @@ def run_real_cursor(args):
             return
 
         if args.idle:
-            idle_x, idle_y = get_cursor_position()
+            idle_x, idle_y = read_cursor_position(get_cursor_position)
             perform_idle_behavior(
                 idle_x,
                 idle_y,
@@ -347,6 +348,45 @@ def max_duration_elapsed(args, started_at):
         args.max_duration is not None
         and time.monotonic() - started_at >= args.max_duration
     )
+
+
+def macos_event_api():
+    # Importing Quartz lazily keeps dry-run and tests available on machines
+    # that have not installed PyObjC or granted Accessibility permission yet.
+    try:
+        from pointerflow.macos_events import (
+            get_cursor_position,
+            get_main_display_bounds,
+            post_mouse_move,
+        )
+    except ModuleNotFoundError as error:
+        raise RuntimeSafetyError(ACCESSIBILITY_HELP) from error
+
+    return get_cursor_position, get_main_display_bounds, post_mouse_move
+
+
+def read_main_display_bounds(get_main_display_bounds):
+    try:
+        return get_main_display_bounds()
+    except Exception as error:
+        raise RuntimeSafetyError(ACCESSIBILITY_HELP) from error
+
+
+def read_cursor_position(get_cursor_position):
+    try:
+        return get_cursor_position()
+    except Exception as error:
+        raise RuntimeSafetyError(ACCESSIBILITY_HELP) from error
+
+
+def checked_mouse_poster(post_mouse_move):
+    def post_checked(x, y):
+        try:
+            post_mouse_move(x, y)
+        except Exception as error:
+            raise RuntimeSafetyError(ACCESSIBILITY_HELP) from error
+
+    return post_checked
 
 
 def build_parser():
@@ -437,6 +477,9 @@ def run_cli(argv=None):
     except ConfigError as error:
         print(f"Configuration error: {error}", file=sys.stderr)
         return 2
+    except RuntimeSafetyError as error:
+        print(f"Runtime error: {error}", file=sys.stderr)
+        return 1
     except KeyboardInterrupt:
         print("\nInterrupted by user.", file=sys.stderr)
         return 130

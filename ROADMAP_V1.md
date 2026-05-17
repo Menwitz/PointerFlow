@@ -258,7 +258,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] Add `run --idle` or equivalent control if continuous idle behavior remains
       optional.
 - [x] Add validation that `--count` and `--max-duration` are positive.
-- [ ] Add an Accessibility permission preflight check or a clear permission
+- [x] Add an Accessibility permission preflight check or a clear permission
       error.
 - [ ] Add an emergency-stop behavior that is documented and easy to trigger.
 - [ ] Ensure `KeyboardInterrupt` exits without a traceback.
@@ -284,6 +284,9 @@ Bound real cursor movement and make failures safer to understand.
   random movements.
 - `--count` and `--max-duration` use positive-value parsers and fail during
   argument parsing when non-positive.
+- Real cursor replay wraps missing Quartz, display reads, cursor reads, and
+  event posting failures in a clear runtime error that points to PyObjC Quartz
+  and macOS Accessibility permission.
 
 ## Milestone 5: Make QA The Release Gate
 

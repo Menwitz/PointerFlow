@@ -183,6 +183,21 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("Interrupted by user.", stderr.getvalue())
         self.assertNotIn("Traceback", stderr.getvalue())
 
+    def test_runtime_safety_error_exits_without_traceback(self):
+        with mock.patch.object(
+            pointerflow_cli,
+            "main",
+            side_effect=pointerflow_cli.RuntimeSafetyError("Accessibility required"),
+        ):
+            stderr = io.StringIO()
+
+            with contextlib.redirect_stderr(stderr):
+                exit_code = pointerflow_cli.run_cli(["run"])
+
+        self.assertEqual(exit_code, 1)
+        self.assertIn("Runtime error: Accessibility required", stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
+
     def test_human_mouse_shim_still_exposes_help(self):
         result = subprocess.run(
             [sys.executable, "human_mouse.py", "--help"],

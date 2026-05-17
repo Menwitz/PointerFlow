@@ -13,6 +13,7 @@ from pointerflow.cli import (
     print_dry_run,
     random_target,
     run_real_cursor,
+    RuntimeSafetyError,
     write_plot,
 )
 
@@ -31,6 +32,7 @@ __all__ = [
     "random_target",
     "run_cli",
     "run_real_cursor",
+    "RuntimeSafetyError",
     "write_plot",
 ]
 
@@ -41,6 +43,9 @@ def run_cli(argv=None):
     except ConfigError as error:
         print(f"Configuration error: {error}", file=sys.stderr)
         return 2
+    except RuntimeSafetyError as error:
+        print(f"Runtime error: {error}", file=sys.stderr)
+        return 1
     except KeyboardInterrupt:
         print("\nInterrupted by user.", file=sys.stderr)
         return 130
