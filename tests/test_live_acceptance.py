@@ -14,6 +14,7 @@ from scripts.run_live_acceptance import (
     check_input_event_access,
     check_llm_provider,
     check_observe,
+    check_planner_smoke,
     exit_code_for_report,
     load_env_file,
     preflight_ready,
@@ -100,11 +101,43 @@ class LiveAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.status, "pass")
         self.assertIn("load_provider_from_env", captured["snippet"])
 
+    def test_planner_smoke_skips_without_provider(self) -> None:
+        result = check_planner_smoke(
+            python="python",
+            runner=lambda _command, _timeout: fake_result(),
+            timeout=1,
+            provider_check=CheckResult("llm_provider", "fail", "missing"),
+        )
+
+        self.assertEqual(result.status, "skipped")
+
+    def test_planner_smoke_passes_with_valid_action_output(self) -> None:
+        output = json.dumps({"action": {"type": "done", "success": True, "reason": "ok"}})
+        result = check_planner_smoke(
+            python="python",
+            runner=lambda _command, _timeout: fake_result(output),
+            timeout=1,
+            provider_check=CheckResult("llm_provider", "pass", "ok"),
+        )
+
+        self.assertEqual(result.status, "pass")
+
+    def test_planner_smoke_fails_with_malformed_output(self) -> None:
+        result = check_planner_smoke(
+            python="python",
+            runner=lambda _command, _timeout: fake_result("not json"),
+            timeout=1,
+            provider_check=CheckResult("llm_provider", "pass", "ok"),
+        )
+
+        self.assertEqual(result.status, "fail")
+
     def test_preflight_ready_requires_all_live_dependencies(self) -> None:
         preflight = [
             CheckResult("python_runtime", "pass", ""),
             CheckResult("input_event_access", "pass", ""),
             CheckResult("llm_provider", "pass", ""),
+            CheckResult("planner_smoke", "pass", ""),
             CheckResult("accessibility_observe", "pass", ""),
             CheckResult("screenshot_observe", "fail", ""),
         ]
@@ -131,6 +164,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             CheckResult("python_runtime", "pass", ""),
             CheckResult("input_event_access", "pass", ""),
             CheckResult("llm_provider", "pass", ""),
+            CheckResult("planner_smoke", "pass", ""),
             CheckResult("accessibility_observe", "pass", ""),
             CheckResult("screenshot_observe", "pass", ""),
         ]

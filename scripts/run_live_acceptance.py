@@ -165,10 +165,12 @@ def _strip_optional_quotes(value: str) -> str:
 
 
 def run_preflight(*, python: str, runner: Runner, timeout: float) -> list[CheckResult]:
+    llm_provider = check_llm_provider(python=python, runner=runner, timeout=timeout)
     checks = [
         check_python_runtime(python=python, runner=runner, timeout=timeout),
         check_input_event_access(python=python, runner=runner, timeout=timeout),
-        check_llm_provider(python=python, runner=runner, timeout=timeout),
+        llm_provider,
+        check_planner_smoke(python=python, runner=runner, timeout=timeout, provider_check=llm_provider),
         check_observe(python=python, runner=runner, timeout=timeout, screenshot=False),
         check_observe(python=python, runner=runner, timeout=timeout, screenshot=True),
     ]
@@ -245,6 +247,47 @@ def check_llm_provider(*, python: str, runner: Runner, timeout: float) -> CheckR
     else:
         reason = "LLM planner provider is not configured"
     return command_check("llm_provider", status, reason, result)
+
+
+def check_planner_smoke(
+    *,
+    python: str,
+    runner: Runner,
+    timeout: float,
+    provider_check: CheckResult,
+) -> CheckResult:
+    if provider_check.status != "pass":
+        return CheckResult(
+            name="planner_smoke",
+            status="skipped",
+            reason="LLM provider must be configured before planner smoke can run",
+        )
+
+    command = [
+        python,
+        "-c",
+        (
+            "import json; "
+            "from pointerflow.llm import LLMPlanner, PlannerRequest, load_provider_from_env; "
+            "observation = {'app': {'name': 'PointerFlow Smoke'}, 'window': {}, 'controls': [], 'errors': []}; "
+            "request = PlannerRequest(task='Return a done action with success true and reason planner smoke passed. Do not interact with the desktop.', observation=observation); "
+            "decision = LLMPlanner(provider=load_provider_from_env(), timeout=15.0).plan(request); "
+            "print(json.dumps(decision.as_dict(), sort_keys=True))"
+        ),
+    ]
+    result = runner(command, timeout)
+    if result.returncode != 0:
+        return command_check("planner_smoke", "fail", "configured planner did not return one valid action", result)
+
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return command_check("planner_smoke", "fail", "planner smoke output was not JSON", result)
+
+    action = payload.get("action") if isinstance(payload, dict) else None
+    if isinstance(action, dict) and isinstance(action.get("type"), str):
+        return command_check("planner_smoke", "pass", "configured planner returned one valid action", result)
+    return command_check("planner_smoke", "fail", "planner smoke output did not include an action", result)
 
 
 def check_observe(*, python: str, runner: Runner, timeout: float, screenshot: bool) -> CheckResult:
@@ -387,6 +430,7 @@ def preflight_ready(preflight: Sequence[CheckResult]) -> bool:
         "python_runtime",
         "input_event_access",
         "llm_provider",
+        "planner_smoke",
         "accessibility_observe",
         "screenshot_observe",
     }
@@ -399,6 +443,7 @@ def blocked_requirements(preflight: Sequence[CheckResult]) -> list[dict[str, str
         "python_runtime": "Use Python 3.11+ and run `python -m pip install -e .` so PyObjC ApplicationServices and Quartz are installed.",
         "input_event_access": "Grant Accessibility permission to the terminal or Codex app running PointerFlow, then restart that app.",
         "llm_provider": "Set POINTERFLOW_LLM_PROVIDER, POINTERFLOW_LLM_MODEL, and the provider API key. The fake provider is not valid for live acceptance.",
+        "planner_smoke": "Fix provider credentials, network access, model name, or planner response formatting before running live scenarios.",
         "accessibility_observe": "Grant Accessibility permission to the terminal or Codex app running PointerFlow, then restart that app.",
         "screenshot_observe": "Grant Screen Recording permission to the terminal or Codex app running PointerFlow, then restart that app.",
     }

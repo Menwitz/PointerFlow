@@ -161,8 +161,9 @@ python3 scripts/run_live_acceptance.py
 ```
 
 The preflight checks the Python/PyObjC runtime, macOS input-event permission,
-planner provider environment, Accessibility observation, and screenshot
-capture. It writes a structured readiness report to
+planner provider environment, one non-executed planner smoke decision,
+Accessibility observation, and screenshot capture. It writes a structured
+readiness report to
 `reports/agent/live_acceptance/latest.json`.
 The preflight exits successfully only when live acceptance is ready to run.
 The `fake` planner provider is rejected here because it is only valid for
