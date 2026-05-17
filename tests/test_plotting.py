@@ -29,6 +29,8 @@ class PathPlottingTests(unittest.TestCase):
 
         self.assertIn("<svg", svg)
         self.assertIn("<polyline", svg)
+        self.assertIn('fill="#1f8a5b"', svg)
+        self.assertIn('fill="#c75c34"', svg)
         self.assertIn("samples=", svg)
         self.assertIn("duration=", svg)
         self.assertIn("sample_rate=", svg)

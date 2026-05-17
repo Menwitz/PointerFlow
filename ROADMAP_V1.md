@@ -215,7 +215,7 @@ Make generated movement easier to review by humans and scripts.
 
 - [x] Path samples can be consumed by another script without parsing terminal
       text.
-- [ ] SVG reports still render a clear path with start and end markers.
+- [x] SVG reports still render a clear path with start and end markers.
 - [ ] Quality metrics in reports match `motion_quality.py`.
 - [ ] Inspection commands do not require Quartz or macOS Accessibility
       permission.
@@ -241,6 +241,8 @@ Make generated movement easier to review by humans and scripts.
 - `tests/test_cli.py` parses and validates `dry-run --format json` output.
 - `tests/test_cli.py` validates JSON output-file metadata for seed, bounds,
   sample count, and duration.
+- `tests/test_plotting.py` verifies SVG path output and branded start/end
+  marker fills.
 
 ## Milestone 4: Add Runtime Safety Controls
 
