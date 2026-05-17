@@ -245,8 +245,12 @@ def run_real_cursor(args):
 
     rng = random.Random(args.seed)
     movements_completed = 0
+    started_at = time.monotonic()
 
     while True:
+        if max_duration_elapsed(args, started_at):
+            return
+
         display_bounds = get_main_display_bounds()
         current_x, current_y = get_cursor_position()
 
@@ -279,7 +283,7 @@ def run_real_cursor(args):
 
         if args.target is not None or args.once or (
             args.count is not None and movements_completed >= args.count
-        ):
+        ) or max_duration_elapsed(args, started_at):
             return
 
         idle_x, idle_y = get_cursor_position()
@@ -315,6 +319,13 @@ def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, r
     time.sleep(action.pause)
 
 
+def max_duration_elapsed(args, started_at):
+    return (
+        args.max_duration is not None
+        and time.monotonic() - started_at >= args.max_duration
+    )
+
+
 def build_parser():
     # Keep the product copy centralized so README, help text, and report
     # branding can stay aligned as the CLI evolves.
@@ -332,6 +343,7 @@ def build_parser():
     run_parser.add_argument("--config", default=None)
     run_parser.add_argument("--once", action="store_true")
     run_parser.add_argument("--count", type=int, default=None)
+    run_parser.add_argument("--max-duration", type=float, default=None)
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)

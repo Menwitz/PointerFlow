@@ -79,6 +79,12 @@ Run a bounded random-target session:
 pointerflow run --count 3
 ```
 
+Stop a continuous run after a wall-clock limit:
+
+```bash
+pointerflow run --max-duration 30
+```
+
 Constrain random run targets to a region and avoid another:
 
 ```bash
