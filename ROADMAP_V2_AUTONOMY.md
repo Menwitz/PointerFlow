@@ -68,8 +68,8 @@ PointerFlow V2 is complete when:
 - [ ] Support `POINTERFLOW_LLM_MODEL`.
 - [ ] Support provider-specific API keys through environment variables.
 - [ ] Fail clearly when the LLM provider is not configured.
-- [ ] Document required macOS Accessibility permission.
-- [ ] Document required screen-recording permission for screenshots.
+- [x] Document required macOS Accessibility permission.
+- [x] Document required screen-recording permission for screenshots.
 
 ## Milestone 0: Baseline And Safety Contract
 
@@ -77,21 +77,28 @@ Lock in the current V1/V1.1 behavior before adding autonomy.
 
 ### Tasks
 
-- [ ] Run `python3 scripts/run_checks.py` and record the passing baseline.
-- [ ] Confirm `ROADMAP_V1.md` remains fully checked.
-- [ ] Confirm `pointerflow run`, `dry-run`, `plot`, `compare`, and `replay` still work.
-- [ ] Add `ROADMAP_V2_AUTONOMY.md`.
-- [ ] Add `docs/agent.md` placeholder with V2 command overview.
-- [ ] Document that V2 is full-autopilot, no confirmation prompts.
-- [ ] Document hard runtime bounds: action budget, retry limit, `Ctrl+C`, trace report.
-- [ ] Document no GUI, installer, menu bar app, or native wrapper.
+- [x] Run `python3 scripts/run_checks.py` and record the passing baseline.
+- [x] Confirm `ROADMAP_V1.md` remains fully checked.
+- [x] Confirm `pointerflow run`, `dry-run`, `plot`, `compare`, and `replay` still work.
+- [x] Add `ROADMAP_V2_AUTONOMY.md`.
+- [x] Add `docs/agent.md` placeholder with V2 command overview.
+- [x] Document that V2 is full-autopilot, no confirmation prompts.
+- [x] Document hard runtime bounds: action budget, retry limit, `Ctrl+C`, trace report.
+- [x] Document no GUI, installer, menu bar app, or native wrapper.
 
 ### Acceptance Checks
 
-- [ ] V1 release gate passes before V2 changes begin.
-- [ ] V2 autonomy boundaries are explicit.
-- [ ] V2 does not weaken existing inspection/reporting commands.
-- [ ] V2 roadmap is checkable and action-oriented.
+- [x] V1 release gate passes before V2 changes begin.
+- [x] V2 autonomy boundaries are explicit.
+- [x] V2 does not weaken existing inspection/reporting commands.
+- [x] V2 roadmap is checkable and action-oriented.
+
+### Baseline Record
+
+- Task 1/12 baseline gate: `python3 scripts/run_checks.py` passed 14/14.
+- Latest report: `reports/checks/latest.json`.
+- Command smoke checks: `run --help`, `dry-run`, `plot`, `compare`, and
+  `replay --help`.
 
 ## Milestone 1: Real Input Action Primitives
 
@@ -352,7 +359,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 
 ## Suggested V2 Work Order
 
-1. [ ] Lock baseline and add this roadmap.
+1. [x] Lock baseline and add this roadmap.
 2. [ ] Add input action primitives.
 3. [ ] Add perception and observation commands.
 4. [ ] Add provider-neutral LLM adapter.

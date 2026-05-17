@@ -1,0 +1,84 @@
+# PointerFlow V2 Agent
+
+PointerFlow V2 is planned as a pure command-line macOS autonomy layer. The
+agent keeps `pointerflow` as the only product surface and extends V1 cursor
+motion into real desktop usage through perception, planning, actions, memory,
+and traceable reports.
+
+This document is the placeholder contract for the V2 implementation. Commands
+listed here are not release-ready until their roadmap items are checked in
+`ROADMAP_V2_AUTONOMY.md`.
+
+## Command Overview
+
+The primary V2 command is planned as:
+
+```bash
+pointerflow agent "<task>"
+```
+
+Additional planned entry points:
+
+```bash
+pointerflow agent --task-file <path>
+pointerflow agent --budget <n>
+pointerflow agent --trace-dir <path>
+pointerflow observe
+pointerflow observe --json
+pointerflow observe --screenshot
+pointerflow actions --list
+pointerflow memory --list
+pointerflow memory --clear
+```
+
+## Autopilot Contract
+
+V2 targets literal full autopilot from the CLI. Once started, the agent should
+not stop for confirmation prompts before it performs planned actions. The safety
+model is bounded execution, explicit permissions, observable traces, and a clean
+manual stop path.
+
+Runtime bounds planned for V2:
+
+- Default action budget: `300` actions.
+- Retry limit: up to `3` retries for failed or uncertain steps.
+- Manual stop: `Ctrl+C` exits cleanly and writes the final trace report.
+- Trace output: every run writes observations, planner decisions, actions,
+  errors, screenshots when available, and the final report under
+  `reports/agent/<timestamp>/`.
+
+## Platform Permissions
+
+The agent will require macOS permissions for real usage:
+
+- Accessibility permission for the terminal or app running PointerFlow, so the
+  agent can read Accessibility snapshots and post input events.
+- Screen Recording permission for screenshot evidence and visual fallback
+  observations.
+
+Missing permissions should produce actionable errors. Non-live tests and the
+release gate must not require real mouse movement, real Accessibility access, a
+screen recording grant, or a real LLM API key.
+
+## Boundaries
+
+V2 is intentionally intelligence-first and CLI-only:
+
+- No GUI.
+- No installer.
+- No menu bar app.
+- No native wrapper in this roadmap.
+- No browser-specific automation as the primary path.
+- No hidden-operation, bypass behavior, or platform-rule workaround claims.
+
+## Verification
+
+The non-live release gate remains:
+
+```bash
+python3 scripts/run_checks.py
+```
+
+The gate writes the latest result to `reports/checks/latest.json`. V2 work must
+extend this gate for mocked autonomy behavior as each subsystem lands, while
+keeping the existing V1 motion, reporting, and replay checks intact.
