@@ -97,6 +97,7 @@ class AgentRunner:
         history: list[dict[str, Any]] = []
         action_count = 0
         retries = 0
+        total_retries = 0
         last_error: str | None = None
         last_observation: dict[str, Any] | None = None
 
@@ -153,7 +154,7 @@ class AgentRunner:
                             task=task,
                             status="success" if action.payload["success"] else "failed",
                             action_count=action_count,
-                            retries=retries,
+                            retries=total_retries,
                             reason=action.payload["reason"],
                             recorder=recorder,
                             history=history,
@@ -190,12 +191,13 @@ class AgentRunner:
                     if stale and action.type not in {"wait"}:
                         last_error = "observation did not change after action"
                         retries = self._record_retry(recorder, step_number, retries, last_error)
+                        total_retries += 1
                         if retries > self.config.retry_limit:
                             return self._finish(
                                 task,
                                 "failed",
                                 action_count,
-                                retries,
+                                total_retries,
                                 "retry limit exceeded after stale observations",
                                 recorder,
                                 history,
@@ -208,12 +210,13 @@ class AgentRunner:
                 except (PlannerError, ActionValidationError, ActionExecutionError, PerceptionError) as error:
                     last_error = str(error)
                     retries = self._record_retry(recorder, step_number, retries, last_error)
+                    total_retries += 1
                     if retries > self.config.retry_limit:
                         return self._finish(
                             task,
                             "failed",
                             action_count,
-                            retries,
+                            total_retries,
                             "retry limit exceeded",
                             recorder,
                             history,
@@ -224,7 +227,7 @@ class AgentRunner:
                 task,
                 "failed",
                 action_count,
-                retries,
+                total_retries,
                 f"action budget exhausted at {self.config.budget}",
                 recorder,
                 history,
@@ -235,7 +238,7 @@ class AgentRunner:
                 task,
                 "interrupted",
                 action_count,
-                retries,
+                total_retries,
                 "interrupted by Ctrl+C",
                 recorder,
                 history,

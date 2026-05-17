@@ -114,6 +114,32 @@ class AgentLoopTests(unittest.TestCase):
         self.assertIn('"retry": 3', trace)
         self.assertIn("retry limit exceeded", result.reason)
 
+    def test_agent_final_report_keeps_total_retries_after_recovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runner = self.runner(
+                responses=[
+                    '{"type": "open_app", "app": "Finder"}',
+                    '{"type": "open_app", "app": "Finder"}',
+                    '{"type": "done", "success": true, "reason": "Recovered"}',
+                ],
+                observations=[
+                    observation("same", captured_at="before-stale"),
+                    observation("same", captured_at="after-stale"),
+                    observation("same", captured_at="before-recovery"),
+                    observation("changed", captured_at="after-recovery"),
+                    observation("done"),
+                ],
+                trace_dir=directory,
+            )
+
+            result = runner.run("recover")
+            final_payload = json.loads(Path(result.final_path).read_text(encoding="utf-8"))
+
+        self.assertEqual(result.status, "success")
+        self.assertEqual(result.action_count, 2)
+        self.assertEqual(result.retries, 1)
+        self.assertEqual(final_payload["retries"], 1)
+
     def test_agent_writes_final_report_on_failed_done(self):
         with tempfile.TemporaryDirectory() as directory:
             runner = self.runner(
