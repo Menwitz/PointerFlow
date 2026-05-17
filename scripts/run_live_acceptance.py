@@ -573,4 +573,8 @@ def print_summary(report: dict[str, object]) -> None:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("\ninterrupted by Ctrl+C")
+        raise SystemExit(130)
