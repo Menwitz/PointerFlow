@@ -31,7 +31,7 @@ PointerFlow V1 is complete when:
 - [x] Keep deterministic path generation and fixture-based quality checks.
 - [x] Support real cursor replay on macOS through the existing Quartz event
       adapter.
-- [ ] Support safe inspection before real cursor movement.
+- [x] Support safe inspection before real cursor movement.
 - [ ] Make profiles and runtime options easier to share and review.
 
 ### Non-Goals
