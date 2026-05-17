@@ -155,7 +155,7 @@ Let users tune motion without editing `motion.py`.
 
 ### Acceptance Checks
 
-- [ ] A user can run dry-run with a custom profile from a config file.
+- [x] A user can run dry-run with a custom profile from a config file.
 - [ ] Invalid config fails before moving the real cursor.
 - [ ] Built-in profiles still work without any config file.
 - [ ] Seeded generation remains reproducible with config-loaded profiles.
