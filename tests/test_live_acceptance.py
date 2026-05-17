@@ -11,6 +11,7 @@ from scripts.run_live_acceptance import (
     CommandResult,
     build_report,
     blocked_requirements,
+    check_input_event_access,
     check_llm_provider,
     check_observe,
     exit_code_for_report,
@@ -61,6 +62,29 @@ class LiveAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.status, "fail")
         self.assertIn("Screen Recording", result.reason)
 
+    def test_input_event_access_passes_when_trust_flags_are_true(self) -> None:
+        result = check_input_event_access(
+            python="python",
+            runner=lambda _command, _timeout: fake_result(
+                '{"accessibility_trusted": true, "event_posting_allowed": true}\n'
+            ),
+            timeout=1,
+        )
+
+        self.assertEqual(result.status, "pass")
+
+    def test_input_event_access_fails_when_trust_flags_are_false(self) -> None:
+        result = check_input_event_access(
+            python="python",
+            runner=lambda _command, _timeout: fake_result(
+                '{"accessibility_trusted": false, "event_posting_allowed": false}\n',
+                returncode=1,
+            ),
+            timeout=1,
+        )
+
+        self.assertEqual(result.status, "fail")
+
     def test_llm_provider_command_is_valid_python(self) -> None:
         captured = {}
 
@@ -77,6 +101,7 @@ class LiveAcceptanceTests(unittest.TestCase):
     def test_preflight_ready_requires_all_live_dependencies(self) -> None:
         preflight = [
             CheckResult("python_runtime", "pass", ""),
+            CheckResult("input_event_access", "pass", ""),
             CheckResult("llm_provider", "pass", ""),
             CheckResult("accessibility_observe", "pass", ""),
             CheckResult("screenshot_observe", "fail", ""),
@@ -101,6 +126,7 @@ class LiveAcceptanceTests(unittest.TestCase):
     def test_build_report_distinguishes_ready_from_ok(self) -> None:
         preflight = [
             CheckResult("python_runtime", "pass", ""),
+            CheckResult("input_event_access", "pass", ""),
             CheckResult("llm_provider", "pass", ""),
             CheckResult("accessibility_observe", "pass", ""),
             CheckResult("screenshot_observe", "pass", ""),

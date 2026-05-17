@@ -121,6 +121,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def run_preflight(*, python: str, runner: Runner, timeout: float) -> list[CheckResult]:
     checks = [
         check_python_runtime(python=python, runner=runner, timeout=timeout),
+        check_input_event_access(python=python, runner=runner, timeout=timeout),
         check_llm_provider(python=python, runner=runner, timeout=timeout),
         check_observe(python=python, runner=runner, timeout=timeout, screenshot=False),
         check_observe(python=python, runner=runner, timeout=timeout, screenshot=True),
@@ -143,6 +144,37 @@ def check_python_runtime(*, python: str, runner: Runner, timeout: float) -> Chec
     status = "pass" if result.returncode == 0 else "fail"
     reason = "Python and PyObjC live dependencies are available" if status == "pass" else "Python/PyObjC live dependency check failed"
     return command_check("python_runtime", status, reason, result)
+
+
+def check_input_event_access(*, python: str, runner: Runner, timeout: float) -> CheckResult:
+    command = [
+        python,
+        "-c",
+        (
+            "import json; "
+            "import ApplicationServices, Quartz; "
+            "payload = {"
+            "'accessibility_trusted': bool(ApplicationServices.AXIsProcessTrusted()), "
+            "'event_posting_allowed': bool(Quartz.CGPreflightPostEventAccess())"
+            "}; "
+            "print(json.dumps(payload, sort_keys=True)); "
+            "raise SystemExit(0 if payload['accessibility_trusted'] and payload['event_posting_allowed'] else 1)"
+        ),
+    ]
+    result = runner(command, timeout)
+    if result.returncode == 0:
+        return command_check(
+            "input_event_access",
+            "pass",
+            "Accessibility and input-event posting are allowed",
+            result,
+        )
+    return command_check(
+        "input_event_access",
+        "fail",
+        "Accessibility or input-event posting permission is not available",
+        result,
+    )
 
 
 def check_llm_provider(*, python: str, runner: Runner, timeout: float) -> CheckResult:
@@ -292,7 +324,13 @@ def build_report(
 
 
 def preflight_ready(preflight: Sequence[CheckResult]) -> bool:
-    required = {"python_runtime", "llm_provider", "accessibility_observe", "screenshot_observe"}
+    required = {
+        "python_runtime",
+        "input_event_access",
+        "llm_provider",
+        "accessibility_observe",
+        "screenshot_observe",
+    }
     passed = {result.name for result in preflight if result.status == "pass"}
     return required.issubset(passed)
 
@@ -300,6 +338,7 @@ def preflight_ready(preflight: Sequence[CheckResult]) -> bool:
 def blocked_requirements(preflight: Sequence[CheckResult]) -> list[dict[str, str]]:
     remedies = {
         "python_runtime": "Use Python 3.11+ and run `python -m pip install -e .` so PyObjC ApplicationServices and Quartz are installed.",
+        "input_event_access": "Grant Accessibility permission to the terminal or Codex app running PointerFlow, then restart that app.",
         "llm_provider": "Set POINTERFLOW_LLM_PROVIDER, POINTERFLOW_LLM_MODEL, and the provider API key. The fake provider is not valid for live acceptance.",
         "accessibility_observe": "Grant Accessibility permission to the terminal or Codex app running PointerFlow, then restart that app.",
         "screenshot_observe": "Grant Screen Recording permission to the terminal or Codex app running PointerFlow, then restart that app.",
