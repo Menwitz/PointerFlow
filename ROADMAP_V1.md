@@ -205,7 +205,7 @@ Make generated movement easier to review by humans and scripts.
       output.
 - [x] Extend SVG reports with basic quality metrics.
 - [x] Add velocity or pacing summary data to plot reports.
-- [ ] Add a timestamped report output convention, such as
+- [x] Add a timestamped report output convention, such as
       `reports/runs/<timestamp>/`.
 - [ ] Add tests for CSV output.
 - [ ] Add tests for JSON output.
@@ -235,6 +235,8 @@ Make generated movement easier to review by humans and scripts.
   quality metrics.
 - SVG path reports include start and landing speed ratios as pacing summary
   data.
+- Default plot output now uses `reports/runs/<timestamp>/path.svg` when
+  `--output` is omitted.
 
 ## Milestone 4: Add Runtime Safety Controls
 

@@ -5,6 +5,7 @@ import json
 import random
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from pointerflow.config import ConfigError, load_profiles
@@ -16,7 +17,7 @@ SCREEN_MARGIN = 100
 DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
 DEFAULT_START = (120.0, 400.0)
 DEFAULT_TARGET = (900.0, 240.0)
-DEFAULT_PLOT_OUTPUT = "reports/path.svg"
+DEFAULT_PLOT_FILENAME = "path.svg"
 BRAND_NAME = "PointerFlow"
 BRAND_DESCRIPTION = "generate, inspect, and replay natural macOS cursor motion"
 
@@ -218,9 +219,16 @@ def profiles_from_args(args):
     return profiles
 
 
+def default_report_path(filename, now=None):
+    moment = now or datetime.now(timezone.utc)
+    timestamp = moment.strftime("%Y%m%dT%H%M%SZ")
+    return str(Path("reports") / "runs" / timestamp / filename)
+
+
 def write_plot(args):
     path = generate_path_from_args(args)
-    output_path = render_path_svg(path, args.bounds, args.output)
+    output = args.output or default_report_path(DEFAULT_PLOT_FILENAME)
+    output_path = render_path_svg(path, args.bounds, output)
     print(output_path)
 
 
@@ -339,7 +347,7 @@ def build_parser():
         help="write an SVG path inspection report without moving the cursor",
     )
     add_path_arguments(plot_parser)
-    plot_parser.add_argument("--output", default=DEFAULT_PLOT_OUTPUT)
+    plot_parser.add_argument("--output", default=None)
 
     return parser
 

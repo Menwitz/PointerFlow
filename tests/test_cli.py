@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import io
 import subprocess
 import sys
@@ -130,6 +131,13 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertEqual(exit_code, 130)
         self.assertIn("Interrupted by user.", stderr.getvalue())
         self.assertNotIn("Traceback", stderr.getvalue())
+
+    def test_default_report_path_uses_timestamped_run_directory(self):
+        moment = datetime.datetime(2026, 5, 17, 1, 2, 3, tzinfo=datetime.timezone.utc)
+
+        path = pointerflow_cli.default_report_path("path.svg", now=moment)
+
+        self.assertEqual(path, "reports/runs/20260517T010203Z/path.svg")
 
 
 if __name__ == "__main__":
