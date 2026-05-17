@@ -255,7 +255,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] Add `run --once` as an explicit alias for one movement.
 - [x] Add `run --count <n>` to stop after a fixed number of movements.
 - [x] Add `run --max-duration <seconds>` to stop after a wall-clock limit.
-- [ ] Add `run --idle` or equivalent control if continuous idle behavior remains
+- [x] Add `run --idle` or equivalent control if continuous idle behavior remains
       optional.
 - [ ] Add validation that `--count` and `--max-duration` are positive.
 - [ ] Add an Accessibility permission preflight check or a clear permission
@@ -280,6 +280,8 @@ Bound real cursor movement and make failures safer to understand.
   count.
 - `run --max-duration <seconds>` stops the run loop after a wall-clock limit
   between movements.
+- `run --no-idle` disables idle pauses and hover movement between bounded
+  random movements.
 
 ## Milestone 5: Make QA The Release Gate
 

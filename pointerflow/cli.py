@@ -286,16 +286,17 @@ def run_real_cursor(args):
         ) or max_duration_elapsed(args, started_at):
             return
 
-        idle_x, idle_y = get_cursor_position()
-        perform_idle_behavior(
-            idle_x,
-            idle_y,
-            display_bounds,
-            args.profile,
-            post_mouse_move,
-            rng,
-            profiles,
-        )
+        if args.idle:
+            idle_x, idle_y = get_cursor_position()
+            perform_idle_behavior(
+                idle_x,
+                idle_y,
+                display_bounds,
+                args.profile,
+                post_mouse_move,
+                rng,
+                profiles,
+            )
 
 
 def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, rng, profiles=None):
@@ -344,6 +345,7 @@ def build_parser():
     run_parser.add_argument("--once", action="store_true")
     run_parser.add_argument("--count", type=int, default=None)
     run_parser.add_argument("--max-duration", type=float, default=None)
+    run_parser.add_argument("--no-idle", action="store_false", dest="idle")
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)

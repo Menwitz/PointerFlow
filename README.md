@@ -85,6 +85,12 @@ Stop a continuous run after a wall-clock limit:
 pointerflow run --max-duration 30
 ```
 
+Skip idle pauses and hover behavior between bounded random movements:
+
+```bash
+pointerflow run --count 3 --no-idle
+```
+
 Constrain random run targets to a region and avoid another:
 
 ```bash
