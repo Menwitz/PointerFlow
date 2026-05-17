@@ -9,6 +9,7 @@ description = "macOS cursor motion lab for smooth, inspectable pointer paths"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+  "pyobjc-framework-ApplicationServices",
   "pyobjc-framework-Quartz",
 ]
 

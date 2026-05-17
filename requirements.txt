@@ -1,2 +1,3 @@
-# Quartz bindings used by the macOS event-posting runtime.
+# PyObjC bindings used by the macOS observation and event-posting runtimes.
+pyobjc-framework-ApplicationServices
 pyobjc-framework-Quartz

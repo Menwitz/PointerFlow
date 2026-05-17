@@ -24,8 +24,9 @@ until a native binary is required.
 ## Requirements
 
 - macOS
-- Python 3
-- PyObjC with Quartz bindings for real cursor movement
+- Python 3.11 or newer
+- PyObjC with ApplicationServices and Quartz bindings for live observation and
+  real cursor movement
 - macOS Accessibility permission for the terminal or app running the script
 
 ## Installation
