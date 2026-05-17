@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from pointerflow.config import ConfigError, load_profiles
+from pointerflow.motion import generate_human_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +32,28 @@ class ConfigLoadingTests(unittest.TestCase):
         self.assertEqual(profiles["normal"].overshoot_probability, 0.05)
         self.assertEqual(profiles["normal"].min_duration, built_in.min_duration)
         self.assertEqual(profiles["normal"].speed_range, built_in.speed_range)
+
+    def test_config_loaded_profiles_keep_seeded_paths_reproducible(self):
+        profiles = load_profiles(PROJECT_ROOT / "examples" / "pointerflow.toml")
+
+        first_path = generate_human_path(
+            start=(120.0, 400.0),
+            end=(900.0, 240.0),
+            bounds=(0.0, 0.0, 1440.0, 900.0),
+            profile="careful",
+            seed=42,
+            profiles=profiles,
+        )
+        second_path = generate_human_path(
+            start=(120.0, 400.0),
+            end=(900.0, 240.0),
+            bounds=(0.0, 0.0, 1440.0, 900.0),
+            profile="careful",
+            seed=42,
+            profiles=profiles,
+        )
+
+        self.assertEqual(first_path, second_path)
 
     def test_missing_config_file_reports_path(self):
         missing_path = PROJECT_ROOT / "examples" / "missing-pointerflow.toml"

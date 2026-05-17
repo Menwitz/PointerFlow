@@ -158,7 +158,7 @@ Let users tune motion without editing `motion.py`.
 - [x] A user can run dry-run with a custom profile from a config file.
 - [x] Invalid config fails before moving the real cursor.
 - [x] Built-in profiles still work without any config file.
-- [ ] Seeded generation remains reproducible with config-loaded profiles.
+- [x] Seeded generation remains reproducible with config-loaded profiles.
 - [ ] Config behavior is covered by automated tests.
 
 ### Configuration Evidence
@@ -188,6 +188,8 @@ Let users tune motion without editing `motion.py`.
   and every V1 config field.
 - `python -m pointerflow.cli run --config <missing> --target 100,100` returns
   a configuration error before importing Quartz or posting cursor events.
+- `tests/test_config.py` verifies identical seeded paths with a config-loaded
+  custom profile.
 
 ## Milestone 3: Improve Inspection Outputs
 
