@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Sequence
 
 from pointerflow.motion import Bounds, PathSample
+from pointerflow.motion_quality import analyze_path_quality
 
 
 BRAND_NAME = "PointerFlow"
@@ -48,6 +49,7 @@ def render_path_svg(
     start_x, start_y = points[0]
     end_x, end_y = points[-1]
     marker_points = _sample_markers(points)
+    quality_summary = _quality_summary(path)
 
     # These SVG tokens mirror BRANDING.md so generated reports remain visually
     # consistent with the project's public-facing documentation.
@@ -59,7 +61,7 @@ def render_path_svg(
   {marker_points}
   <circle cx="{start_x:.2f}" cy="{start_y:.2f}" r="6" fill="{BRAND_START}"/>
   <circle cx="{end_x:.2f}" cy="{end_y:.2f}" r="6" fill="{BRAND_END}"/>
-  <text x="{padding}" y="{height - 10}" fill="{BRAND_INK}" font-family="Menlo, monospace" font-size="12">samples={len(path)} duration={sum(sample.delay for sample in path):.3f}s</text>
+  <text x="{padding}" y="{height - 10}" fill="{BRAND_INK}" font-family="Menlo, monospace" font-size="12">{quality_summary}</text>
 </svg>
 """
     output.write_text(svg, encoding="utf-8")
@@ -78,3 +80,20 @@ def _sample_markers(points: Sequence[tuple[float, float]]) -> str:
                 f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.2" fill="{BRAND_MARKER}"/>'
             )
     return "\n  ".join(markers)
+
+
+def _quality_summary(path: Sequence[PathSample]) -> str:
+    if len(path) < 2:
+        return f"samples={len(path)} duration={sum(sample.delay for sample in path):.3f}s"
+
+    quality = analyze_path_quality(
+        path,
+        expected_start=(path[0].x, path[0].y),
+        expected_end=(path[-1].x, path[-1].y),
+    )
+    return (
+        f"samples={len(path)} duration={quality.duration:.3f}s "
+        f"sample_rate={quality.sample_rate:.1f}/s "
+        f"max_step={quality.max_step_distance:.1f}px "
+        f"backward_steps={quality.backward_steps}"
+    )

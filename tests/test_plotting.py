@@ -31,6 +31,9 @@ class PathPlottingTests(unittest.TestCase):
         self.assertIn("<polyline", svg)
         self.assertIn("samples=", svg)
         self.assertIn("duration=", svg)
+        self.assertIn("sample_rate=", svg)
+        self.assertIn("max_step=", svg)
+        self.assertIn("backward_steps=", svg)
 
     def test_render_path_svg_rejects_empty_path(self):
         with tempfile.TemporaryDirectory() as directory:

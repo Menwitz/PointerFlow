@@ -203,7 +203,7 @@ Make generated movement easier to review by humans and scripts.
 - [x] Add a `--output` option to dry-run so samples can be written to a file.
 - [x] Add duration, sample count, bounds, profile, and seed metadata to JSON
       output.
-- [ ] Extend SVG reports with basic quality metrics.
+- [x] Extend SVG reports with basic quality metrics.
 - [ ] Add velocity or pacing summary data to plot reports.
 - [ ] Add a timestamped report output convention, such as
       `reports/runs/<timestamp>/`.
@@ -231,6 +231,8 @@ Make generated movement easier to review by humans and scripts.
   `json_dry_run_file`.
 - JSON dry-run metadata includes `duration`, `sample_count`, `bounds`,
   `profile`, and `seed`.
+- SVG path reports include sample rate, max step distance, and backward-step
+  quality metrics.
 
 ## Milestone 4: Add Runtime Safety Controls
 
