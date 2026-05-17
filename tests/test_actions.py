@@ -74,6 +74,13 @@ class ActionTests(unittest.TestCase):
         self.assertIn("click", names)
         self.assertIn("menu_click", names)
 
+    def test_schema_catalog_examples_validate(self):
+        for schema in action_schema_catalog():
+            with self.subTest(action=schema["type"]):
+                example = schema["example"]
+                self.assertEqual(example["type"], schema["type"])
+                self.assertEqual(validate_action(example).type, schema["type"])
+
     def test_validate_every_action_without_posting_events(self):
         payloads = [
             {"type": "move", "x": 150, "y": 160},

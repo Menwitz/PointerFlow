@@ -105,15 +105,16 @@ Optional provider gateway overrides:
 Local Ollama setup example:
 
 ```bash
-ollama pull qwen3.5
+ollama pull llama3.1:8b
 ollama list
 
 export POINTERFLOW_LLM_PROVIDER=ollama
-export POINTERFLOW_LLM_MODEL=qwen3.5
+export POINTERFLOW_LLM_MODEL=llama3.1:8b
 ```
 
-Use the exact model tag shown by `ollama list`. If your installed Qwen tag is
-different, set `POINTERFLOW_LLM_MODEL` to that tag instead.
+Use the exact model tag shown by `ollama list`. `llama3.1:8b` is a lighter
+local default for cost-controlled live testing; larger models may plan better
+but are slower to load and run.
 
 The planner prompt includes the task, latest observation, memory hits, action
 history, last error, and the current action schema catalog. Model responses must
@@ -198,7 +199,7 @@ Provider variables can also be loaded from a private local file:
 ```bash
 cat > .pointerflow-live.env <<'EOF'
 POINTERFLOW_LLM_PROVIDER=ollama
-POINTERFLOW_LLM_MODEL=qwen3.5
+POINTERFLOW_LLM_MODEL=llama3.1:8b
 EOF
 
 python3 scripts/run_live_acceptance.py --env-file .pointerflow-live.env

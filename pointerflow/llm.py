@@ -22,8 +22,19 @@ OLLAMA_DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 PLANNER_SYSTEM_PROMPT = (
     "You are the PointerFlow macOS navigation planner. Return exactly one JSON "
     "object representing the next validated action. The object must include a "
-    "top-level string field named type. Do not include prose, Markdown, code "
-    "fences, or multiple actions."
+    "top-level string field named type and every field listed as required for "
+    "that action type. Do not include prose, Markdown, code fences, wrapper "
+    "objects, or multiple actions. If you choose type done, include boolean "
+    "success and non-empty string reason."
+)
+
+PLANNER_OUTPUT_RULES = (
+    "Return one bare JSON object only.",
+    "Do not wrap the action in an action, response, message, or tool_calls field.",
+    "Use exactly one type from allowed_actions.",
+    "Copy every field listed in the selected action schema's required list.",
+    'For done, use {"type":"done","success":true,"reason":"short reason"} or success false with a reason.',
+    "Use only fields listed by the selected schema as required or optional.",
 )
 
 
@@ -333,7 +344,8 @@ def build_planner_prompt(request: PlannerRequest, *, model: str) -> PlannerPromp
         "history": list(request.history),
         "last_error": request.last_error,
         "allowed_actions": action_schema_catalog(),
-        "output_contract": "Return exactly one JSON object with top-level field type that validates as one allowed action.",
+        "output_rules": list(PLANNER_OUTPUT_RULES),
+        "output_contract": "Return exactly one JSON object with top-level field type and all required fields for that action.",
     }
     return PlannerPrompt(
         system=PLANNER_SYSTEM_PROMPT,

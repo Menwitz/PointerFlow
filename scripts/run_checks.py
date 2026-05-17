@@ -63,6 +63,7 @@ def main() -> int:
                 "plotting.py",
                 "macos_events.py",
                 "tests/test_agent.py",
+                "tests/__init__.py",
                 "tests/test_motion.py",
                 "tests/test_actions.py",
                 "tests/test_idle.py",

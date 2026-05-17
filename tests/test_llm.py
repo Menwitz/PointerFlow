@@ -59,6 +59,11 @@ class LLMPlannerTests(unittest.TestCase):
         self.assertEqual(payload["history"][0]["type"], "open_app")
         self.assertEqual(payload["last_error"], "button not found")
         self.assertTrue(payload["allowed_actions"])
+        self.assertIn("output_rules", payload)
+        self.assertIn("success", prompt.system)
+        done_schema = next(action for action in payload["allowed_actions"] if action["type"] == "done")
+        self.assertEqual(done_schema["example"]["success"], True)
+        self.assertIn("reason", done_schema["example"])
 
     def test_parse_valid_planner_response_as_action(self):
         action = parse_planner_action('{"type": "click", "x": 10, "y": 20}')

@@ -96,9 +96,11 @@ export POINTERFLOW_LLM_PROVIDER=ollama
 export POINTERFLOW_LLM_MODEL=<local-model-tag>
 ```
 
-Use the exact local Ollama tag shown by `ollama list`, for example `qwen3.5` if
-that is the tag you have pulled. OpenAI and Anthropic providers are also
-available when you want to compare against hosted APIs.
+Use the exact local Ollama tag shown by `ollama list`, for example
+`llama3.1:8b` or `qwen3.5`. Smaller local models can need
+`--planner-timeout 180` on the first run while Ollama loads the model. OpenAI
+and Anthropic providers are also available when you want to compare against
+hosted APIs.
 
 Manual live agent acceptance still requires macOS Accessibility and Screen
 Recording permissions. See `docs/agent.md` and `ROADMAP_V2_AUTONOMY.md` before

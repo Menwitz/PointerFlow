@@ -83,6 +83,7 @@ class ActionSchema:
     required: tuple[str, ...]
     optional: tuple[str, ...]
     description: str
+    example: Mapping[str, Any]
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -90,6 +91,7 @@ class ActionSchema:
             "required": list(self.required),
             "optional": list(self.optional),
             "description": self.description,
+            "example": dict(self.example),
         }
 
 
@@ -128,78 +130,91 @@ ACTION_SCHEMAS: dict[str, ActionSchema] = {
         required=("x", "y"),
         optional=("bounds", "profile", "seed", "speed_scale"),
         description="Move the cursor to a screen coordinate using PointerFlow motion.",
+        example={"type": "move", "x": 640, "y": 420},
     ),
     "click": ActionSchema(
         name="click",
         required=("x", "y"),
         optional=("bounds", "profile", "seed", "speed_scale"),
         description="Move to a coordinate and perform a left click.",
+        example={"type": "click", "x": 640, "y": 420},
     ),
     "double_click": ActionSchema(
         name="double_click",
         required=("x", "y"),
         optional=("bounds", "profile", "seed", "speed_scale"),
         description="Move to a coordinate and perform a left double-click.",
+        example={"type": "double_click", "x": 640, "y": 420},
     ),
     "right_click": ActionSchema(
         name="right_click",
         required=("x", "y"),
         optional=("bounds", "profile", "seed", "speed_scale"),
         description="Move to a coordinate and perform a right click.",
+        example={"type": "right_click", "x": 640, "y": 420},
     ),
     "drag": ActionSchema(
         name="drag",
         required=("from", "to"),
         optional=("button", "bounds", "profile", "seed", "speed_scale"),
         description="Move to a start coordinate, hold a button, drag, and release.",
+        example={"type": "drag", "from": [200, 300], "to": [600, 300]},
     ),
     "scroll": ActionSchema(
         name="scroll",
         required=("dy",),
         optional=("dx", "x", "y", "bounds", "profile", "seed", "speed_scale"),
         description="Optionally move to a coordinate and scroll vertically or horizontally.",
+        example={"type": "scroll", "dy": -480, "x": 640, "y": 420},
     ),
     "type_text": ActionSchema(
         name="type_text",
         required=("text",),
         optional=(),
         description="Type literal text through keyboard events.",
+        example={"type": "type_text", "text": "PointerFlow"},
     ),
     "press_key": ActionSchema(
         name="press_key",
         required=("key",),
         optional=("modifiers",),
         description="Press one key with optional modifiers.",
+        example={"type": "press_key", "key": "enter"},
     ),
     "hotkey": ActionSchema(
         name="hotkey",
         required=("keys",),
         optional=(),
         description="Press a modifier chord such as command+space.",
+        example={"type": "hotkey", "keys": ["command", "space"]},
     ),
     "wait": ActionSchema(
         name="wait",
         required=("seconds",),
         optional=(),
         description="Pause the action loop for a bounded number of seconds.",
+        example={"type": "wait", "seconds": 0.5},
     ),
     "open_app": ActionSchema(
         name="open_app",
         required=("app",),
         optional=(),
         description="Open or focus a macOS application by display name.",
+        example={"type": "open_app", "app": "Finder"},
     ),
     "menu_click": ActionSchema(
         name="menu_click",
         required=("path",),
         optional=(),
         description="Click a focused app menu item by menu path.",
+        example={"type": "menu_click", "path": ["File", "New Window"]},
     ),
     "done": ActionSchema(
         name="done",
         required=("success", "reason"),
         optional=(),
         description="Stop the agent loop with a final success or failure reason.",
+        example={"type": "done", "success": True, "reason": "Task completed"},
     ),
 }
 
