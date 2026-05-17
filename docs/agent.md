@@ -197,10 +197,12 @@ python3 scripts/run_live_acceptance.py --execute
 Executed scenarios are counted as passing only when `pointerflow agent` exits
 successfully and the scenario trace directory contains both `final.json` and
 `trace.jsonl` with a successful final status.
+Preflight checks default to a 60-second timeout, while executed live scenarios
+default to 300 seconds and can be adjusted with `--scenario-timeout`.
 Run one scenario at a time while debugging live desktop behavior:
 
 ```bash
-python3 scripts/run_live_acceptance.py --execute --scenario finder_downloads
+python3 scripts/run_live_acceptance.py --execute --scenario finder_downloads --scenario-timeout 300
 ```
 
 The scenario set matches the manual checklist:

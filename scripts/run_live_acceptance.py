@@ -87,7 +87,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         dry_run_actions=args.dry_run_actions,
         scenario_names=args.scenario,
         runner=runner,
-        timeout=args.timeout,
+        timeout=args.scenario_timeout,
         started_at=started_at,
         preflight=preflight,
     )
@@ -98,6 +98,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         dry_run_actions=args.dry_run_actions,
         scenario_names=args.scenario,
         env_file=args.env_file,
+        scenario_timeout=args.scenario_timeout,
         preflight=preflight,
         scenarios=scenario_results,
     )
@@ -112,6 +113,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--python", default=sys.executable, help="Python interpreter used to run pointerflow")
     parser.add_argument("--timeout", type=float, default=60.0, help="timeout per preflight command")
+    parser.add_argument(
+        "--scenario-timeout",
+        type=float,
+        default=300.0,
+        help="timeout per executed live scenario",
+    )
     parser.add_argument(
         "--env-file",
         default=None,
@@ -397,6 +404,7 @@ def build_report(
     dry_run_actions: bool,
     scenario_names: Sequence[str] | None,
     env_file: str | None,
+    scenario_timeout: float,
     preflight: Sequence[CheckResult],
     scenarios: Sequence[CheckResult],
 ) -> dict[str, object]:
@@ -410,6 +418,7 @@ def build_report(
         "dry_run_actions": dry_run_actions,
         "selected_scenarios": list(scenario_names or []),
         "env_file_loaded": env_file is not None,
+        "scenario_timeout_seconds": scenario_timeout,
         "live_acceptance_ready": preflight_ready_value,
         "live_acceptance_ok": preflight_ready_value and scenarios_ok,
         "blocked_requirements": blocked_requirements(preflight),

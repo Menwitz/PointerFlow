@@ -176,6 +176,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             dry_run_actions=False,
             scenario_names=None,
             env_file=None,
+            scenario_timeout=300,
             preflight=preflight,
             scenarios=scenarios,
         )
@@ -184,6 +185,7 @@ class LiveAcceptanceTests(unittest.TestCase):
         self.assertFalse(report["live_acceptance_ok"])
         self.assertEqual(report["blocked_requirements"], [])
         self.assertFalse(report["env_file_loaded"])
+        self.assertEqual(report["scenario_timeout_seconds"], 300)
 
     def test_selected_scenarios_filters_by_name(self) -> None:
         scenarios = selected_scenarios(["finder_downloads"])
