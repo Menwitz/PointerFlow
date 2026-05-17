@@ -17,6 +17,7 @@ DEFAULT_PLANNER_TIMEOUT_SECONDS = 30.0
 MAX_PROVIDER_ERROR_BODY_LENGTH = 500
 OPENAI_CHAT_COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions"
 ANTHROPIC_MESSAGES_URL = "https://api.anthropic.com/v1/messages"
+OLLAMA_DEFAULT_BASE_URL = "http://127.0.0.1:11434"
 
 PLANNER_SYSTEM_PROMPT = (
     "You are the PointerFlow macOS navigation planner. Return exactly one JSON "
@@ -215,6 +216,38 @@ class AnthropicMessagesProvider:
 
 
 @dataclass(frozen=True)
+class OllamaChatProvider:
+    """Local Ollama chat adapter using the native `/api/chat` endpoint."""
+
+    model: str
+    base_url: str = OLLAMA_DEFAULT_BASE_URL
+    name: str = "ollama"
+
+    def complete(self, prompt: PlannerPrompt, timeout: float) -> PlannerResponse:
+        payload = {
+            "model": self.model,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0},
+            "messages": [
+                {"role": "system", "content": prompt.system},
+                {"role": "user", "content": prompt.user},
+            ],
+        }
+        response = _post_json(
+            _ollama_chat_url(self.base_url),
+            payload,
+            timeout=timeout,
+            headers={},
+        )
+        try:
+            content = response["message"]["content"]
+        except (KeyError, TypeError) as error:
+            raise PlannerResponseError("Ollama response did not include message content") from error
+        return PlannerResponse(content=content, provider=self.name, model=self.model, raw=response)
+
+
+@dataclass(frozen=True)
 class CommandPlannerProvider:
     """Local command adapter for custom providers without adding SDK dependencies."""
 
@@ -247,7 +280,7 @@ def load_provider_from_env(env: Mapping[str, str] | None = None) -> PlannerProvi
     model = values.get("POINTERFLOW_LLM_MODEL", "").strip()
 
     if provider_name == "":
-        raise ProviderNotConfiguredError("set POINTERFLOW_LLM_PROVIDER to openai, anthropic, command, or fake")
+        raise ProviderNotConfiguredError("set POINTERFLOW_LLM_PROVIDER to openai, anthropic, ollama, command, or fake")
     if model == "":
         raise ProviderNotConfiguredError("set POINTERFLOW_LLM_MODEL for the configured planner provider")
 
@@ -265,6 +298,9 @@ def load_provider_from_env(env: Mapping[str, str] | None = None) -> PlannerProvi
             raise ProviderNotConfiguredError("set ANTHROPIC_API_KEY for POINTERFLOW_LLM_PROVIDER=anthropic")
         base_url = values.get("ANTHROPIC_BASE_URL", ANTHROPIC_MESSAGES_URL).strip() or ANTHROPIC_MESSAGES_URL
         return AnthropicMessagesProvider(api_key=api_key, model=model, base_url=base_url)
+    if provider_name == "ollama":
+        base_url = values.get("OLLAMA_BASE_URL", OLLAMA_DEFAULT_BASE_URL).strip() or OLLAMA_DEFAULT_BASE_URL
+        return OllamaChatProvider(model=model, base_url=base_url)
     if provider_name == "command":
         command = values.get("POINTERFLOW_LLM_COMMAND", "").strip()
         if command == "":
@@ -278,6 +314,13 @@ def load_provider_from_env(env: Mapping[str, str] | None = None) -> PlannerProvi
         return CommandPlannerProvider(command=argv, model=model)
 
     raise ProviderNotConfiguredError(f"unsupported POINTERFLOW_LLM_PROVIDER {provider_name!r}")
+
+
+def _ollama_chat_url(base_url: str) -> str:
+    normalized = base_url.rstrip("/")
+    if normalized.endswith("/api/chat"):
+        return normalized
+    return f"{normalized}/api/chat"
 
 
 def build_planner_prompt(request: PlannerRequest, *, model: str) -> PlannerPrompt:

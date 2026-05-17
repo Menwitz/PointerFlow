@@ -9,12 +9,15 @@ from unittest import mock
 from pointerflow.llm import (
     FakePlannerProvider,
     LLMPlanner,
+    OllamaChatProvider,
     PlannerError,
+    PlannerPrompt,
     PlannerRequest,
     PlannerResponseError,
     PlannerTimeoutError,
     ProviderNotConfiguredError,
     _post_json,
+    _ollama_chat_url,
     build_planner_prompt,
     load_provider_from_env,
     parse_planner_action,
@@ -128,6 +131,18 @@ class LLMPlannerTests(unittest.TestCase):
         self.assertEqual(anthropic_provider.name, "anthropic")
         self.assertEqual(anthropic_provider.model, "model-b")
 
+    def test_ollama_provider_loads_without_api_key(self):
+        provider = load_provider_from_env(
+            {
+                "POINTERFLOW_LLM_PROVIDER": "ollama",
+                "POINTERFLOW_LLM_MODEL": "qwen3.5",
+            }
+        )
+
+        self.assertEqual(provider.name, "ollama")
+        self.assertEqual(provider.model, "qwen3.5")
+        self.assertEqual(provider.base_url, "http://127.0.0.1:11434")
+
     def test_provider_base_urls_can_be_overridden(self):
         openai_provider = load_provider_from_env(
             {
@@ -148,6 +163,22 @@ class LLMPlannerTests(unittest.TestCase):
 
         self.assertEqual(openai_provider.base_url, "http://127.0.0.1:8080/v1/chat/completions")
         self.assertEqual(anthropic_provider.base_url, "http://127.0.0.1:8081/v1/messages")
+
+    def test_ollama_base_url_can_be_overridden(self):
+        provider = load_provider_from_env(
+            {
+                "POINTERFLOW_LLM_PROVIDER": "ollama",
+                "POINTERFLOW_LLM_MODEL": "qwen3.5",
+                "OLLAMA_BASE_URL": "http://localhost:11435/",
+            }
+        )
+
+        self.assertEqual(provider.base_url, "http://localhost:11435/")
+        self.assertEqual(_ollama_chat_url(provider.base_url), "http://localhost:11435/api/chat")
+        self.assertEqual(
+            _ollama_chat_url("http://localhost:11435/api/chat"),
+            "http://localhost:11435/api/chat",
+        )
 
     def test_missing_provider_specific_api_key_is_clear(self):
         with self.assertRaises(ProviderNotConfiguredError) as context:
@@ -184,6 +215,35 @@ class LLMPlannerTests(unittest.TestCase):
             )
 
         self.assertIn("POINTERFLOW_LLM_COMMAND", str(context.exception))
+
+    def test_ollama_provider_posts_native_json_chat_request(self):
+        provider = OllamaChatProvider(model="qwen3.5")
+        prompt = PlannerPrompt(system="system", user="user", model="qwen3.5")
+
+        with mock.patch(
+            "pointerflow.llm._post_json",
+            return_value={"message": {"content": '{"type": "done", "success": true, "reason": "ok"}'}},
+        ) as post_json:
+            response = provider.complete(prompt, timeout=2)
+
+        self.assertEqual(response.provider, "ollama")
+        self.assertEqual(response.content, '{"type": "done", "success": true, "reason": "ok"}')
+        url, payload = post_json.call_args.args
+        self.assertEqual(url, "http://127.0.0.1:11434/api/chat")
+        self.assertEqual(payload["model"], "qwen3.5")
+        self.assertFalse(payload["stream"])
+        self.assertEqual(payload["format"], "json")
+        self.assertEqual(payload["options"]["temperature"], 0)
+
+    def test_ollama_provider_requires_message_content(self):
+        provider = OllamaChatProvider(model="qwen3.5")
+        prompt = PlannerPrompt(system="system", user="user", model="qwen3.5")
+
+        with mock.patch("pointerflow.llm._post_json", return_value={"message": {}}):
+            with self.assertRaises(PlannerResponseError) as context:
+                provider.complete(prompt, timeout=2)
+
+        self.assertIn("Ollama response", str(context.exception))
 
     def test_http_provider_errors_include_status_and_body(self):
         error = urllib.error.HTTPError(

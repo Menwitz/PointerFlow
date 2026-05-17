@@ -79,13 +79,13 @@ warning in the observation errors.
 The planner loads providers from environment variables:
 
 ```bash
-export POINTERFLOW_LLM_PROVIDER=openai
-export POINTERFLOW_LLM_MODEL=<model-name>
-export OPENAI_API_KEY=<api-key>
+export POINTERFLOW_LLM_PROVIDER=ollama
+export POINTERFLOW_LLM_MODEL=<local-model-tag>
 ```
 
 Supported provider names:
 
+- `ollama` uses the local Ollama server and does not require an API key.
 - `openai` uses `OPENAI_API_KEY`.
 - `anthropic` uses `ANTHROPIC_API_KEY`.
 - `command` uses `POINTERFLOW_LLM_COMMAND` for a local JSON-in/stdout adapter.
@@ -95,8 +95,23 @@ Supported provider names:
 
 Optional provider gateway overrides:
 
+- `OLLAMA_BASE_URL` overrides the local Ollama base URL. It defaults to
+  `http://127.0.0.1:11434` and PointerFlow calls `/api/chat`.
 - `OPENAI_BASE_URL` overrides the OpenAI-compatible chat completions endpoint.
 - `ANTHROPIC_BASE_URL` overrides the Anthropic-compatible messages endpoint.
+
+Local Ollama setup example:
+
+```bash
+ollama pull qwen3.5
+ollama list
+
+export POINTERFLOW_LLM_PROVIDER=ollama
+export POINTERFLOW_LLM_MODEL=qwen3.5
+```
+
+Use the exact model tag shown by `ollama list`. If your installed Qwen tag is
+different, set `POINTERFLOW_LLM_MODEL` to that tag instead.
 
 The planner prompt includes the task, latest observation, memory hits, action
 history, last error, and the current action schema catalog. Model responses must
@@ -180,13 +195,15 @@ Provider variables can also be loaded from a private local file:
 
 ```bash
 cat > .pointerflow-live.env <<'EOF'
-POINTERFLOW_LLM_PROVIDER=openai
-POINTERFLOW_LLM_MODEL=<model-name>
-OPENAI_API_KEY=<api-key>
+POINTERFLOW_LLM_PROVIDER=ollama
+POINTERFLOW_LLM_MODEL=qwen3.5
 EOF
 
 python3 scripts/run_live_acceptance.py --env-file .pointerflow-live.env
 ```
+
+For hosted fallback testing, replace those lines with `openai` plus
+`OPENAI_API_KEY`, or `anthropic` plus `ANTHROPIC_API_KEY`.
 
 After preflight is ready, run the real desktop-control scenarios:
 

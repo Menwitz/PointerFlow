@@ -84,10 +84,13 @@ policy, `Ctrl+C`, and a trace report under `reports/agent/<timestamp>/`.
 Planner configuration is environment-based:
 
 ```bash
-export POINTERFLOW_LLM_PROVIDER=openai
-export POINTERFLOW_LLM_MODEL=<model-name>
-export OPENAI_API_KEY=<api-key>
+export POINTERFLOW_LLM_PROVIDER=ollama
+export POINTERFLOW_LLM_MODEL=<local-model-tag>
 ```
+
+Use the exact local Ollama tag shown by `ollama list`, for example `qwen3.5` if
+that is the tag you have pulled. OpenAI and Anthropic providers are also
+available when you want to compare against hosted APIs.
 
 Manual live agent acceptance still requires macOS Accessibility and Screen
 Recording permissions. See `docs/agent.md` and `ROADMAP_V2_AUTONOMY.md` before
