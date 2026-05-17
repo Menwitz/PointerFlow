@@ -85,6 +85,12 @@ Write an SVG path report without moving the cursor:
 python3 human_mouse.py plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42 --output reports/path.svg
 ```
 
+Inspect a path with a profile loaded from a TOML config file:
+
+```bash
+pointerflow dry-run --config examples/pointerflow.toml --profile careful --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42
+```
+
 Force overshoot in dry-run output when inspecting correction behavior:
 
 ```bash

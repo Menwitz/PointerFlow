@@ -1,5 +1,6 @@
 import sys
 
+from pointerflow.config import ConfigError
 from pointerflow.cli import (
     add_path_arguments,
     build_parser,
@@ -37,6 +38,9 @@ __all__ = [
 def run_cli(argv=None):
     try:
         main(argv)
+    except ConfigError as error:
+        print(f"Configuration error: {error}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("\nInterrupted by user.", file=sys.stderr)
         return 130

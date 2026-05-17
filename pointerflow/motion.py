@@ -88,6 +88,7 @@ def generate_human_path(
     overshoot_probability: float | None = None,
     hesitation_probability: float | None = None,
     speed_scale: float = 1.0,
+    profiles: Mapping[str, MotionProfile] | None = None,
 ) -> list[PathSample]:
     """Generate a human-like path from `start` to `end` inside screen bounds.
 
@@ -96,7 +97,7 @@ def generate_human_path(
     exactly the same generated movement.
     """
 
-    motion_profile = _resolve_profile(profile)
+    motion_profile = _resolve_profile(profile, profiles or PROFILES)
     overshoot_chance = _resolve_overshoot_probability(
         motion_profile,
         overshoot_probability,
@@ -218,11 +219,14 @@ def _generate_segment(
     return samples
 
 
-def _resolve_profile(profile: str) -> MotionProfile:
-    if profile not in PROFILES:
-        allowed = ", ".join(sorted(PROFILES))
+def _resolve_profile(
+    profile: str,
+    profiles: Mapping[str, MotionProfile],
+) -> MotionProfile:
+    if profile not in profiles:
+        allowed = ", ".join(sorted(profiles))
         raise ValueError(f"Unknown motion profile {profile!r}. Expected one of: {allowed}.")
-    return PROFILES[profile]
+    return profiles[profile]
 
 
 def _resolve_overshoot_probability(

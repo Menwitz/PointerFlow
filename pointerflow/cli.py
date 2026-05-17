@@ -5,8 +5,9 @@ import random
 import sys
 import time
 
+from pointerflow.config import ConfigError, load_profiles
 from pointerflow.idle import choose_idle_action
-from pointerflow.motion import PROFILES, generate_human_path
+from pointerflow.motion import generate_human_path
 from pointerflow.plotting import render_path_svg
 
 SCREEN_MARGIN = 100
@@ -90,6 +91,7 @@ def human_move(
     overshoot_probability=None,
     hesitation_probability=None,
     speed_scale=1.0,
+    profiles=None,
 ):
     path = generate_human_path(
         start=(start_x, start_y),
@@ -100,6 +102,7 @@ def human_move(
         overshoot_probability=overshoot_probability,
         hesitation_probability=hesitation_probability,
         speed_scale=speed_scale,
+        profiles=profiles,
     )
 
     for sample in path:
@@ -139,6 +142,7 @@ def print_dry_run(args):
 
 
 def generate_path_from_args(args):
+    profiles = profiles_from_args(args)
     return generate_human_path(
         start=args.start,
         end=args.target,
@@ -148,7 +152,18 @@ def generate_path_from_args(args):
         overshoot_probability=args.overshoot_probability,
         hesitation_probability=args.hesitation_probability,
         speed_scale=args.speed_scale,
+        profiles=profiles,
     )
+
+
+def profiles_from_args(args):
+    profiles = load_profiles(args.config)
+    if args.profile not in profiles:
+        allowed = ", ".join(sorted(profiles))
+        raise ConfigError(
+            f"unknown motion profile {args.profile!r}. Expected one of: {allowed}"
+        )
+    return profiles
 
 
 def write_plot(args):
@@ -158,6 +173,8 @@ def write_plot(args):
 
 
 def run_real_cursor(args):
+    profiles = profiles_from_args(args)
+
     # Importing Quartz lazily keeps dry-run and tests available on machines
     # that have not installed PyObjC or granted Accessibility permission yet.
     from pointerflow.macos_events import (
@@ -195,6 +212,7 @@ def run_real_cursor(args):
             overshoot_probability=args.overshoot_probability,
             hesitation_probability=args.hesitation_probability,
             speed_scale=args.speed_scale,
+            profiles=profiles,
         )
 
         if args.target is not None:
@@ -208,10 +226,11 @@ def run_real_cursor(args):
             args.profile,
             post_mouse_move,
             rng,
+            profiles,
         )
 
 
-def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, rng):
+def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, rng, profiles=None):
     action = choose_idle_action((current_x, current_y), bounds, rng=rng)
 
     if action.target is not None:
@@ -226,6 +245,7 @@ def perform_idle_behavior(current_x, current_y, bounds, profile, event_poster, r
             overshoot_probability=0.0,
             hesitation_probability=0.0,
             speed_scale=1.0,
+            profiles=profiles,
         )
 
     time.sleep(action.pause)
@@ -244,7 +264,8 @@ def build_parser():
         "run",
         help="replay generated samples through the real macOS cursor",
     )
-    run_parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    run_parser.add_argument("--profile", default="normal")
+    run_parser.add_argument("--config", default=None)
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)
@@ -271,8 +292,9 @@ def build_parser():
 
 
 def add_path_arguments(parser):
-    parser.add_argument("--profile", choices=sorted(PROFILES), default="normal")
+    parser.add_argument("--profile", default="normal")
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--config", default=None)
     parser.add_argument("--overshoot-probability", type=float, default=None)
     parser.add_argument("--hesitation-probability", type=float, default=None)
     parser.add_argument("--speed-scale", type=float, default=1.0)
@@ -308,6 +330,9 @@ def main(argv=None):
 def run_cli(argv=None):
     try:
         main(argv)
+    except ConfigError as error:
+        print(f"Configuration error: {error}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("\nInterrupted by user.", file=sys.stderr)
         return 130
