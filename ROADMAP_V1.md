@@ -40,7 +40,7 @@ PointerFlow V1 is complete when:
 - [x] Do not make claims about stealth, bot detection, or bypass behavior.
 - [x] Do not rewrite the engine in Swift unless Python becomes a measured
       bottleneck.
-- [ ] Do not build a GUI before the CLI and reporting contract are stable.
+- [x] Do not build a GUI before the CLI and reporting contract are stable.
 
 ## Milestone 0: Baseline Current State
 
