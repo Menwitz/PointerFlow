@@ -157,6 +157,22 @@ Manual workflow fixture descriptions live in
 Run only on a macOS session with Accessibility and Screen Recording granted:
 
 ```bash
+python3 scripts/run_live_acceptance.py
+```
+
+The preflight checks the Python/PyObjC runtime, planner provider environment,
+Accessibility observation, and screenshot capture. It writes a structured
+readiness report to `reports/agent/live_acceptance/latest.json`.
+
+After preflight is ready, run the real desktop-control scenarios:
+
+```bash
+python3 scripts/run_live_acceptance.py --execute
+```
+
+The scenario set matches the manual checklist:
+
+```bash
 pointerflow agent "open Finder and go to Downloads"
 pointerflow agent "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done"
 pointerflow agent "open System Settings and navigate to Displays without changing anything"

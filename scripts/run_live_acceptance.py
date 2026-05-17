@@ -1,0 +1,364 @@
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable, Sequence
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+REPORT_PATH = PROJECT_ROOT / "reports" / "agent" / "live_acceptance" / "latest.json"
+OUTPUT_LIMIT = 4000
+
+LIVE_SCENARIOS = [
+    {
+        "name": "finder_downloads",
+        "task": "open Finder and go to Downloads",
+    },
+    {
+        "name": "safe_folder_rename",
+        "task": "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done",
+    },
+    {
+        "name": "system_settings_displays",
+        "task": "open System Settings and navigate to Displays without changing anything",
+    },
+    {
+        "name": "finder_menu_new_window",
+        "task": "open Finder, use the menu bar to open a new window, then close it",
+    },
+    {
+        "name": "file_picker_tmp",
+        "task": "use a file picker in a test app flow and choose a file from /tmp",
+    },
+]
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    """Captured subprocess result for a preflight or live scenario command."""
+
+    command: list[str]
+    returncode: int
+    stdout: str
+    stderr: str
+    duration_seconds: float
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """Serializable status record written to the live acceptance report."""
+
+    name: str
+    status: str
+    reason: str
+    command: list[str] = field(default_factory=list)
+    returncode: int | None = None
+    duration_seconds: float | None = None
+    stdout: str = ""
+    stderr: str = ""
+    artifacts: dict[str, str] = field(default_factory=dict)
+
+
+Runner = Callable[[Sequence[str], float], CommandResult]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    python = str(Path(args.python).expanduser()) if args.python else sys.executable
+    started_at = datetime.now(timezone.utc)
+    runner = subprocess_runner
+
+    preflight = run_preflight(python=python, runner=runner, timeout=args.timeout)
+    scenario_results = run_scenarios(
+        python=python,
+        execute=args.execute,
+        dry_run_actions=args.dry_run_actions,
+        runner=runner,
+        timeout=args.timeout,
+        started_at=started_at,
+        preflight=preflight,
+    )
+    report = build_report(
+        started_at=started_at,
+        python=python,
+        execute=args.execute,
+        dry_run_actions=args.dry_run_actions,
+        preflight=preflight,
+        scenarios=scenario_results,
+    )
+    REPORT_PATH.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print_summary(report)
+    return 0 if report["live_acceptance_ready"] and report["live_acceptance_ok"] else 1
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run PointerFlow V2 live acceptance preflight and optional real desktop scenarios.",
+    )
+    parser.add_argument("--python", default=sys.executable, help="Python interpreter used to run pointerflow")
+    parser.add_argument("--timeout", type=float, default=60.0, help="timeout per preflight command")
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="run the live macOS agent scenarios after preflight passes",
+    )
+    parser.add_argument(
+        "--dry-run-actions",
+        action="store_true",
+        help="pass --dry-run-actions to live scenario agent runs",
+    )
+    return parser.parse_args(argv)
+
+
+def run_preflight(*, python: str, runner: Runner, timeout: float) -> list[CheckResult]:
+    checks = [
+        check_python_runtime(python=python, runner=runner, timeout=timeout),
+        check_llm_provider(python=python, runner=runner, timeout=timeout),
+        check_observe(python=python, runner=runner, timeout=timeout, screenshot=False),
+        check_observe(python=python, runner=runner, timeout=timeout, screenshot=True),
+    ]
+    return checks
+
+
+def check_python_runtime(*, python: str, runner: Runner, timeout: float) -> CheckResult:
+    command = [
+        python,
+        "-c",
+        (
+            "import sys; "
+            "print(sys.version); "
+            "import AppKit, Quartz, ApplicationServices; "
+            "print('pyobjc live deps ok')"
+        ),
+    ]
+    result = runner(command, timeout)
+    status = "pass" if result.returncode == 0 else "fail"
+    reason = "Python and PyObjC live dependencies are available" if status == "pass" else "Python/PyObjC live dependency check failed"
+    return command_check("python_runtime", status, reason, result)
+
+
+def check_llm_provider(*, python: str, runner: Runner, timeout: float) -> CheckResult:
+    command = [
+        python,
+        "-c",
+        (
+            "from pointerflow.llm import load_provider_from_env; "
+            "provider = load_provider_from_env(); "
+            "print(f'{provider.name}:{provider.model}')"
+        ),
+    ]
+    result = runner(command, timeout)
+    status = "pass" if result.returncode == 0 else "fail"
+    reason = "LLM planner provider is configured" if status == "pass" else "LLM planner provider is not configured"
+    return command_check("llm_provider", status, reason, result)
+
+
+def check_observe(*, python: str, runner: Runner, timeout: float, screenshot: bool) -> CheckResult:
+    command = [python, "-m", "pointerflow.cli", "observe", "--json"]
+    name = "screenshot_observe" if screenshot else "accessibility_observe"
+    if screenshot:
+        command.insert(-1, "--screenshot")
+
+    result = runner(command, timeout)
+    if result.returncode != 0:
+        return command_check(name, "fail", "observe command failed", result)
+
+    try:
+        observation = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return command_check(name, "fail", "observe command did not return JSON", result)
+
+    if screenshot:
+        screenshot_path = observation.get("screenshot_path")
+        if screenshot_path:
+            return command_check(
+                name,
+                "pass",
+                "screenshot capture succeeded",
+                result,
+                artifacts={"screenshot_path": str(screenshot_path)},
+            )
+        errors = "; ".join(str(error) for error in observation.get("errors", []))
+        reason = errors or "screenshot capture returned no screenshot_path"
+        return command_check(name, "fail", reason, result)
+
+    app = observation.get("app") or {}
+    controls = observation.get("controls")
+    if app.get("name") and isinstance(controls, list):
+        return command_check(
+            name,
+            "pass",
+            f"observed focused app {app.get('name')}",
+            result,
+        )
+    return command_check(name, "fail", "AX observation did not include focused app and controls", result)
+
+
+def run_scenarios(
+    *,
+    python: str,
+    execute: bool,
+    dry_run_actions: bool,
+    runner: Runner,
+    timeout: float,
+    started_at: datetime,
+    preflight: Sequence[CheckResult],
+) -> list[CheckResult]:
+    if not execute:
+        return [
+            CheckResult(
+                name=scenario["name"],
+                status="pending",
+                reason="run with --execute after preflight passes",
+            )
+            for scenario in LIVE_SCENARIOS
+        ]
+
+    if not preflight_ready(preflight):
+        return [
+            CheckResult(
+                name=scenario["name"],
+                status="skipped",
+                reason="preflight failed",
+            )
+            for scenario in LIVE_SCENARIOS
+        ]
+
+    run_root = PROJECT_ROOT / "reports" / "agent" / "live_acceptance" / started_at.strftime("%Y%m%dT%H%M%SZ")
+    results = []
+    for scenario in LIVE_SCENARIOS:
+        trace_dir = run_root / scenario["name"]
+        command = [
+            python,
+            "-m",
+            "pointerflow.cli",
+            "agent",
+            scenario["task"],
+            "--trace-dir",
+            str(trace_dir),
+        ]
+        if dry_run_actions:
+            command.append("--dry-run-actions")
+        result = runner(command, timeout)
+        status = "pass" if result.returncode == 0 else "fail"
+        reason = "scenario completed" if status == "pass" else "scenario failed"
+        results.append(
+            command_check(
+                scenario["name"],
+                status,
+                reason,
+                result,
+                artifacts={"trace_dir": str(trace_dir)},
+            )
+        )
+    return results
+
+
+def build_report(
+    *,
+    started_at: datetime,
+    python: str,
+    execute: bool,
+    dry_run_actions: bool,
+    preflight: Sequence[CheckResult],
+    scenarios: Sequence[CheckResult],
+) -> dict[str, object]:
+    preflight_ready_value = preflight_ready(preflight)
+    scenarios_ok = all(result.status == "pass" for result in scenarios) if execute else False
+    return {
+        "started_at": started_at.isoformat(),
+        "project_root": str(PROJECT_ROOT),
+        "python": python,
+        "execute": execute,
+        "dry_run_actions": dry_run_actions,
+        "live_acceptance_ready": preflight_ready_value,
+        "live_acceptance_ok": preflight_ready_value and scenarios_ok,
+        "preflight": [asdict(result) for result in preflight],
+        "scenarios": [asdict(result) for result in scenarios],
+    }
+
+
+def preflight_ready(preflight: Sequence[CheckResult]) -> bool:
+    required = {"python_runtime", "llm_provider", "accessibility_observe", "screenshot_observe"}
+    passed = {result.name for result in preflight if result.status == "pass"}
+    return required.issubset(passed)
+
+
+def command_check(
+    name: str,
+    status: str,
+    reason: str,
+    result: CommandResult,
+    *,
+    artifacts: dict[str, str] | None = None,
+) -> CheckResult:
+    return CheckResult(
+        name=name,
+        status=status,
+        reason=reason,
+        command=result.command,
+        returncode=result.returncode,
+        duration_seconds=result.duration_seconds,
+        stdout=trim_output(result.stdout),
+        stderr=trim_output(result.stderr),
+        artifacts=artifacts or {},
+    )
+
+
+def subprocess_runner(command: Sequence[str], timeout: float) -> CommandResult:
+    started = time.monotonic()
+    try:
+        completed = subprocess.run(
+            list(command),
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+        return CommandResult(
+            command=list(command),
+            returncode=completed.returncode,
+            stdout=completed.stdout,
+            stderr=completed.stderr,
+            duration_seconds=round(time.monotonic() - started, 3),
+        )
+    except subprocess.TimeoutExpired as error:
+        return CommandResult(
+            command=list(command),
+            returncode=124,
+            stdout=error.stdout or "",
+            stderr=(error.stderr or "") + f"\nTimed out after {timeout} seconds",
+            duration_seconds=round(time.monotonic() - started, 3),
+        )
+
+
+def trim_output(output: str) -> str:
+    if len(output) <= OUTPUT_LIMIT:
+        return output
+    return output[:OUTPUT_LIMIT] + "\n...[truncated]"
+
+
+def print_summary(report: dict[str, object]) -> None:
+    print(f"report: {REPORT_PATH}")
+    print(f"preflight: {'ready' if report['live_acceptance_ready'] else 'blocked'}")
+    for result in report["preflight"]:
+        print(f"{result['name']}: {result['status']} - {result['reason']}")
+    if report["execute"]:
+        print(f"live acceptance: {'ok' if report['live_acceptance_ok'] else 'failed'}")
+        for result in report["scenarios"]:
+            print(f"{result['name']}: {result['status']} - {result['reason']}")
+    else:
+        print("live acceptance: pending -- rerun with --execute after preflight passes")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
