@@ -21,31 +21,31 @@ PointerFlow V2 is complete when:
 - [x] The agent retries failed or uncertain steps up to three times.
 - [x] The agent stores local memory across runs.
 - [x] Every run writes a full trace with actions, observations, screenshots, planner decisions, errors, and final report.
-- [ ] The release gate verifies all non-live behavior with one command.
-- [ ] Manual live macOS acceptance scenarios are documented.
+- [x] The release gate verifies all non-live behavior with one command.
+- [x] Manual live macOS acceptance scenarios are documented.
 
 ## Product Boundaries
 
 ### In Scope
 
-- [ ] Keep `pointerflow` as the only product surface.
-- [ ] Add real macOS input actions beyond movement.
-- [ ] Add Accessibility-based UI perception.
-- [ ] Add screenshot capture and image evidence.
-- [ ] Add an LLM planner loop.
-- [ ] Add local memory for controls and successful workflows.
-- [ ] Add full run traces for audit and debugging.
-- [ ] Add mocked tests for action execution and agent planning.
-- [ ] Add manual live acceptance scripts for real macOS workflows.
+- [x] Keep `pointerflow` as the only product surface.
+- [x] Add real macOS input actions beyond movement.
+- [x] Add Accessibility-based UI perception.
+- [x] Add screenshot capture and image evidence.
+- [x] Add an LLM planner loop.
+- [x] Add local memory for controls and successful workflows.
+- [x] Add full run traces for audit and debugging.
+- [x] Add mocked tests for action execution and agent planning.
+- [x] Add manual live acceptance scripts for real macOS workflows.
 
 ### Out Of Scope
 
-- [ ] Do not build a GUI.
-- [ ] Do not build an installer.
-- [ ] Do not build a menu bar app.
-- [ ] Do not ship a native wrapper in this roadmap.
-- [ ] Do not add browser-specific automation as the primary path.
-- [ ] Do not claim hidden operation, bypass behavior, or platform-rule workarounds.
+- [x] Do not build a GUI.
+- [x] Do not build an installer.
+- [x] Do not build a menu bar app.
+- [x] Do not ship a native wrapper in this roadmap.
+- [x] Do not add browser-specific automation as the primary path.
+- [x] Do not claim hidden operation, bypass behavior, or platform-rule workarounds.
 
 ## Public CLI Contract
 
