@@ -252,7 +252,7 @@ Bound real cursor movement and make failures safer to understand.
 
 ### Tasks
 
-- [ ] Add `run --once` as an explicit alias for one movement.
+- [x] Add `run --once` as an explicit alias for one movement.
 - [ ] Add `run --count <n>` to stop after a fixed number of movements.
 - [ ] Add `run --max-duration <seconds>` to stop after a wall-clock limit.
 - [ ] Add `run --idle` or equivalent control if continuous idle behavior remains
@@ -272,6 +272,10 @@ Bound real cursor movement and make failures safer to understand.
 - [ ] Missing macOS permission produces an actionable message.
 - [ ] Runtime safety controls are documented in `README.md`.
 - [ ] Tests cover bounded loop behavior without moving the real cursor.
+
+### Runtime Safety Evidence
+
+- `run --once` stops after one movement, including random-target runs.
 
 ## Milestone 5: Make QA The Release Gate
 

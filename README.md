@@ -67,6 +67,12 @@ Move once to a specific target:
 python3 human_mouse.py run --target 900,240
 ```
 
+Move once to a random target and then stop:
+
+```bash
+pointerflow run --once
+```
+
 Constrain random run targets to a region and avoid another:
 
 ```bash

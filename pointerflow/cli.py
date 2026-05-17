@@ -275,7 +275,7 @@ def run_real_cursor(args):
             profiles=profiles,
         )
 
-        if args.target is not None:
+        if args.target is not None or args.once:
             return
 
         idle_x, idle_y = get_cursor_position()
@@ -326,6 +326,7 @@ def build_parser():
     )
     run_parser.add_argument("--profile", default="normal")
     run_parser.add_argument("--config", default=None)
+    run_parser.add_argument("--once", action="store_true")
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)
