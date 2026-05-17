@@ -19,7 +19,7 @@ PointerFlow V1 is complete when:
 - [x] Motion profiles can be configured without editing Python source files.
 - [x] Dry-run and plot outputs are machine-readable or visually inspectable.
 - [x] Real cursor replay has bounded run controls and safer failure messages.
-- [ ] Documentation explains installation, configuration, verification, and V1
+- [x] Documentation explains installation, configuration, verification, and V1
       non-goals.
 - [ ] The release passes the local QA pipeline with one documented command.
 
