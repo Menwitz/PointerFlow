@@ -139,12 +139,25 @@ class LLMPlannerTests(unittest.TestCase):
             {
                 "POINTERFLOW_LLM_PROVIDER": "command",
                 "POINTERFLOW_LLM_MODEL": "local-model",
-                "POINTERFLOW_LLM_COMMAND": "planner-command --json",
+                "POINTERFLOW_LLM_COMMAND": '"/tmp/planner command" --mode "json output"',
             }
         )
 
         self.assertEqual(provider.name, "command")
         self.assertEqual(provider.model, "local-model")
+        self.assertEqual(provider.command, ["/tmp/planner command", "--mode", "json output"])
+
+    def test_command_provider_reports_unparseable_command(self):
+        with self.assertRaises(ProviderNotConfiguredError) as context:
+            load_provider_from_env(
+                {
+                    "POINTERFLOW_LLM_PROVIDER": "command",
+                    "POINTERFLOW_LLM_MODEL": "local-model",
+                    "POINTERFLOW_LLM_COMMAND": '"unterminated',
+                }
+            )
+
+        self.assertIn("POINTERFLOW_LLM_COMMAND", str(context.exception))
 
 
 if __name__ == "__main__":

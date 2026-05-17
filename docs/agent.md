@@ -89,6 +89,8 @@ Supported provider names:
 - `openai` uses `OPENAI_API_KEY`.
 - `anthropic` uses `ANTHROPIC_API_KEY`.
 - `command` uses `POINTERFLOW_LLM_COMMAND` for a local JSON-in/stdout adapter.
+  The command is parsed with shell-style quoting, so paths and arguments with
+  spaces can be wrapped in quotes.
 - `fake` is reserved for tests and non-live fixtures.
 
 The planner prompt includes the task, latest observation, memory hits, action

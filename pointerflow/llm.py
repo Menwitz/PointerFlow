@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import socket
 import urllib.error
 import urllib.request
@@ -263,7 +264,13 @@ def load_provider_from_env(env: Mapping[str, str] | None = None) -> PlannerProvi
         command = values.get("POINTERFLOW_LLM_COMMAND", "").strip()
         if command == "":
             raise ProviderNotConfiguredError("set POINTERFLOW_LLM_COMMAND for POINTERFLOW_LLM_PROVIDER=command")
-        return CommandPlannerProvider(command=command.split(), model=model)
+        try:
+            argv = shlex.split(command)
+        except ValueError as error:
+            raise ProviderNotConfiguredError("POINTERFLOW_LLM_COMMAND could not be parsed as shell-style argv") from error
+        if not argv:
+            raise ProviderNotConfiguredError("set POINTERFLOW_LLM_COMMAND for POINTERFLOW_LLM_PROVIDER=command")
+        return CommandPlannerProvider(command=argv, model=model)
 
     raise ProviderNotConfiguredError(f"unsupported POINTERFLOW_LLM_PROVIDER {provider_name!r}")
 
