@@ -213,7 +213,7 @@ Make generated movement easier to review by humans and scripts.
 
 ### Acceptance Checks
 
-- [ ] Path samples can be consumed by another script without parsing terminal
+- [x] Path samples can be consumed by another script without parsing terminal
       text.
 - [ ] SVG reports still render a clear path with start and end markers.
 - [ ] Quality metrics in reports match `motion_quality.py`.
