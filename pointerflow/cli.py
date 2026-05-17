@@ -11,6 +11,7 @@ from pathlib import Path
 from pointerflow.config import ConfigError, load_profiles
 from pointerflow.idle import choose_idle_action
 from pointerflow.motion import generate_human_path
+from pointerflow.pdf_export import render_path_pdf, render_profile_comparison_pdf
 from pointerflow.plotting import render_path_svg, render_profile_comparison_svg
 
 SCREEN_MARGIN = 100
@@ -291,6 +292,9 @@ def write_plot(args):
     output = args.output or default_report_path(DEFAULT_PLOT_FILENAME)
     output_path = render_path_svg(path, args.bounds, output)
     print(output_path)
+    if args.export == "pdf":
+        pdf_path = render_path_pdf(path, args.bounds, Path(output_path).with_suffix(".pdf"))
+        print(pdf_path)
 
 
 def write_profile_comparison(args):
@@ -319,6 +323,13 @@ def write_profile_comparison(args):
     output = args.output or default_report_path(DEFAULT_PROFILE_COMPARISON_FILENAME)
     output_path = render_profile_comparison_svg(profile_paths, args.bounds, output)
     print(output_path)
+    if args.export == "pdf":
+        pdf_path = render_profile_comparison_pdf(
+            profile_paths,
+            args.bounds,
+            Path(output_path).with_suffix(".pdf"),
+        )
+        print(pdf_path)
 
 
 def replay_saved_path(args):
@@ -593,6 +604,7 @@ def build_parser():
     )
     add_path_arguments(plot_parser)
     plot_parser.add_argument("--output", default=None)
+    plot_parser.add_argument("--export", choices=("pdf",), default=None)
 
     compare_parser = subparsers.add_parser(
         "compare",
@@ -613,6 +625,7 @@ def build_parser():
         help="screen bounds as min_x,min_y,max_x,max_y",
     )
     compare_parser.add_argument("--output", default=None)
+    compare_parser.add_argument("--export", choices=("pdf",), default=None)
 
     replay_parser = subparsers.add_parser(
         "replay",

@@ -149,8 +149,10 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("--speed-scale", dry_run_help.stdout)
         self.assertIn("--target", dry_run_help.stdout)
         self.assertIn("--output", plot_help.stdout)
+        self.assertIn("--export", plot_help.stdout)
         self.assertIn("--profiles", compare_help.stdout)
         self.assertIn("--output", compare_help.stdout)
+        self.assertIn("--export", compare_help.stdout)
         self.assertIn("--input", replay_help.stdout)
         self.assertIn("--delay-scale", replay_help.stdout)
 
@@ -374,6 +376,32 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn(str(output_path), result.stdout)
         self.assertIn("PointerFlow profile comparison", svg)
         self.assertIn("profiles=subtle, normal", svg)
+
+    def test_plot_can_export_pdf_next_to_svg(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "path.svg"
+            pdf_path = output_path.with_suffix(".pdf")
+
+            result = self.run_cli(
+                "plot",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--seed",
+                "42",
+                "--output",
+                str(output_path),
+                "--export",
+                "pdf",
+            )
+            pdf_exists = pdf_path.exists()
+
+        self.assertIn(str(output_path), result.stdout)
+        self.assertIn(str(pdf_path), result.stdout)
+        self.assertTrue(pdf_exists)
 
     def test_keyboard_interrupt_exits_without_traceback(self):
         with mock.patch.object(pointerflow_cli, "main", side_effect=KeyboardInterrupt):

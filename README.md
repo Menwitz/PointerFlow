@@ -185,6 +185,13 @@ Compare multiple profiles in one SVG report:
 pointerflow compare --profiles subtle,normal,exaggerated --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42 --output reports/profile-comparison.svg
 ```
 
+Export an additional PDF copy of a report:
+
+```bash
+pointerflow plot --export pdf --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42 --output reports/path.svg
+pointerflow compare --export pdf --profiles subtle,normal,exaggerated --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42 --output reports/profile-comparison.svg
+```
+
 When `plot --output` is omitted, PointerFlow writes the SVG report to
 `reports/runs/<timestamp>/path.svg`. When `compare --output` is omitted,
 PointerFlow writes the SVG report to
@@ -460,10 +467,10 @@ Troubleshooting failed checks:
   profile names, numeric ranges, and probability values in `examples/`.
 - `motion_quality_report`: open `reports/checks/motion_quality.json` and compare
   the failed metric with the deterministic fixtures in `tests/fixtures/`.
-- `dry_run`, `json_dry_run`, `json_dry_run_file`, `plot_report`, or
-  `profile_comparison_report`: rerun the matching `pointerflow dry-run`,
-  `pointerflow plot`, or `pointerflow compare` command shown in the captured
-  `command` field.
+- `dry_run`, `json_dry_run`, `json_dry_run_file`, `plot_report`,
+  `plot_pdf_report`, or `profile_comparison_report`: rerun the matching
+  `pointerflow dry-run`, `pointerflow plot`, or `pointerflow compare` command
+  shown in the captured `command` field.
 - `swift_build_check`: install or repair the Xcode command line tools, or remove
   the Swift reference from the V1 contract if it is no longer shipped.
 
