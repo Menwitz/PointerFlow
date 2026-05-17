@@ -216,7 +216,7 @@ Make generated movement easier to review by humans and scripts.
 - [x] Path samples can be consumed by another script without parsing terminal
       text.
 - [x] SVG reports still render a clear path with start and end markers.
-- [ ] Quality metrics in reports match `motion_quality.py`.
+- [x] Quality metrics in reports match `motion_quality.py`.
 - [ ] Inspection commands do not require Quartz or macOS Accessibility
       permission.
 
@@ -243,6 +243,8 @@ Make generated movement easier to review by humans and scripts.
   sample count, and duration.
 - `tests/test_plotting.py` verifies SVG path output and branded start/end
   marker fills.
+- `tests/test_plotting.py` verifies SVG quality values against
+  `motion_quality.py`.
 
 ## Milestone 4: Add Runtime Safety Controls
 

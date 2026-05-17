@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from pointerflow.motion import generate_human_path
+from pointerflow.motion_quality import analyze_path_quality
 from pointerflow.plotting import render_path_svg
 
 
@@ -45,6 +46,29 @@ class PathPlottingTests(unittest.TestCase):
 
             with self.assertRaises(ValueError):
                 render_path_svg([], (0.0, 0.0, 100.0, 100.0), output_path)
+
+    def test_render_path_svg_uses_motion_quality_metrics(self):
+        path = generate_human_path(
+            start=(120.0, 400.0),
+            end=(900.0, 240.0),
+            bounds=(0.0, 0.0, 1440.0, 900.0),
+            profile="normal",
+            seed=42,
+        )
+        quality = analyze_path_quality(path, (120.0, 400.0), (900.0, 240.0))
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "path.svg"
+            rendered_path = render_path_svg(
+                path=path,
+                bounds=(0.0, 0.0, 1440.0, 900.0),
+                output_path=output_path,
+            )
+            svg = rendered_path.read_text(encoding="utf-8")
+
+        self.assertIn(f"sample_rate={quality.sample_rate:.1f}/s", svg)
+        self.assertIn(f"max_step={quality.max_step_distance:.1f}px", svg)
+        self.assertIn(f"backward_steps={quality.backward_steps}", svg)
 
 
 if __name__ == "__main__":
