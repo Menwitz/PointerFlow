@@ -79,7 +79,8 @@ movement, detects the main display bounds, and chooses random targets inside a
 screen margin. Running `pointerflow` without a command defaults to `run`.
 
 `python3 human_mouse.py ...` remains available as a compatibility shim for older
-scripts, but new documentation and examples use `pointerflow`.
+scripts, but new documentation and examples use `pointerflow`. See
+`docs/migration.md` for command mappings.
 
 Move once to a specific target:
 
