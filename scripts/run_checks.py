@@ -13,6 +13,15 @@ REPORT_PATH = PROJECT_ROOT / "reports" / "checks" / "latest.json"
 PLOT_PATH = PROJECT_ROOT / "reports" / "checks" / "path.svg"
 PROFILE_COMPARISON_PATH = PROJECT_ROOT / "reports" / "checks" / "profile-comparison.svg"
 DRY_RUN_JSON_PATH = PROJECT_ROOT / "reports" / "checks" / "path.json"
+AUTONOMY_STEP_NAMES = {
+    "action_primitive_tests",
+    "perception_fixture_tests",
+    "planner_parser_tests",
+    "agent_loop_tests",
+    "memory_tests",
+    "trace_schema_tests",
+    "mocked_skill_tests",
+}
 
 
 def main() -> int:
@@ -327,6 +336,9 @@ def build_summary(
         if step["returncode"] != 0
     ]
     passed_steps = len(steps) - len(failed_steps)
+    step_names = [str(step["name"]) for step in steps]
+    autonomy_steps = [name for name in step_names if name in AUTONOMY_STEP_NAMES]
+    v1_steps = [name for name in step_names if name not in AUTONOMY_STEP_NAMES]
     return {
         "status": "ok" if success else "failed",
         "release_candidate_ok": success,
@@ -334,6 +346,15 @@ def build_summary(
         "total_steps": len(steps),
         "passed_steps": passed_steps,
         "failed_steps": failed_steps,
+        "autonomy_steps": autonomy_steps,
+        "v1_steps": v1_steps,
+        "artifact_paths": {
+            "latest_report": str(REPORT_PATH),
+            "motion_quality": str(PROJECT_ROOT / "reports" / "checks" / "motion_quality.json"),
+            "dry_run_json": str(DRY_RUN_JSON_PATH),
+            "plot_svg": str(PLOT_PATH),
+            "profile_comparison_svg": str(PROFILE_COMPARISON_PATH),
+        },
     }
 
 

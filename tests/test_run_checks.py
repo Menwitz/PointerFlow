@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 
-from scripts.run_checks import build_summary, run_step
+from scripts.run_checks import AUTONOMY_STEP_NAMES, build_summary, run_step
 
 
 class RunChecksTests(unittest.TestCase):
@@ -38,6 +38,8 @@ class RunChecksTests(unittest.TestCase):
         self.assertTrue(summary["release_candidate_ok"])
         self.assertEqual(summary["release_candidate_status"], "ok")
         self.assertEqual(summary["failed_steps"], [])
+        self.assertEqual(summary["autonomy_steps"], [])
+        self.assertIn("latest_report", summary["artifact_paths"])
 
     def test_build_summary_names_failed_release_candidate_status(self) -> None:
         summary = build_summary(
@@ -51,6 +53,19 @@ class RunChecksTests(unittest.TestCase):
         self.assertFalse(summary["release_candidate_ok"])
         self.assertEqual(summary["release_candidate_status"], "failed")
         self.assertEqual(summary["failed_steps"], ["dry_run"])
+
+    def test_build_summary_separates_autonomy_steps(self) -> None:
+        autonomy_step = sorted(AUTONOMY_STEP_NAMES)[0]
+        summary = build_summary(
+            [
+                {"name": "unit_tests", "returncode": 0},
+                {"name": autonomy_step, "returncode": 0},
+            ],
+            success=True,
+        )
+
+        self.assertEqual(summary["autonomy_steps"], [autonomy_step])
+        self.assertEqual(summary["v1_steps"], ["unit_tests"])
 
 
 if __name__ == "__main__":

@@ -389,17 +389,25 @@ Extend the release gate for autonomy.
 - [x] Add memory tests to `scripts/run_checks.py`.
 - [x] Add trace schema tests to `scripts/run_checks.py`.
 - [x] Add mocked skill tests to `scripts/run_checks.py`.
-- [ ] Keep existing V1 checks in the release gate.
-- [ ] Update `reports/checks/latest.json` summary for autonomy steps.
+- [x] Keep existing V1 checks in the release gate.
+- [x] Update `reports/checks/latest.json` summary for autonomy steps.
 - [x] Add manual live test checklist under `docs/agent.md`.
 
 ### Acceptance Checks
 
-- [ ] `python3 scripts/run_checks.py` verifies all non-live autonomy behavior.
-- [ ] Release gate does not require real mouse movement.
-- [ ] Release gate does not require a real LLM API key.
-- [ ] Manual live checks are documented separately.
-- [ ] Failed autonomy checks include captured output and artifact paths.
+- [x] `python3 scripts/run_checks.py` verifies all non-live autonomy behavior.
+- [x] Release gate does not require real mouse movement.
+- [x] Release gate does not require a real LLM API key.
+- [x] Manual live checks are documented separately.
+- [x] Failed autonomy checks include captured output and artifact paths.
+
+### Task 9 Record
+
+- Task 9/12 release gate: `python3 scripts/run_checks.py` passed 21/21.
+- Latest report: `reports/checks/latest.json`.
+- Report summary now lists `autonomy_steps`, `v1_steps`, and artifact paths.
+- Focused checks: `python3 -m unittest tests.test_run_checks` and
+  `python3 -m unittest discover -s tests`.
 
 ## Manual Live Acceptance Checklist
 
@@ -423,7 +431,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 6. [x] Add local memory.
 7. [x] Add full trace artifacts.
 8. [x] Add Core Mac navigation skills.
-9. [ ] Extend the release gate.
+9. [x] Extend the release gate.
 10. [ ] Run manual live acceptance.
 11. [ ] Update docs and changelog.
 12. [ ] Mark V2 release definition complete.
