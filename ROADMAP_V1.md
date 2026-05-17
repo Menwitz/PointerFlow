@@ -36,7 +36,7 @@ PointerFlow V1 is complete when:
 
 ### Non-Goals
 
-- [ ] Do not add click, drag, typing, or broader workflow automation in V1.
+- [x] Do not add click, drag, typing, or broader workflow automation in V1.
 - [ ] Do not make claims about stealth, bot detection, or bypass behavior.
 - [ ] Do not rewrite the engine in Swift unless Python becomes a measured
       bottleneck.
