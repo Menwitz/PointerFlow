@@ -39,8 +39,8 @@ can be reviewed before they control the real pointer.
 - Use `path samples`, `motion profiles`, and `inspection reports` when talking
   about generated output.
 - Use `replay` when describing real cursor movement from generated samples.
-- Keep `human_mouse.py` in command examples until the project has a packaged CLI
-  rename.
+- Use `pointerflow` in new command examples.
+- Mention `human_mouse.py` only as the V1 compatibility shim for older scripts.
 
 ## Avoid
 
@@ -62,5 +62,6 @@ colors, high contrast, and clear start/end markers:
 ## Current Brand Surfaces
 
 - `README.md` introduces the project and should use the PointerFlow name first.
-- `human_mouse.py --help` is the primary command-line brand surface.
+- `pointerflow --help` is the primary command-line brand surface.
+- `docs/v1.md` defines the supported V1 behavior and non-goals.
 - SVG plot reports should carry a small PointerFlow label.
