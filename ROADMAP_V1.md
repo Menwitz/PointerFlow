@@ -261,7 +261,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] Add an Accessibility permission preflight check or a clear permission
       error.
 - [x] Add an emergency-stop behavior that is documented and easy to trigger.
-- [ ] Ensure `KeyboardInterrupt` exits without a traceback.
+- [x] Ensure `KeyboardInterrupt` exits without a traceback.
 - [ ] Add tests for argument validation.
 - [ ] Add tests for bounded run-loop behavior using mocked event posting.
 
