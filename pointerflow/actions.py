@@ -86,7 +86,7 @@ class ActionSchema:
 
     def as_dict(self) -> dict[str, object]:
         return {
-            "name": self.name,
+            "type": self.name,
             "required": list(self.required),
             "optional": list(self.optional),
             "description": self.description,

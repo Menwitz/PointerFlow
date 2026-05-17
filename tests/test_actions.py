@@ -68,7 +68,7 @@ class ActionTests(unittest.TestCase):
         return result, backend
 
     def test_schema_catalog_lists_every_action_type(self):
-        names = {schema["name"] for schema in action_schema_catalog()}
+        names = {schema["type"] for schema in action_schema_catalog()}
 
         self.assertEqual(names, set(ACTION_SCHEMAS))
         self.assertIn("click", names)
@@ -187,7 +187,7 @@ class ActionTests(unittest.TestCase):
         )
 
         payload = json.loads(result.stdout)
-        names = {action["name"] for action in payload["actions"]}
+        names = {action["type"] for action in payload["actions"]}
 
         self.assertIn("click", names)
         self.assertIn("hotkey", names)
