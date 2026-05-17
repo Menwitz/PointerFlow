@@ -273,7 +273,8 @@ pointerflow run --count 3 --config examples/pointerflow.toml --profile careful
 PointerFlow V1 is limited to generating, inspecting, reporting, and replaying
 cursor movement paths. It does not click, drag, type, automate broader
 workflows, or ship a GUI. See `docs/v1.md` for the full supported behavior and
-non-goals.
+non-goals. See `docs/native-wrapper.md` for the native wrapper readiness
+decision.
 
 ## Stopping The Script
 

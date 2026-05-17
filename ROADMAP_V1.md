@@ -359,4 +359,4 @@ These are good follow-up tasks after V1 ships.
 - [x] Add richer statistical quality reports across many seeds.
 - [x] Add profile comparison plots.
 - [x] Add optional report export to PNG or PDF.
-- [ ] Add a native macOS wrapper only if the CLI contract has stabilized.
+- [x] Defer a native macOS wrapper until the CLI contract has stabilized.

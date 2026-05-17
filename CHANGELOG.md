@@ -10,6 +10,7 @@
 - Per-profile seed-sweep statistics in `reports/checks/motion_quality.json`.
 - Profile comparison SVG reports through `pointerflow compare`.
 - Optional PDF export for `pointerflow plot` and `pointerflow compare`.
+- Native macOS wrapper readiness criteria in `docs/native-wrapper.md`.
 
 ## 0.1.0 - PointerFlow V1
 
