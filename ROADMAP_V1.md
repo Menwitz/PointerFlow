@@ -156,7 +156,7 @@ Let users tune motion without editing `motion.py`.
 ### Acceptance Checks
 
 - [x] A user can run dry-run with a custom profile from a config file.
-- [ ] Invalid config fails before moving the real cursor.
+- [x] Invalid config fails before moving the real cursor.
 - [ ] Built-in profiles still work without any config file.
 - [ ] Seeded generation remains reproducible with config-loaded profiles.
 - [ ] Config behavior is covered by automated tests.
@@ -186,6 +186,8 @@ Let users tune motion without editing `motion.py`.
   ranges.
 - `README.md` documents TOML profile structure, built-in overrides, examples,
   and every V1 config field.
+- `python -m pointerflow.cli run --config <missing> --target 100,100` returns
+  a configuration error before importing Quartz or posting cursor events.
 
 ## Milestone 3: Improve Inspection Outputs
 
