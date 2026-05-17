@@ -1,0 +1,29 @@
+{
+  "manual_live_workflows": [
+    {
+      "name": "finder_downloads",
+      "task": "open Finder and go to Downloads",
+      "expected_helpers": ["app_open_action", "finder_sidebar_action"]
+    },
+    {
+      "name": "safe_folder_rename",
+      "task": "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done",
+      "expected_helpers": ["app_open_action", "finder_item_action", "text_field_action"]
+    },
+    {
+      "name": "system_settings_displays",
+      "task": "open System Settings and navigate to Displays without changing anything",
+      "expected_helpers": ["system_settings_pane_actions"]
+    },
+    {
+      "name": "finder_menu_window",
+      "task": "open Finder, use the menu bar to open a new window, then close it",
+      "expected_helpers": ["menu_item_action", "window_close_action"]
+    },
+    {
+      "name": "file_picker_choose_tmp",
+      "task": "use a file picker in a test app flow and choose a file from /tmp",
+      "expected_helpers": ["file_picker_choose_action"]
+    }
+  ]
+}

@@ -135,6 +135,38 @@ Key files:
 Trace events reference artifact paths relative to the run directory, so a run
 can be inspected without terminal scrollback.
 
+## Core Navigation Helpers
+
+The V2 helper layer maps normalized observations to action payloads for common
+macOS flows:
+
+- app open and focus
+- window focus and close
+- menu item selection
+- dialog button selection
+- text field targeting
+- Finder sidebar and item selection
+- file picker item choice
+- System Settings pane search
+
+Manual workflow fixture descriptions live in
+`fixtures/navigation_workflows.json`.
+
+## Manual Live Acceptance
+
+Run only on a macOS session with Accessibility and Screen Recording granted:
+
+```bash
+pointerflow agent "open Finder and go to Downloads"
+pointerflow agent "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done"
+pointerflow agent "open System Settings and navigate to Displays without changing anything"
+pointerflow agent "open Finder, use the menu bar to open a new window, then close it"
+pointerflow agent "use a file picker in a test app flow and choose a file from /tmp"
+```
+
+For each run, confirm a full trace appears under `reports/agent/` and failed
+runs include screenshots, AX snapshots, planner decisions, and retry history.
+
 ## Autopilot Contract
 
 V2 targets literal full autopilot from the CLI. Once started, the agent should

@@ -345,19 +345,19 @@ Prove real app and system navigation.
 
 ### Tasks
 
-- [ ] Add app-opening helper.
-- [ ] Add app-focus helper.
-- [ ] Add window focus helper.
-- [ ] Add window close helper.
-- [ ] Add menu item selection helper.
-- [ ] Add dialog button selection helper.
-- [ ] Add text field targeting helper.
-- [ ] Add Finder sidebar navigation helper.
-- [ ] Add Finder list/table interaction helper.
-- [ ] Add file picker navigation helper.
-- [ ] Add System Settings pane navigation helper.
-- [ ] Add workflow fixture descriptions for manual live acceptance.
-- [ ] Add mocked skill tests with AX fixtures.
+- [x] Add app-opening helper.
+- [x] Add app-focus helper.
+- [x] Add window focus helper.
+- [x] Add window close helper.
+- [x] Add menu item selection helper.
+- [x] Add dialog button selection helper.
+- [x] Add text field targeting helper.
+- [x] Add Finder sidebar navigation helper.
+- [x] Add Finder list/table interaction helper.
+- [x] Add file picker navigation helper.
+- [x] Add System Settings pane navigation helper.
+- [x] Add workflow fixture descriptions for manual live acceptance.
+- [x] Add mocked skill tests with AX fixtures.
 
 ### Acceptance Checks
 
@@ -367,6 +367,14 @@ Prove real app and system navigation.
 - [ ] Agent can use menu bar navigation in a manual live test.
 - [ ] Agent can handle a basic dialog in a manual live test.
 - [ ] Agent can use a file picker in a manual live test.
+
+### Task 8 Record
+
+- Task 8/12 release gate: `python3 scripts/run_checks.py` passed 21/21.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `mocked_skill_tests`.
+- Focused checks: `python3 -m unittest tests.test_navigation` and direct
+  `system_settings_pane_actions("Displays")` smoke validation.
 
 ## Milestone 8: QA Release Gate
 
@@ -380,10 +388,10 @@ Extend the release gate for autonomy.
 - [x] Add agent loop tests to `scripts/run_checks.py`.
 - [x] Add memory tests to `scripts/run_checks.py`.
 - [x] Add trace schema tests to `scripts/run_checks.py`.
-- [ ] Add mocked skill tests to `scripts/run_checks.py`.
+- [x] Add mocked skill tests to `scripts/run_checks.py`.
 - [ ] Keep existing V1 checks in the release gate.
 - [ ] Update `reports/checks/latest.json` summary for autonomy steps.
-- [ ] Add manual live test checklist under `docs/agent.md`.
+- [x] Add manual live test checklist under `docs/agent.md`.
 
 ### Acceptance Checks
 
@@ -414,7 +422,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 5. [x] Add autonomous agent loop.
 6. [x] Add local memory.
 7. [x] Add full trace artifacts.
-8. [ ] Add Core Mac navigation skills.
+8. [x] Add Core Mac navigation skills.
 9. [ ] Extend the release gate.
 10. [ ] Run manual live acceptance.
 11. [ ] Update docs and changelog.

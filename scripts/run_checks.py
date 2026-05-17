@@ -42,6 +42,7 @@ def main() -> int:
                 "pointerflow/memory.py",
                 "pointerflow/motion.py",
                 "pointerflow/motion_quality.py",
+                "pointerflow/navigation.py",
                 "pointerflow/pdf_export.py",
                 "pointerflow/perception.py",
                 "pointerflow/plotting.py",
@@ -58,6 +59,7 @@ def main() -> int:
                 "tests/test_llm.py",
                 "tests/test_memory.py",
                 "tests/test_motion_quality.py",
+                "tests/test_navigation.py",
                 "tests/test_perception.py",
                 "tests/test_targeting.py",
                 "tests/test_trace.py",
@@ -97,6 +99,10 @@ def main() -> int:
         (
             "trace_schema_tests",
             [sys.executable, "-m", "unittest", "tests.test_trace"],
+        ),
+        (
+            "mocked_skill_tests",
+            [sys.executable, "-m", "unittest", "tests.test_navigation"],
         ),
         (
             "pointerflow_help",
