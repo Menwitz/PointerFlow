@@ -282,13 +282,16 @@ swiftc legacy/mouse_mover.swift -o /tmp/mouse_mover_build_check
 
 More reporting commands will be added as the roadmap tasks are implemented.
 
-Run the local QA pipeline:
+Run the V1 release gate:
 
 ```bash
 python3 scripts/run_checks.py
 ```
 
-The pipeline compiles Python files, runs unit tests, writes a motion quality report, checks dry-run output, writes an SVG plot report, build-checks the Swift reference file, and writes a JSON report to `reports/checks/latest.json`.
+The pipeline compiles Python files, runs unit tests, verifies packaged CLI help,
+checks dry-run CSV, JSON, config, and plot output, writes a motion quality
+report, build-checks the Swift reference file, and writes a JSON report to
+`reports/checks/latest.json`.
 
 ## Development Process
 
