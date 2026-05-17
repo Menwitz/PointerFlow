@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,6 +10,7 @@ from typing import Any, Callable, Mapping, Protocol, Sequence
 from pointerflow.actions import ActionExecutionError, ActionExecutor, ActionValidationError
 from pointerflow.llm import LLMPlanner, PlannerError, PlannerRequest
 from pointerflow.perception import Observation, PerceptionError, observe
+from pointerflow.trace import AgentTraceRecorder
 
 DEFAULT_AGENT_BUDGET = 300
 DEFAULT_RETRY_LIMIT = 3
@@ -65,6 +65,7 @@ class AgentRunResult:
     trace_dir: str
     reason: str
     final_path: str
+    artifacts: dict[str, str]
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -75,29 +76,8 @@ class AgentRunResult:
             "trace_dir": self.trace_dir,
             "reason": self.reason,
             "final_path": self.final_path,
+            "artifacts": self.artifacts,
         }
-
-
-@dataclass
-class AgentTraceRecorder:
-    """Minimal trace writer for agent loop events and final reports."""
-
-    trace_dir: Path
-    trace_path: Path = field(init=False)
-    final_path: Path = field(init=False)
-
-    def __post_init__(self) -> None:
-        self.trace_dir.mkdir(parents=True, exist_ok=True)
-        self.trace_path = self.trace_dir / "trace.jsonl"
-        self.final_path = self.trace_dir / "final.json"
-
-    def record(self, event: Mapping[str, Any]) -> None:
-        with self.trace_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(dict(event), sort_keys=True) + "\n")
-
-    def write_final(self, result: AgentRunResult) -> Path:
-        self.final_path.write_text(json.dumps(result.as_dict(), indent=2) + "\n", encoding="utf-8")
-        return self.final_path
 
 
 @dataclass
@@ -126,6 +106,7 @@ class AgentRunner:
                 try:
                     before = self.observer()
                     last_observation = before.as_dict()
+                    before_ref = recorder.write_observation(step_number, "before", last_observation)
                     memory_hits = self._memory_hits(task, last_observation)
                     decision = self.planner.plan(
                         PlannerRequest(
@@ -137,6 +118,23 @@ class AgentRunner:
                         )
                     )
                     action = decision.action
+                    prompt_ref = recorder.write_planner_prompt(
+                        step_number,
+                        {
+                            "system": decision.prompt.system,
+                            "user": decision.prompt.user,
+                            "model": decision.prompt.model,
+                        },
+                    )
+                    response_ref = recorder.write_planner_response(
+                        step_number,
+                        {
+                            "content": decision.response.content,
+                            "provider": decision.response.provider,
+                            "model": decision.response.model,
+                            "raw": decision.response.raw,
+                        },
+                    )
 
                     if action.type == "done":
                         recorder.record(
@@ -144,8 +142,11 @@ class AgentRunner:
                                 "event": "done",
                                 "step": step_number,
                                 "action": action.as_dict(),
-                                "observation": before.as_dict(),
+                                "observation": before_ref,
                                 "planner": decision.as_dict(),
+                                "planner_prompt": prompt_ref,
+                                "planner_response": response_ref,
+                                "screenshot_path": last_observation.get("screenshot_path"),
                             }
                         )
                         result = self._finish(
@@ -164,16 +165,22 @@ class AgentRunner:
                     action_count += 1
                     after = self.observer()
                     last_observation = after.as_dict()
+                    after_ref = recorder.write_observation(step_number, "after", last_observation)
                     stale = _is_stale_observation(before, after)
                     recorder.record(
                         {
                             "event": "action",
                             "step": step_number,
                             "action_count": action_count,
-                            "before": before.as_dict(),
-                            "after": after.as_dict(),
+                            "action": action.as_dict(),
+                            "before_observation": before_ref,
+                            "after_observation": after_ref,
+                            "before_screenshot_path": before.as_dict().get("screenshot_path"),
+                            "after_screenshot_path": last_observation.get("screenshot_path"),
                             "memory_hits": memory_hits,
                             "planner": decision.as_dict(),
+                            "planner_prompt": prompt_ref,
+                            "planner_response": response_ref,
                             "execution": execution.as_dict(),
                             "stale": stale,
                         }
@@ -272,8 +279,15 @@ class AgentRunner:
             trace_dir=str(recorder.trace_dir),
             reason=reason,
             final_path=str(recorder.final_path),
+            artifacts={
+                "trace": "trace.jsonl",
+                "final": "final.json",
+                "observations": "observations/",
+                "planner_prompts": "planner_prompts/",
+                "planner_responses": "planner_responses/",
+            },
         )
-        recorder.write_final(result)
+        recorder.write_final(result.as_dict())
         recorder.record({"event": "final", **result.as_dict()})
         self._record_memory_result(result, history or (), observation)
         return result

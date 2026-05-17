@@ -20,7 +20,7 @@ PointerFlow V2 is complete when:
 - [x] Every run is bounded by a default 300-action budget.
 - [x] The agent retries failed or uncertain steps up to three times.
 - [x] The agent stores local memory across runs.
-- [ ] Every run writes a full trace with actions, observations, screenshots, planner decisions, errors, and final report.
+- [x] Every run writes a full trace with actions, observations, screenshots, planner decisions, errors, and final report.
 - [ ] The release gate verifies all non-live behavior with one command.
 - [ ] Manual live macOS acceptance scenarios are documented.
 
@@ -308,28 +308,36 @@ Make autonomous behavior debuggable.
 
 ### Tasks
 
-- [ ] Add `pointerflow/trace.py`.
-- [ ] Create one trace directory per agent run.
-- [ ] Write `trace.jsonl`.
-- [ ] Write `final.json`.
-- [ ] Save planner prompts.
-- [ ] Save planner responses.
-- [ ] Save normalized AX observations.
-- [ ] Save screenshots.
-- [ ] Save action execution results.
-- [ ] Save retry attempts.
-- [ ] Save final success/failure reason.
-- [ ] Add trace schema tests.
-- [ ] Add docs for reading traces.
-- [ ] Add trace summary to terminal output.
+- [x] Add `pointerflow/trace.py`.
+- [x] Create one trace directory per agent run.
+- [x] Write `trace.jsonl`.
+- [x] Write `final.json`.
+- [x] Save planner prompts.
+- [x] Save planner responses.
+- [x] Save normalized AX observations.
+- [x] Save screenshots.
+- [x] Save action execution results.
+- [x] Save retry attempts.
+- [x] Save final success/failure reason.
+- [x] Add trace schema tests.
+- [x] Add docs for reading traces.
+- [x] Add trace summary to terminal output.
 
 ### Acceptance Checks
 
-- [ ] Every agent run has a trace directory.
-- [ ] Every action has before/after observation references.
-- [ ] Every failure has an error and recovery attempt record.
-- [ ] Final report includes task, status, action count, retries, artifacts, and reason.
-- [ ] Trace output is usable without reading terminal scrollback.
+- [x] Every agent run has a trace directory.
+- [x] Every action has before/after observation references.
+- [x] Every failure has an error and recovery attempt record.
+- [x] Final report includes task, status, action count, retries, artifacts, and reason.
+- [x] Trace output is usable without reading terminal scrollback.
+
+### Task 7 Record
+
+- Task 7/12 release gate: `python3 scripts/run_checks.py` passed 20/20.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `trace_schema_tests`.
+- Focused checks: `python3 -m unittest tests.test_trace tests.test_agent`
+  and `python3 -m pointerflow.cli agent --help`.
 
 ## Milestone 7: Core Mac Navigation Skills
 
@@ -371,7 +379,7 @@ Extend the release gate for autonomy.
 - [x] Add planner parser tests to `scripts/run_checks.py`.
 - [x] Add agent loop tests to `scripts/run_checks.py`.
 - [x] Add memory tests to `scripts/run_checks.py`.
-- [ ] Add trace schema tests to `scripts/run_checks.py`.
+- [x] Add trace schema tests to `scripts/run_checks.py`.
 - [ ] Add mocked skill tests to `scripts/run_checks.py`.
 - [ ] Keep existing V1 checks in the release gate.
 - [ ] Update `reports/checks/latest.json` summary for autonomy steps.
@@ -405,7 +413,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 4. [x] Add provider-neutral LLM adapter.
 5. [x] Add autonomous agent loop.
 6. [x] Add local memory.
-7. [ ] Add full trace artifacts.
+7. [x] Add full trace artifacts.
 8. [ ] Add Core Mac navigation skills.
 9. [ ] Extend the release gate.
 10. [ ] Run manual live acceptance.

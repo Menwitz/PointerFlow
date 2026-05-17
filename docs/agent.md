@@ -115,6 +115,26 @@ Set `POINTERFLOW_MEMORY_DISABLED=1` to disable reads and writes. Set
 `POINTERFLOW_MEMORY_ROOT=<path>` to use a different memory directory for tests
 or isolated runs.
 
+## Reading Traces
+
+Each agent run writes one directory under `reports/agent/<timestamp>/` unless
+`--trace-dir` is provided.
+
+Key files:
+
+- `trace.jsonl` is the event stream for actions, retries, done signals, and the
+  final result.
+- `final.json` contains the task, status, action count, retries, artifacts, and
+  final reason.
+- `observations/*.json` contains normalized AX observations before and after
+  actions.
+- `planner_prompts/*.json` stores the exact planner prompt payload.
+- `planner_responses/*.json` stores the raw planner response text and provider
+  metadata.
+
+Trace events reference artifact paths relative to the run directory, so a run
+can be inspected without terminal scrollback.
+
 ## Autopilot Contract
 
 V2 targets literal full autopilot from the CLI. Once started, the agent should
