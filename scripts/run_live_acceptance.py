@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Sequence
 
+from pointerflow.env import EnvFileError, load_env_file
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = PROJECT_ROOT / "reports" / "agent" / "live_acceptance" / "latest.json"
@@ -72,7 +74,10 @@ Runner = Callable[[Sequence[str], float], CommandResult]
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    env_updates = load_env_file(args.env_file) if args.env_file else {}
+    try:
+        env_updates = load_env_file(args.env_file) if args.env_file else {}
+    except EnvFileError as error:
+        raise SystemExit(str(error)) from error
     if env_updates:
         os.environ.update(env_updates)
 
@@ -80,12 +85,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     started_at = datetime.now(timezone.utc)
     runner = subprocess_runner
 
-    preflight = run_preflight(python=python, runner=runner, timeout=args.timeout)
+    planner_timeout = args.planner_timeout or max(1.0, args.timeout - 5.0)
+    preflight = run_preflight(
+        python=python,
+        runner=runner,
+        timeout=args.timeout,
+        planner_timeout=planner_timeout,
+    )
     scenario_results = run_scenarios(
         python=python,
         execute=args.execute,
         dry_run_actions=args.dry_run_actions,
         scenario_names=args.scenario,
+        planner_timeout=args.planner_timeout,
         runner=runner,
         timeout=args.scenario_timeout,
         started_at=started_at,
@@ -99,6 +111,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         scenario_names=args.scenario,
         env_file=args.env_file,
         scenario_timeout=args.scenario_timeout,
+        planner_timeout=args.planner_timeout,
         preflight=preflight,
         scenarios=scenario_results,
     )
@@ -118,6 +131,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=float,
         default=300.0,
         help="timeout per executed live scenario",
+    )
+    parser.add_argument(
+        "--planner-timeout",
+        type=float,
+        default=None,
+        help="timeout for each planner model call; defaults to preflight timeout minus five seconds",
     )
     parser.add_argument(
         "--env-file",
@@ -143,41 +162,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def load_env_file(path: str) -> dict[str, str]:
-    env_path = Path(path).expanduser()
-    values: dict[str, str] = {}
-    try:
-        lines = env_path.read_text(encoding="utf-8").splitlines()
-    except OSError as error:
-        raise SystemExit(f"could not read env file {env_path}: {error}") from error
-
-    for line_number, raw_line in enumerate(lines, start=1):
-        line = raw_line.strip()
-        if line == "" or line.startswith("#"):
-            continue
-        if "=" not in line:
-            raise SystemExit(f"invalid env file line {line_number}: expected KEY=value")
-        key, value = line.split("=", 1)
-        key = key.strip()
-        if not key or not key.replace("_", "").isalnum() or key[0].isdigit():
-            raise SystemExit(f"invalid env file line {line_number}: invalid key {key!r}")
-        values[key] = _strip_optional_quotes(value.strip())
-    return values
-
-
-def _strip_optional_quotes(value: str) -> str:
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
-        return value[1:-1]
-    return value
-
-
-def run_preflight(*, python: str, runner: Runner, timeout: float) -> list[CheckResult]:
+def run_preflight(*, python: str, runner: Runner, timeout: float, planner_timeout: float) -> list[CheckResult]:
     llm_provider = check_llm_provider(python=python, runner=runner, timeout=timeout)
     checks = [
         check_python_runtime(python=python, runner=runner, timeout=timeout),
         check_input_event_access(python=python, runner=runner, timeout=timeout),
         llm_provider,
-        check_planner_smoke(python=python, runner=runner, timeout=timeout, provider_check=llm_provider),
+        check_planner_smoke(
+            python=python,
+            runner=runner,
+            timeout=timeout,
+            planner_timeout=planner_timeout,
+            provider_check=llm_provider,
+        ),
         check_observe(python=python, runner=runner, timeout=timeout, screenshot=False),
         check_observe(python=python, runner=runner, timeout=timeout, screenshot=True),
     ]
@@ -261,6 +258,7 @@ def check_planner_smoke(
     python: str,
     runner: Runner,
     timeout: float,
+    planner_timeout: float,
     provider_check: CheckResult,
 ) -> CheckResult:
     if provider_check.status != "pass":
@@ -278,7 +276,7 @@ def check_planner_smoke(
             "from pointerflow.llm import LLMPlanner, PlannerRequest, load_provider_from_env; "
             "observation = {'app': {'name': 'PointerFlow Smoke'}, 'window': {}, 'controls': [], 'errors': []}; "
             "request = PlannerRequest(task='Return a done action with success true and reason planner smoke passed. Do not interact with the desktop.', observation=observation); "
-            "decision = LLMPlanner(provider=load_provider_from_env(), timeout=15.0).plan(request); "
+            f"decision = LLMPlanner(provider=load_provider_from_env(), timeout={planner_timeout!r}).plan(request); "
             "print(json.dumps(decision.as_dict(), sort_keys=True))"
         ),
     ]
@@ -344,6 +342,7 @@ def run_scenarios(
     execute: bool,
     dry_run_actions: bool,
     scenario_names: Sequence[str] | None,
+    planner_timeout: float | None,
     runner: Runner,
     timeout: float,
     started_at: datetime,
@@ -385,6 +384,8 @@ def run_scenarios(
         ]
         if dry_run_actions:
             command.append("--dry-run-actions")
+        if planner_timeout is not None:
+            command.extend(["--planner-timeout", str(planner_timeout)])
         result = runner(command, timeout)
         results.append(
             scenario_check(
@@ -405,6 +406,7 @@ def build_report(
     scenario_names: Sequence[str] | None,
     env_file: str | None,
     scenario_timeout: float,
+    planner_timeout: float | None,
     preflight: Sequence[CheckResult],
     scenarios: Sequence[CheckResult],
 ) -> dict[str, object]:
@@ -419,6 +421,7 @@ def build_report(
         "selected_scenarios": list(scenario_names or []),
         "env_file_loaded": env_file is not None,
         "scenario_timeout_seconds": scenario_timeout,
+        "planner_timeout_seconds": planner_timeout,
         "live_acceptance_ready": preflight_ready_value,
         "live_acceptance_ok": preflight_ready_value and scenarios_ok,
         "blocked_requirements": blocked_requirements(preflight),

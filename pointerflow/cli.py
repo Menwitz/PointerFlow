@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
@@ -167,6 +168,21 @@ def parse_positive_float(value):
     if parsed <= 0.0:
         raise argparse.ArgumentTypeError("expected a positive number")
     return parsed
+
+
+def planner_timeout_from_args(args):
+    if getattr(args, "planner_timeout", None) is not None:
+        return args.planner_timeout
+    raw_timeout = os.environ.get("POINTERFLOW_LLM_TIMEOUT", "").strip()
+    if raw_timeout == "":
+        return None
+    try:
+        timeout = float(raw_timeout)
+    except ValueError as error:
+        raise ConfigError("POINTERFLOW_LLM_TIMEOUT must be a positive number") from error
+    if timeout <= 0.0:
+        raise ConfigError("POINTERFLOW_LLM_TIMEOUT must be a positive number")
+    return timeout
 
 
 def parse_display_selector(value):
@@ -363,17 +379,24 @@ def print_observation(args):
 def run_agent_command(args):
     from pointerflow.actions import ActionExecutor
     from pointerflow.agent import AgentConfig, AgentRunner, empty_memory_retriever, format_agent_result
-    from pointerflow.llm import LLMPlanner, PlannerError, load_provider_from_env
+    from pointerflow.env import EnvFileError, load_env_file
+    from pointerflow.llm import DEFAULT_PLANNER_TIMEOUT_SECONDS, LLMPlanner, PlannerError, load_provider_from_env
     from pointerflow.memory import PointerFlowMemory
 
     task = read_agent_task(args)
+    if args.env_file:
+        try:
+            os.environ.update(load_env_file(args.env_file))
+        except EnvFileError as error:
+            raise RuntimeSafetyError(str(error)) from error
     try:
         provider = load_provider_from_env()
     except PlannerError as error:
         raise RuntimeSafetyError(str(error)) from error
 
+    planner_timeout = planner_timeout_from_args(args) or DEFAULT_PLANNER_TIMEOUT_SECONDS
     runner = AgentRunner(
-        planner=LLMPlanner(provider=provider),
+        planner=LLMPlanner(provider=provider, timeout=planner_timeout),
         action_executor=ActionExecutor(dry_run_actions=args.dry_run_actions),
         config=AgentConfig(
             budget=args.budget,
@@ -754,6 +777,8 @@ def build_parser():
     agent_parser.add_argument("--task-file", default=None, help="read the task from a UTF-8 text file")
     agent_parser.add_argument("--budget", type=parse_positive_int, default=300)
     agent_parser.add_argument("--trace-dir", default=None)
+    agent_parser.add_argument("--env-file", default=None, help="load planner provider variables from a KEY=value file")
+    agent_parser.add_argument("--planner-timeout", type=parse_positive_float, default=None)
     agent_parser.add_argument(
         "--dry-run-actions",
         action="store_true",

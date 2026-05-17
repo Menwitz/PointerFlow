@@ -229,7 +229,8 @@ class OllamaChatProvider:
             "model": self.model,
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0},
+            "think": False,
+            "options": {"temperature": 0, "num_predict": 256},
             "messages": [
                 {"role": "system", "content": prompt.system},
                 {"role": "user", "content": prompt.user},

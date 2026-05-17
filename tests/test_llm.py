@@ -233,7 +233,9 @@ class LLMPlannerTests(unittest.TestCase):
         self.assertEqual(payload["model"], "qwen3.5")
         self.assertFalse(payload["stream"])
         self.assertEqual(payload["format"], "json")
+        self.assertFalse(payload["think"])
         self.assertEqual(payload["options"]["temperature"], 0)
+        self.assertEqual(payload["options"]["num_predict"], 256)
 
     def test_ollama_provider_requires_message_content(self):
         provider = OllamaChatProvider(model="qwen3.5")

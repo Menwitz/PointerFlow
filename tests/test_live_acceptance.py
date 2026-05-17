@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from pointerflow.env import EnvFileError, load_env_file
 from scripts.run_live_acceptance import (
     CheckResult,
     CommandResult,
@@ -16,7 +17,6 @@ from scripts.run_live_acceptance import (
     check_observe,
     check_planner_smoke,
     exit_code_for_report,
-    load_env_file,
     preflight_ready,
     run_scenarios,
     selected_scenarios,
@@ -106,6 +106,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             python="python",
             runner=lambda _command, _timeout: fake_result(),
             timeout=1,
+            planner_timeout=1,
             provider_check=CheckResult("llm_provider", "fail", "missing"),
         )
 
@@ -117,16 +118,37 @@ class LiveAcceptanceTests(unittest.TestCase):
             python="python",
             runner=lambda _command, _timeout: fake_result(output),
             timeout=1,
+            planner_timeout=1,
             provider_check=CheckResult("llm_provider", "pass", "ok"),
         )
 
         self.assertEqual(result.status, "pass")
+
+    def test_planner_smoke_uses_preflight_timeout_budget(self) -> None:
+        captured = {}
+        output = json.dumps({"action": {"type": "done", "success": True, "reason": "ok"}})
+
+        def runner(command, _timeout):
+            captured["snippet"] = command[2]
+            return fake_result(output)
+
+        result = check_planner_smoke(
+            python="python",
+            runner=runner,
+            timeout=60,
+            planner_timeout=120,
+            provider_check=CheckResult("llm_provider", "pass", "ok"),
+        )
+
+        self.assertEqual(result.status, "pass")
+        self.assertIn("timeout=120", captured["snippet"])
 
     def test_planner_smoke_fails_with_malformed_output(self) -> None:
         result = check_planner_smoke(
             python="python",
             runner=lambda _command, _timeout: fake_result("not json"),
             timeout=1,
+            planner_timeout=1,
             provider_check=CheckResult("llm_provider", "pass", "ok"),
         )
 
@@ -150,6 +172,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             execute=False,
             dry_run_actions=False,
             scenario_names=None,
+            planner_timeout=None,
             runner=lambda _command, _timeout: fake_result(),
             timeout=1,
             started_at=datetime(2026, 5, 17, tzinfo=timezone.utc),
@@ -177,6 +200,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             scenario_names=None,
             env_file=None,
             scenario_timeout=300,
+            planner_timeout=120,
             preflight=preflight,
             scenarios=scenarios,
         )
@@ -186,6 +210,7 @@ class LiveAcceptanceTests(unittest.TestCase):
         self.assertEqual(report["blocked_requirements"], [])
         self.assertFalse(report["env_file_loaded"])
         self.assertEqual(report["scenario_timeout_seconds"], 300)
+        self.assertEqual(report["planner_timeout_seconds"], 120)
 
     def test_selected_scenarios_filters_by_name(self) -> None:
         scenarios = selected_scenarios(["finder_downloads"])
@@ -198,6 +223,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             execute=False,
             dry_run_actions=False,
             scenario_names=["file_picker_tmp"],
+            planner_timeout=None,
             runner=lambda _command, _timeout: fake_result(),
             timeout=1,
             started_at=datetime(2026, 5, 17, tzinfo=timezone.utc),
@@ -232,7 +258,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             env_path = Path(temp_dir) / "live.env"
             env_path.write_text("POINTERFLOW_LLM_PROVIDER\n", encoding="utf-8")
 
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(EnvFileError):
                 load_env_file(str(env_path))
 
     def test_trim_output_caps_large_ax_snapshots(self) -> None:

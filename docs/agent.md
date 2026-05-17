@@ -86,6 +86,8 @@ export POINTERFLOW_LLM_MODEL=<local-model-tag>
 Supported provider names:
 
 - `ollama` uses the local Ollama server and does not require an API key.
+  PointerFlow disables Ollama thinking mode for planner calls and caps output
+  length so local models return one action instead of long reasoning text.
 - `openai` uses `OPENAI_API_KEY`.
 - `anthropic` uses `ANTHROPIC_API_KEY`.
 - `command` uses `POINTERFLOW_LLM_COMMAND` for a local JSON-in/stdout adapter.
@@ -215,11 +217,13 @@ Executed scenarios are counted as passing only when `pointerflow agent` exits
 successfully and the scenario trace directory contains both `final.json` and
 `trace.jsonl` with a successful final status.
 Preflight checks default to a 60-second timeout, while executed live scenarios
-default to 300 seconds and can be adjusted with `--scenario-timeout`.
+default to 300 seconds and can be adjusted with `--scenario-timeout`. Local
+Ollama models may also need a larger per-planner-call timeout through
+`--planner-timeout`.
 Run one scenario at a time while debugging live desktop behavior:
 
 ```bash
-python3 scripts/run_live_acceptance.py --execute --scenario finder_downloads --scenario-timeout 300
+python3 scripts/run_live_acceptance.py --execute --scenario finder_downloads --scenario-timeout 300 --planner-timeout 180
 ```
 
 The scenario set matches the manual checklist:
@@ -258,6 +262,8 @@ pointerflow agent "<task>"
 pointerflow agent --task-file task.txt
 pointerflow agent --budget 300
 pointerflow agent --trace-dir reports/agent/manual-test
+pointerflow agent "<task>" --env-file .pointerflow-live.env
+pointerflow agent "<task>" --planner-timeout 180
 pointerflow agent "<task>" --dry-run-actions
 ```
 

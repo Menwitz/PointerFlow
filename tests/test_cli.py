@@ -152,6 +152,8 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("--task-file", agent_help.stdout)
         self.assertIn("--budget", agent_help.stdout)
         self.assertIn("--trace-dir", agent_help.stdout)
+        self.assertIn("--env-file", agent_help.stdout)
+        self.assertIn("--planner-timeout", agent_help.stdout)
         self.assertIn("--list", memory_help.stdout)
         self.assertIn("--clear", memory_help.stdout)
         self.assertIn("--target", run_help.stdout)

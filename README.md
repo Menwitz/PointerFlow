@@ -77,6 +77,14 @@ pointerflow agent "<task>"
 pointerflow memory --list
 ```
 
+When using a local env file for planner settings, pass it to live agent runs:
+
+```bash
+pointerflow agent "open Finder and go to Downloads" \
+  --env-file .pointerflow-live.env \
+  --planner-timeout 180
+```
+
 `pointerflow agent` is full autopilot: it does not ask for confirmation between
 planned actions. Runs are bounded by a default 300-action budget, a three-retry
 policy, `Ctrl+C`, and a trace report under `reports/agent/<timestamp>/`.
