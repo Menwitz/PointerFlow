@@ -15,6 +15,8 @@ from pointerflow.actions import ActionValidationError, ValidatedAction, action_s
 
 DEFAULT_PLANNER_TIMEOUT_SECONDS = 30.0
 MAX_PROVIDER_ERROR_BODY_LENGTH = 500
+OPENAI_CHAT_COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions"
+ANTHROPIC_MESSAGES_URL = "https://api.anthropic.com/v1/messages"
 
 PLANNER_SYSTEM_PROMPT = (
     "You are the PointerFlow macOS navigation planner. Return exactly one JSON "
@@ -150,7 +152,7 @@ class OpenAIChatProvider:
 
     api_key: str
     model: str
-    base_url: str = "https://api.openai.com/v1/chat/completions"
+    base_url: str = OPENAI_CHAT_COMPLETIONS_URL
     name: str = "openai"
 
     def complete(self, prompt: PlannerPrompt, timeout: float) -> PlannerResponse:
@@ -182,7 +184,7 @@ class AnthropicMessagesProvider:
 
     api_key: str
     model: str
-    base_url: str = "https://api.anthropic.com/v1/messages"
+    base_url: str = ANTHROPIC_MESSAGES_URL
     name: str = "anthropic"
 
     def complete(self, prompt: PlannerPrompt, timeout: float) -> PlannerResponse:
@@ -255,12 +257,14 @@ def load_provider_from_env(env: Mapping[str, str] | None = None) -> PlannerProvi
         api_key = values.get("OPENAI_API_KEY", "").strip()
         if api_key == "":
             raise ProviderNotConfiguredError("set OPENAI_API_KEY for POINTERFLOW_LLM_PROVIDER=openai")
-        return OpenAIChatProvider(api_key=api_key, model=model)
+        base_url = values.get("OPENAI_BASE_URL", OPENAI_CHAT_COMPLETIONS_URL).strip() or OPENAI_CHAT_COMPLETIONS_URL
+        return OpenAIChatProvider(api_key=api_key, model=model, base_url=base_url)
     if provider_name == "anthropic":
         api_key = values.get("ANTHROPIC_API_KEY", "").strip()
         if api_key == "":
             raise ProviderNotConfiguredError("set ANTHROPIC_API_KEY for POINTERFLOW_LLM_PROVIDER=anthropic")
-        return AnthropicMessagesProvider(api_key=api_key, model=model)
+        base_url = values.get("ANTHROPIC_BASE_URL", ANTHROPIC_MESSAGES_URL).strip() or ANTHROPIC_MESSAGES_URL
+        return AnthropicMessagesProvider(api_key=api_key, model=model, base_url=base_url)
     if provider_name == "command":
         command = values.get("POINTERFLOW_LLM_COMMAND", "").strip()
         if command == "":

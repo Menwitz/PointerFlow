@@ -93,6 +93,11 @@ Supported provider names:
   spaces can be wrapped in quotes.
 - `fake` is reserved for tests and non-live fixtures.
 
+Optional provider gateway overrides:
+
+- `OPENAI_BASE_URL` overrides the OpenAI-compatible chat completions endpoint.
+- `ANTHROPIC_BASE_URL` overrides the Anthropic-compatible messages endpoint.
+
 The planner prompt includes the task, latest observation, memory hits, action
 history, last error, and the current action schema catalog. Model responses must
 be exactly one JSON object that validates as a supported action.

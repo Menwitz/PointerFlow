@@ -128,6 +128,27 @@ class LLMPlannerTests(unittest.TestCase):
         self.assertEqual(anthropic_provider.name, "anthropic")
         self.assertEqual(anthropic_provider.model, "model-b")
 
+    def test_provider_base_urls_can_be_overridden(self):
+        openai_provider = load_provider_from_env(
+            {
+                "POINTERFLOW_LLM_PROVIDER": "openai",
+                "POINTERFLOW_LLM_MODEL": "model-a",
+                "OPENAI_API_KEY": "key",
+                "OPENAI_BASE_URL": "http://127.0.0.1:8080/v1/chat/completions",
+            }
+        )
+        anthropic_provider = load_provider_from_env(
+            {
+                "POINTERFLOW_LLM_PROVIDER": "anthropic",
+                "POINTERFLOW_LLM_MODEL": "model-b",
+                "ANTHROPIC_API_KEY": "key",
+                "ANTHROPIC_BASE_URL": "http://127.0.0.1:8081/v1/messages",
+            }
+        )
+
+        self.assertEqual(openai_provider.base_url, "http://127.0.0.1:8080/v1/chat/completions")
+        self.assertEqual(anthropic_provider.base_url, "http://127.0.0.1:8081/v1/messages")
+
     def test_missing_provider_specific_api_key_is_clear(self):
         with self.assertRaises(ProviderNotConfiguredError) as context:
             load_provider_from_env(
