@@ -31,6 +31,7 @@ def main() -> int:
                 "-m",
                 "py_compile",
                 "human_mouse.py",
+                "pointerflow/agent.py",
                 "pointerflow/__init__.py",
                 "pointerflow/actions.py",
                 "pointerflow/config.py",
@@ -48,6 +49,7 @@ def main() -> int:
                 "motion_quality.py",
                 "plotting.py",
                 "macos_events.py",
+                "tests/test_agent.py",
                 "tests/test_motion.py",
                 "tests/test_actions.py",
                 "tests/test_idle.py",
@@ -79,6 +81,10 @@ def main() -> int:
         (
             "planner_parser_tests",
             [sys.executable, "-m", "unittest", "tests.test_llm"],
+        ),
+        (
+            "agent_loop_tests",
+            [sys.executable, "-m", "unittest", "tests.test_agent"],
         ),
         (
             "pointerflow_help",

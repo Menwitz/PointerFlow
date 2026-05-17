@@ -195,6 +195,12 @@ ACTION_SCHEMAS: dict[str, ActionSchema] = {
         optional=(),
         description="Click a focused app menu item by menu path.",
     ),
+    "done": ActionSchema(
+        name="done",
+        required=("success", "reason"),
+        optional=(),
+        description="Stop the agent loop with a final success or failure reason.",
+    ),
 }
 
 
@@ -339,6 +345,9 @@ class ActionExecutor:
     def _execute_menu_click(self, action: ValidatedAction, backend: ActionBackend) -> None:
         backend.menu_click(action.payload["path"])
 
+    def _execute_done(self, action: ValidatedAction, backend: ActionBackend) -> None:
+        del action, backend
+
     def _move_to(
         self,
         target: Point,
@@ -397,6 +406,8 @@ def validate_action(payload: ActionPayload) -> ValidatedAction:
         normalized = _validate_open_app(payload)
     elif action_type == "menu_click":
         normalized = _validate_menu_click(payload)
+    elif action_type == "done":
+        normalized = _validate_done(payload)
     else:
         raise AssertionError(f"unhandled action type {action_type!r}")
 
@@ -416,6 +427,8 @@ def planned_events(action: ValidatedAction) -> list[str]:
         return ["move", "mouse_down", "drag", "mouse_up"]
     if action.type == "scroll" and "x" in action.payload and "y" in action.payload:
         return ["move", "scroll"]
+    if action.type == "done":
+        return ["done"]
     return [action.type]
 
 
@@ -507,6 +520,16 @@ def _validate_menu_click(payload: ActionPayload) -> dict[str, Any]:
     if len(normalized) < 2 or any(label == "" for label in normalized):
         raise ActionValidationError("path must include a menu name and item label")
     return {"path": normalized}
+
+
+def _validate_done(payload: ActionPayload) -> dict[str, Any]:
+    success = payload["success"]
+    if not isinstance(success, bool):
+        raise ActionValidationError("success must be a boolean")
+    reason = _string(payload["reason"], "reason").strip()
+    if reason == "":
+        raise ActionValidationError("reason must not be empty")
+    return {"success": success, "reason": reason}
 
 
 def _motion_options(payload: ActionPayload) -> dict[str, Any]:

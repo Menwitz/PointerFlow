@@ -49,6 +49,7 @@ can also be dry-run by the future agent loop before any event posting.
 {"type": "wait", "seconds": 0.5}
 {"type": "open_app", "app": "Finder"}
 {"type": "menu_click", "path": ["File", "New Window"]}
+{"type": "done", "success": true, "reason": "Task completed"}
 ```
 
 The available schema catalog is exposed through:
@@ -109,6 +110,16 @@ Runtime bounds planned for V2:
 - Trace output: every run writes observations, planner decisions, actions,
   errors, screenshots when available, and the final report under
   `reports/agent/<timestamp>/`.
+
+The first agent command surface is:
+
+```bash
+pointerflow agent "<task>"
+pointerflow agent --task-file task.txt
+pointerflow agent --budget 300
+pointerflow agent --trace-dir reports/agent/manual-test
+pointerflow agent "<task>" --dry-run-actions
+```
 
 ## Platform Permissions
 

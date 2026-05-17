@@ -360,6 +360,48 @@ def print_observation(args):
         print(format_observation_text(observation))
 
 
+def run_agent_command(args):
+    from pointerflow.actions import ActionExecutor
+    from pointerflow.agent import AgentConfig, AgentRunner, empty_memory_retriever, format_agent_result
+    from pointerflow.llm import LLMPlanner, PlannerError, load_provider_from_env
+
+    task = read_agent_task(args)
+    try:
+        provider = load_provider_from_env()
+    except PlannerError as error:
+        raise RuntimeSafetyError(str(error)) from error
+
+    runner = AgentRunner(
+        planner=LLMPlanner(provider=provider),
+        action_executor=ActionExecutor(dry_run_actions=args.dry_run_actions),
+        config=AgentConfig(
+            budget=args.budget,
+            trace_dir=Path(args.trace_dir) if args.trace_dir else None,
+            dry_run_actions=args.dry_run_actions,
+        ),
+        memory_retriever=empty_memory_retriever,
+    )
+    result = runner.run(task)
+    print(format_agent_result(result))
+    if result.status != "success":
+        raise RuntimeSafetyError(
+            f"agent {result.status}: {result.reason}; trace: {result.trace_dir}"
+        )
+
+
+def read_agent_task(args):
+    if args.task_file:
+        try:
+            task = Path(args.task_file).read_text(encoding="utf-8").strip()
+        except OSError as error:
+            raise ConfigError(f"could not read task file {args.task_file!r}") from error
+    else:
+        task = args.task.strip() if args.task else ""
+    if task == "":
+        raise ConfigError("agent requires a task string or --task-file")
+    return task
+
+
 def replay_saved_path(args):
     samples = load_replay_samples(args.input)
     _get_cursor_position, _get_active_display_bounds, post_mouse_move = macos_event_api()
@@ -680,6 +722,20 @@ def build_parser():
         help="save a screenshot artifact and include its path",
     )
 
+    agent_parser = subparsers.add_parser(
+        "agent",
+        help="run the full-autopilot macOS navigation agent",
+    )
+    agent_parser.add_argument("task", nargs="?", help="natural-language desktop task")
+    agent_parser.add_argument("--task-file", default=None, help="read the task from a UTF-8 text file")
+    agent_parser.add_argument("--budget", type=parse_positive_int, default=300)
+    agent_parser.add_argument("--trace-dir", default=None)
+    agent_parser.add_argument(
+        "--dry-run-actions",
+        action="store_true",
+        help="validate planned actions without posting macOS events",
+    )
+
     replay_parser = subparsers.add_parser(
         "replay",
         help="replay saved JSON path samples through the real macOS cursor",
@@ -734,6 +790,8 @@ def main(argv=None):
         list_action_schemas(args)
     elif args.command == "observe":
         print_observation(args)
+    elif args.command == "agent":
+        run_agent_command(args)
     elif args.command == "replay":
         replay_saved_path(args)
     else:

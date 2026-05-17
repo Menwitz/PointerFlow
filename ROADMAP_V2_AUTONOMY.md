@@ -10,15 +10,15 @@ V2 stays pure CLI and intelligence-first. No GUI, installer, menu bar app, or na
 
 PointerFlow V2 is complete when:
 
-- [ ] A user can run `pointerflow agent "<task>"`.
+- [x] A user can run `pointerflow agent "<task>"`.
 - [ ] The agent can observe macOS UI through Accessibility snapshots.
 - [ ] The agent can capture screenshots as visual fallback evidence.
 - [ ] The agent can execute real click, double-click, right-click, drag, scroll, typing, key press, and hotkey actions.
 - [ ] The agent can navigate Finder, System Settings, menus, dialogs, windows, and file pickers.
-- [ ] The agent uses a provider-neutral LLM planner adapter.
-- [ ] The agent runs in full autopilot without confirmation prompts.
-- [ ] Every run is bounded by a default 300-action budget.
-- [ ] The agent retries failed or uncertain steps up to three times.
+- [x] The agent uses a provider-neutral LLM planner adapter.
+- [x] The agent runs in full autopilot without confirmation prompts.
+- [x] Every run is bounded by a default 300-action budget.
+- [x] The agent retries failed or uncertain steps up to three times.
 - [ ] The agent stores local memory across runs.
 - [ ] Every run writes a full trace with actions, observations, screenshots, planner decisions, errors, and final report.
 - [ ] The release gate verifies all non-live behavior with one command.
@@ -51,10 +51,10 @@ PointerFlow V2 is complete when:
 
 ### New Commands
 
-- [ ] Add `pointerflow agent "<task>"`.
-- [ ] Add `pointerflow agent --task-file <path>`.
-- [ ] Add `pointerflow agent --budget <n>`.
-- [ ] Add `pointerflow agent --trace-dir <path>`.
+- [x] Add `pointerflow agent "<task>"`.
+- [x] Add `pointerflow agent --task-file <path>`.
+- [x] Add `pointerflow agent --budget <n>`.
+- [x] Add `pointerflow agent --trace-dir <path>`.
 - [x] Add `pointerflow observe`.
 - [x] Add `pointerflow observe --json`.
 - [x] Add `pointerflow observe --screenshot`.
@@ -174,7 +174,7 @@ Create a reliable observation model for native macOS UI.
 - [x] Observation JSON includes app, window, controls, bounds, roles, labels, and screenshot path.
 - [x] Missing Accessibility permission produces an actionable error.
 - [x] Screenshot capture failure does not crash AX-only observation.
-- [ ] Observations are saved in traces during agent runs.
+- [x] Observations are saved in traces during agent runs.
 
 ### Task 3 Record
 
@@ -211,7 +211,7 @@ Add the intelligence layer without hardwiring one model provider.
 - [x] Invalid planner output counts as a retry.
 - [x] Tests do not require a real API key.
 - [x] Provider configuration errors are clear.
-- [ ] Agent code depends on the adapter, not a specific vendor SDK.
+- [x] Agent code depends on the adapter, not a specific vendor SDK.
 
 ### Task 4 Record
 
@@ -227,36 +227,44 @@ Implement the full-autopilot loop.
 
 ### Tasks
 
-- [ ] Add `pointerflow/agent.py`.
-- [ ] Add `pointerflow agent "<task>"`.
-- [ ] Add `--task-file`.
-- [ ] Add `--budget`, default `300`.
-- [ ] Add `--trace-dir`, default `reports/agent/<timestamp>/`.
-- [ ] Add loop step: observe.
-- [ ] Add loop step: retrieve memory.
-- [ ] Add loop step: ask planner.
-- [ ] Add loop step: validate action.
-- [ ] Add loop step: execute action.
-- [ ] Add loop step: observe result.
-- [ ] Add loop step: record trace event.
-- [ ] Add success stop condition.
-- [ ] Add action-budget stop condition.
-- [ ] Add `Ctrl+C` clean stop condition.
-- [ ] Add three-retry recovery policy.
-- [ ] Add stale-state detection.
-- [ ] Add failed-action detection.
-- [ ] Add final report generation.
-- [ ] Add fake-observation/fake-planner tests.
+- [x] Add `pointerflow/agent.py`.
+- [x] Add `pointerflow agent "<task>"`.
+- [x] Add `--task-file`.
+- [x] Add `--budget`, default `300`.
+- [x] Add `--trace-dir`, default `reports/agent/<timestamp>/`.
+- [x] Add loop step: observe.
+- [x] Add loop step: retrieve memory.
+- [x] Add loop step: ask planner.
+- [x] Add loop step: validate action.
+- [x] Add loop step: execute action.
+- [x] Add loop step: observe result.
+- [x] Add loop step: record trace event.
+- [x] Add success stop condition.
+- [x] Add action-budget stop condition.
+- [x] Add `Ctrl+C` clean stop condition.
+- [x] Add three-retry recovery policy.
+- [x] Add stale-state detection.
+- [x] Add failed-action detection.
+- [x] Add final report generation.
+- [x] Add fake-observation/fake-planner tests.
 
 ### Acceptance Checks
 
-- [ ] Agent can complete a mocked multi-step task.
-- [ ] Agent stops after 300 actions by default.
-- [ ] Agent retries failed steps up to three times.
-- [ ] Agent writes a final report on success.
-- [ ] Agent writes a final report on failure.
-- [ ] `Ctrl+C` exits cleanly without traceback.
-- [ ] No confirmation prompts block literal full autopilot.
+- [x] Agent can complete a mocked multi-step task.
+- [x] Agent stops after 300 actions by default.
+- [x] Agent retries failed steps up to three times.
+- [x] Agent writes a final report on success.
+- [x] Agent writes a final report on failure.
+- [x] `Ctrl+C` exits cleanly without traceback.
+- [x] No confirmation prompts block literal full autopilot.
+
+### Task 5 Record
+
+- Task 5/12 release gate: `python3 scripts/run_checks.py` passed 18/18.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `agent_loop_tests`.
+- Focused checks: `python3 -m unittest tests.test_agent tests.test_actions`
+  and `python3 -m pointerflow.cli agent --help`.
 
 ## Milestone 5: Local Memory
 
@@ -353,7 +361,7 @@ Extend the release gate for autonomy.
 - [x] Add action primitive tests to `scripts/run_checks.py`.
 - [x] Add perception fixture tests to `scripts/run_checks.py`.
 - [x] Add planner parser tests to `scripts/run_checks.py`.
-- [ ] Add agent loop tests to `scripts/run_checks.py`.
+- [x] Add agent loop tests to `scripts/run_checks.py`.
 - [ ] Add memory tests to `scripts/run_checks.py`.
 - [ ] Add trace schema tests to `scripts/run_checks.py`.
 - [ ] Add mocked skill tests to `scripts/run_checks.py`.
@@ -387,7 +395,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 2. [x] Add input action primitives.
 3. [x] Add perception and observation commands.
 4. [x] Add provider-neutral LLM adapter.
-5. [ ] Add autonomous agent loop.
+5. [x] Add autonomous agent loop.
 6. [ ] Add local memory.
 7. [ ] Add full trace artifacts.
 8. [ ] Add Core Mac navigation skills.

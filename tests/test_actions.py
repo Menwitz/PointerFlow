@@ -88,6 +88,7 @@ class ActionTests(unittest.TestCase):
             {"type": "wait", "seconds": 0.25},
             {"type": "open_app", "app": "Finder"},
             {"type": "menu_click", "path": ["File", "New Window"]},
+            {"type": "done", "success": True, "reason": "complete"},
         ]
 
         validated = [validate_action(payload).as_dict() for payload in payloads]
@@ -164,6 +165,7 @@ class ActionTests(unittest.TestCase):
             ({"type": "wait", "seconds": 0.01}, None),
             ({"type": "open_app", "app": "Finder"}, "open_app"),
             ({"type": "menu_click", "path": ["File", "New Window"]}, "menu_click"),
+            ({"type": "done", "success": True, "reason": "complete"}, None),
         ]
 
         for payload, expected_event in cases:
@@ -189,6 +191,7 @@ class ActionTests(unittest.TestCase):
 
         self.assertIn("click", names)
         self.assertIn("hotkey", names)
+        self.assertIn("done", names)
 
 
 if __name__ == "__main__":
