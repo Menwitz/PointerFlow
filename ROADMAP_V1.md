@@ -302,7 +302,7 @@ Turn the current check script into the official V1 verification contract.
 
 - [x] Review `scripts/run_checks.py` and update it for the packaged CLI.
 - [x] Add config loader tests to the QA pipeline.
-- [ ] Add dry-run JSON and CSV checks to the QA pipeline.
+- [x] Add dry-run JSON and CSV checks to the QA pipeline.
 - [ ] Add bounded run-loop tests to the QA pipeline.
 - [ ] Keep the Swift reference build check only if the file remains in V1.
 - [ ] Write a clear pass/fail summary to `reports/checks/latest.json`.
