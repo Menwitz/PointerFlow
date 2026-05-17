@@ -130,14 +130,17 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("plot", result.stdout)
         self.assertIn("replay", result.stdout)
         self.assertIn("run", result.stdout)
+        self.assertIn("actions", result.stdout)
 
         run_help = self.run_cli("run", "--help")
+        actions_help = self.run_cli("actions", "--help")
         dry_run_help = self.run_cli("dry-run", "--help")
         plot_help = self.run_cli("plot", "--help")
         compare_help = self.run_cli("compare", "--help")
         replay_help = self.run_cli("replay", "--help")
 
         self.assertIn("--margin", run_help.stdout)
+        self.assertIn("--list", actions_help.stdout)
         self.assertIn("--target", run_help.stdout)
         self.assertIn("--target-region", run_help.stdout)
         self.assertIn("--avoid-region", run_help.stdout)

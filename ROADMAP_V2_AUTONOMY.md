@@ -58,7 +58,7 @@ PointerFlow V2 is complete when:
 - [ ] Add `pointerflow observe`.
 - [ ] Add `pointerflow observe --json`.
 - [ ] Add `pointerflow observe --screenshot`.
-- [ ] Add `pointerflow actions --list`.
+- [x] Add `pointerflow actions --list`.
 - [ ] Add `pointerflow memory --list`.
 - [ ] Add `pointerflow memory --clear`.
 
@@ -106,35 +106,43 @@ Add the physical action layer needed for real macOS usage.
 
 ### Tasks
 
-- [ ] Add `pointerflow/actions.py`.
-- [ ] Define action schema for `move`.
-- [ ] Define action schema for `click`.
-- [ ] Define action schema for `double_click`.
-- [ ] Define action schema for `right_click`.
-- [ ] Define action schema for `drag`.
-- [ ] Define action schema for `scroll`.
-- [ ] Define action schema for `type_text`.
-- [ ] Define action schema for `press_key`.
-- [ ] Define action schema for `hotkey`.
-- [ ] Define action schema for `wait`.
-- [ ] Define action schema for `open_app`.
-- [ ] Define action schema for `menu_click`.
-- [ ] Add Quartz mouse down/up events for clicks.
-- [ ] Add Quartz scroll events.
-- [ ] Add Quartz keyboard events for text and hotkeys.
-- [ ] Reuse PointerFlow motion before click/drag endpoints.
-- [ ] Add action validation before event posting.
-- [ ] Add `--dry-run-actions` support for agent execution.
-- [ ] Add mocked tests for every action primitive.
-- [ ] Add action examples to `docs/agent.md`.
+- [x] Add `pointerflow/actions.py`.
+- [x] Define action schema for `move`.
+- [x] Define action schema for `click`.
+- [x] Define action schema for `double_click`.
+- [x] Define action schema for `right_click`.
+- [x] Define action schema for `drag`.
+- [x] Define action schema for `scroll`.
+- [x] Define action schema for `type_text`.
+- [x] Define action schema for `press_key`.
+- [x] Define action schema for `hotkey`.
+- [x] Define action schema for `wait`.
+- [x] Define action schema for `open_app`.
+- [x] Define action schema for `menu_click`.
+- [x] Add Quartz mouse down/up events for clicks.
+- [x] Add Quartz scroll events.
+- [x] Add Quartz keyboard events for text and hotkeys.
+- [x] Reuse PointerFlow motion before click/drag endpoints.
+- [x] Add action validation before event posting.
+- [x] Add `--dry-run-actions` support for agent execution.
+- [x] Add mocked tests for every action primitive.
+- [x] Add action examples to `docs/agent.md`.
 
 ### Acceptance Checks
 
-- [ ] Every action can be validated without posting events.
-- [ ] Every action can be tested with mocked event posting.
-- [ ] Clicks and drags use generated pointer motion before final events.
-- [ ] Invalid action payloads fail before any real event is posted.
-- [ ] Existing motion tests still pass.
+- [x] Every action can be validated without posting events.
+- [x] Every action can be tested with mocked event posting.
+- [x] Clicks and drags use generated pointer motion before final events.
+- [x] Invalid action payloads fail before any real event is posted.
+- [x] Existing motion tests still pass.
+
+### Task 2 Record
+
+- Task 2/12 release gate: `python3 scripts/run_checks.py` passed 15/15.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `action_primitive_tests`.
+- Focused checks: `python3 -m unittest tests.test_actions` and
+  `python3 -m pointerflow.cli actions --list`.
 
 ## Milestone 2: macOS Perception Layer
 
@@ -326,7 +334,7 @@ Extend the release gate for autonomy.
 
 ### Tasks
 
-- [ ] Add action primitive tests to `scripts/run_checks.py`.
+- [x] Add action primitive tests to `scripts/run_checks.py`.
 - [ ] Add perception fixture tests to `scripts/run_checks.py`.
 - [ ] Add planner parser tests to `scripts/run_checks.py`.
 - [ ] Add agent loop tests to `scripts/run_checks.py`.
@@ -360,7 +368,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 ## Suggested V2 Work Order
 
 1. [x] Lock baseline and add this roadmap.
-2. [ ] Add input action primitives.
+2. [x] Add input action primitives.
 3. [ ] Add perception and observation commands.
 4. [ ] Add provider-neutral LLM adapter.
 5. [ ] Add autonomous agent loop.

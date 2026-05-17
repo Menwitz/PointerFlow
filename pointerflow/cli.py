@@ -332,6 +332,13 @@ def write_profile_comparison(args):
         print(pdf_path)
 
 
+def list_action_schemas(args):
+    del args
+    from pointerflow.actions import action_schema_catalog
+
+    print(json.dumps({"actions": action_schema_catalog()}, indent=2))
+
+
 def replay_saved_path(args):
     samples = load_replay_samples(args.input)
     _get_cursor_position, _get_active_display_bounds, post_mouse_move = macos_event_api()
@@ -627,6 +634,16 @@ def build_parser():
     compare_parser.add_argument("--output", default=None)
     compare_parser.add_argument("--export", choices=("pdf",), default=None)
 
+    actions_parser = subparsers.add_parser(
+        "actions",
+        help="inspect supported autonomy action primitives",
+    )
+    actions_parser.add_argument(
+        "--list",
+        action="store_true",
+        help="list supported action schemas as JSON",
+    )
+
     replay_parser = subparsers.add_parser(
         "replay",
         help="replay saved JSON path samples through the real macOS cursor",
@@ -677,6 +694,8 @@ def main(argv=None):
         write_plot(args)
     elif args.command == "compare":
         write_profile_comparison(args)
+    elif args.command == "actions":
+        list_action_schemas(args)
     elif args.command == "replay":
         replay_saved_path(args)
     else:

@@ -32,6 +32,7 @@ def main() -> int:
                 "py_compile",
                 "human_mouse.py",
                 "pointerflow/__init__.py",
+                "pointerflow/actions.py",
                 "pointerflow/config.py",
                 "pointerflow/cli.py",
                 "pointerflow/idle.py",
@@ -46,6 +47,7 @@ def main() -> int:
                 "plotting.py",
                 "macos_events.py",
                 "tests/test_motion.py",
+                "tests/test_actions.py",
                 "tests/test_idle.py",
                 "tests/test_motion_quality.py",
                 "tests/test_targeting.py",
@@ -62,6 +64,10 @@ def main() -> int:
             ],
         ),
         ("unit_tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
+        (
+            "action_primitive_tests",
+            [sys.executable, "-m", "unittest", "tests.test_actions"],
+        ),
         (
             "pointerflow_help",
             [sys.executable, "-m", "pointerflow.cli", "--help"],

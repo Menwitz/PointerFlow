@@ -31,6 +31,32 @@ pointerflow memory --list
 pointerflow memory --clear
 ```
 
+## Action Examples
+
+Agent planners will emit one validated JSON action at a time. The action layer
+can also be dry-run by the future agent loop before any event posting.
+
+```json
+{"type": "move", "x": 640, "y": 420}
+{"type": "click", "x": 640, "y": 420}
+{"type": "double_click", "x": 640, "y": 420}
+{"type": "right_click", "x": 640, "y": 420}
+{"type": "drag", "from": [200, 300], "to": [600, 300]}
+{"type": "scroll", "dy": -480, "x": 640, "y": 420}
+{"type": "type_text", "text": "PointerFlow"}
+{"type": "press_key", "key": "enter"}
+{"type": "hotkey", "keys": ["command", "space"]}
+{"type": "wait", "seconds": 0.5}
+{"type": "open_app", "app": "Finder"}
+{"type": "menu_click", "path": ["File", "New Window"]}
+```
+
+The available schema catalog is exposed through:
+
+```bash
+pointerflow actions --list
+```
+
 ## Autopilot Contract
 
 V2 targets literal full autopilot from the CLI. Once started, the agent should
