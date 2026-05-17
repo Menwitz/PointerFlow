@@ -180,6 +180,35 @@ path = generate_human_path(
 
 Each returned sample has `x`, `y`, `delay`, and `progress` values. Set `overshoot_probability`, `hesitation_probability`, or `speed_scale` when a caller needs deterministic correction, hesitation, or timing behavior for tests and reports. Keeping movement math separate from cursor event posting allows dry-run, plotting, testing, reporting, and monitoring commands to inspect the same generated path.
 
+## Configuration Files
+
+PointerFlow V1 uses TOML config files. Profiles live under
+`[profiles.<name>]`. A new profile must define every field; a built-in profile
+such as `normal` can override only selected fields and inherit the rest.
+
+Example files:
+
+- `examples/pointerflow.toml` defines a complete `careful` profile.
+- `examples/override-normal.toml` overrides selected `normal` profile fields.
+
+Profile fields:
+
+- `min_duration`: shortest movement duration in seconds; must be greater than
+  `0.0`.
+- `max_duration`: longest movement duration in seconds; must be greater than
+  or equal to `min_duration`.
+- `speed_range`: two positive pixel-per-second values as `[min, max]`.
+- `sample_rate_range`: two positive integer sample-rate values as `[min, max]`.
+- `curve_strength`: non-negative distance-scaled path curve intensity.
+- `drift_strength`: non-negative low-frequency drift intensity.
+- `tremor_strength`: non-negative local tremor intensity.
+- `overshoot_probability`: probability from `0.0` to `1.0`.
+- `overshoot_distance_range`: two non-negative distance multipliers as
+  `[min, max]`.
+- `hesitation_probability`: probability from `0.0` to `1.0`.
+- `hesitation_range`: two non-negative pre-move pause durations in seconds as
+  `[min, max]`.
+
 ## Verification Commands
 
 Run a Python syntax check:

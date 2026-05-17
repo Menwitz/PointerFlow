@@ -151,7 +151,7 @@ Let users tune motion without editing `motion.py`.
 - [x] Validate duration, speed, sample rate, and intensity ranges.
 - [x] Add tests for valid config loading.
 - [x] Add tests for invalid config errors.
-- [ ] Document all V1 config fields.
+- [x] Document all V1 config fields.
 
 ### Acceptance Checks
 
@@ -184,6 +184,8 @@ Let users tune motion without editing `motion.py`.
 - `tests/test_config.py` covers missing files, unknown sections, unknown
   fields, incomplete new profiles, invalid probabilities, and invalid numeric
   ranges.
+- `README.md` documents TOML profile structure, built-in overrides, examples,
+  and every V1 config field.
 
 ## Milestone 3: Improve Inspection Outputs
 
