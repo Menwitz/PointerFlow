@@ -29,6 +29,7 @@ def main() -> int:
                 "py_compile",
                 "human_mouse.py",
                 "pointerflow/__init__.py",
+                "pointerflow/config.py",
                 "pointerflow/cli.py",
                 "pointerflow/idle.py",
                 "pointerflow/macos_events.py",
