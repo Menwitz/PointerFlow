@@ -145,7 +145,7 @@ Let users tune motion without editing `motion.py`.
 - [x] Add a default config file example, such as `examples/pointerflow.toml`.
 - [x] Add a config loader module with validation and helpful error messages.
 - [x] Support loading profiles from `--config`.
-- [ ] Keep built-in `subtle`, `normal`, and `exaggerated` profiles as defaults.
+- [x] Keep built-in `subtle`, `normal`, and `exaggerated` profiles as defaults.
 - [ ] Allow config files to override profile values explicitly.
 - [ ] Validate probability fields stay between `0.0` and `1.0`.
 - [ ] Validate duration, speed, sample rate, and intensity ranges.
@@ -171,6 +171,8 @@ Let users tune motion without editing `motion.py`.
   raises `ConfigError` with profile and field context.
 - CLI modes accept `--config`; `scripts/run_checks.py` records a
   `config_dry_run` step using `examples/pointerflow.toml`.
+- `load_profiles(None)` returns the built-in `subtle`, `normal`, and
+  `exaggerated` profiles, and no-config dry-run still works.
 
 ## Milestone 3: Improve Inspection Outputs
 
