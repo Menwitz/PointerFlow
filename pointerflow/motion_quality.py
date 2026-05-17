@@ -56,6 +56,33 @@ def analyze_path_quality(
     )
 
 
+def summarize_quality_metrics(qualities: Sequence[MotionQuality]) -> dict[str, dict[str, float]]:
+    if not qualities:
+        raise ValueError("at least one quality result is required")
+
+    metric_names = qualities[0].as_dict().keys()
+    return {
+        metric_name: summarize_values(
+            [float(quality.as_dict()[metric_name]) for quality in qualities]
+        )
+        for metric_name in metric_names
+    }
+
+
+def summarize_values(values: Sequence[float]) -> dict[str, float]:
+    if not values:
+        raise ValueError("at least one value is required")
+
+    ordered = sorted(values)
+    return {
+        "min": ordered[0],
+        "max": ordered[-1],
+        "mean": _average(ordered),
+        "p50": _percentile(ordered, 0.50),
+        "p95": _percentile(ordered, 0.95),
+    }
+
+
 def _segment_distances(path: Sequence[PathSample]) -> list[float]:
     return [
         _distance((path[index].x, path[index].y), (path[index + 1].x, path[index + 1].y))
@@ -115,6 +142,23 @@ def _average(values: Sequence[float]) -> float:
     if not values:
         return 0.0
     return sum(values) / len(values)
+
+
+def _percentile(ordered_values: Sequence[float], percentile: float) -> float:
+    if len(ordered_values) == 1:
+        return ordered_values[0]
+
+    # Linear interpolation keeps percentile output stable when seed-sweep sizes
+    # change, which matters for comparing quality reports over time.
+    position = percentile * (len(ordered_values) - 1)
+    lower_index = math.floor(position)
+    upper_index = math.ceil(position)
+    if lower_index == upper_index:
+        return ordered_values[lower_index]
+
+    lower_value = ordered_values[lower_index]
+    upper_value = ordered_values[upper_index]
+    return lower_value + (upper_value - lower_value) * (position - lower_index)
 
 
 def _distance(first: Point, second: Point) -> float:

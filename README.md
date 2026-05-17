@@ -435,6 +435,10 @@ writes a motion quality report, build-checks the Swift reference file, and
 writes a JSON report to `reports/checks/latest.json` with an explicit
 `release_candidate_ok` summary field.
 
+`reports/checks/motion_quality.json` includes fixture pass/fail checks and
+per-profile seed-sweep statistics for duration, pacing, continuity, endpoint
+accuracy, and landing smoothness.
+
 Troubleshooting failed checks:
 
 - `python_compile` or `unit_tests`: inspect the captured `stderr` in

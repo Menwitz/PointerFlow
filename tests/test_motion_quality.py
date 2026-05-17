@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from pointerflow.motion import generate_human_path
-from pointerflow.motion_quality import analyze_path_quality
+from pointerflow.motion_quality import analyze_path_quality, summarize_values
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +89,15 @@ class MotionQualityTests(unittest.TestCase):
                 )
 
                 self.assertEqual(quality.backward_steps, 0)
+
+    def test_summarize_values_reports_distribution(self):
+        summary = summarize_values([1.0, 2.0, 3.0, 4.0, 5.0])
+
+        self.assertEqual(summary["min"], 1.0)
+        self.assertEqual(summary["max"], 5.0)
+        self.assertEqual(summary["mean"], 3.0)
+        self.assertEqual(summary["p50"], 3.0)
+        self.assertEqual(summary["p95"], 4.8)
 
 
 if __name__ == "__main__":

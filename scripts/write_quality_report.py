@@ -9,11 +9,15 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from pointerflow.motion import generate_human_path
-from pointerflow.motion_quality import analyze_path_quality
+from pointerflow.motion import PROFILES, generate_human_path
+from pointerflow.motion_quality import analyze_path_quality, summarize_quality_metrics
 
 FIXTURE_PATH = PROJECT_ROOT / "fixtures" / "path_cases.json"
 REPORT_PATH = PROJECT_ROOT / "reports" / "checks" / "motion_quality.json"
+SEED_SWEEP_START = (120.0, 400.0)
+SEED_SWEEP_TARGET = (900.0, 240.0)
+SEED_SWEEP_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
+SEED_SWEEP_SEEDS = tuple(range(20))
 TIMING_TARGETS = {
     "short": (0.120, 0.350),
     "medium": (0.350, 0.900),
@@ -22,6 +26,14 @@ TIMING_TARGETS = {
 
 
 def main() -> int:
+    report = build_quality_report()
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(REPORT_PATH)
+    return 0 if report["ok"] else 1
+
+
+def build_quality_report() -> dict[str, object]:
     fixtures = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     cases = []
     all_ok = True
@@ -55,11 +67,9 @@ def main() -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "ok": all_ok,
         "cases": cases,
+        "seed_statistics": _seed_statistics(),
     }
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(REPORT_PATH)
-    return 0 if all_ok else 1
+    return report
 
 
 def _case_checks(case_name, quality):
@@ -73,6 +83,40 @@ def _case_checks(case_name, quality):
         "no_backward_vibration": quality.backward_steps == 0,
         "slow_start": quality.initial_speed_ratio <= 0.50,
         "slow_landing": quality.final_speed_ratio <= 0.50,
+    }
+
+
+def _seed_statistics() -> dict[str, object]:
+    profiles = {}
+    for profile_name in sorted(PROFILES):
+        qualities = []
+        for seed in SEED_SWEEP_SEEDS:
+            path = generate_human_path(
+                start=SEED_SWEEP_START,
+                end=SEED_SWEEP_TARGET,
+                bounds=SEED_SWEEP_BOUNDS,
+                profile=profile_name,
+                seed=seed,
+            )
+            qualities.append(
+                analyze_path_quality(
+                    path,
+                    expected_start=SEED_SWEEP_START,
+                    expected_end=SEED_SWEEP_TARGET,
+                )
+            )
+
+        profiles[profile_name] = {
+            "path_count": len(qualities),
+            "metrics": summarize_quality_metrics(qualities),
+        }
+
+    return {
+        "start": list(SEED_SWEEP_START),
+        "target": list(SEED_SWEEP_TARGET),
+        "bounds": list(SEED_SWEEP_BOUNDS),
+        "seeds": list(SEED_SWEEP_SEEDS),
+        "profiles": profiles,
     }
 
 

@@ -7,6 +7,7 @@
 - Multi-display real replay selection with `--display cursor`, `--display main`,
   `--display all`, and 1-based active display indexes.
 - Saved JSON path replay through `pointerflow replay --input <path>`.
+- Per-profile seed-sweep statistics in `reports/checks/motion_quality.json`.
 
 ## 0.1.0 - PointerFlow V1
 
