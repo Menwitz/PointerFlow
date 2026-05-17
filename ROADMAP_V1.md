@@ -201,7 +201,7 @@ Make generated movement easier to review by humans and scripts.
 - [x] Add `dry-run --format json`.
 - [x] Keep the current CSV-like output as the default or document any change.
 - [x] Add a `--output` option to dry-run so samples can be written to a file.
-- [ ] Add duration, sample count, bounds, profile, and seed metadata to JSON
+- [x] Add duration, sample count, bounds, profile, and seed metadata to JSON
       output.
 - [ ] Extend SVG reports with basic quality metrics.
 - [ ] Add velocity or pacing summary data to plot reports.
@@ -229,6 +229,8 @@ Make generated movement easier to review by humans and scripts.
 - Plain `dry-run` still emits `index,x,y,delay,progress` CSV output by default.
 - `dry-run --output` writes CSV or JSON samples to a file, monitored by
   `json_dry_run_file`.
+- JSON dry-run metadata includes `duration`, `sample_count`, `bounds`,
+  `profile`, and `seed`.
 
 ## Milestone 4: Add Runtime Safety Controls
 
