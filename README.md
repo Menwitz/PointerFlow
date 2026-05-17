@@ -154,12 +154,14 @@ python3 human_mouse.py dry-run --start 120,400 --target 900,240 --bounds 0,0,144
 
 ## Stopping The Script
 
-Use `Ctrl+C` in the terminal that started the script.
+Use `Ctrl+C` in the terminal that started the script. This is the V1 emergency
+stop path; the CLI exits cleanly without a traceback.
 
 If the terminal is unavailable, use Activity Monitor or `pkill` from another terminal to stop the Python process:
 
 ```bash
 pkill -f human_mouse.py
+pkill -f pointerflow
 ```
 
 ## Current Motion Model

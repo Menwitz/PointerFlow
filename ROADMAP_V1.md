@@ -260,7 +260,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] Add validation that `--count` and `--max-duration` are positive.
 - [x] Add an Accessibility permission preflight check or a clear permission
       error.
-- [ ] Add an emergency-stop behavior that is documented and easy to trigger.
+- [x] Add an emergency-stop behavior that is documented and easy to trigger.
 - [ ] Ensure `KeyboardInterrupt` exits without a traceback.
 - [ ] Add tests for argument validation.
 - [ ] Add tests for bounded run-loop behavior using mocked event posting.
@@ -287,6 +287,8 @@ Bound real cursor movement and make failures safer to understand.
 - Real cursor replay wraps missing Quartz, display reads, cursor reads, and
   event posting failures in a clear runtime error that points to PyObjC Quartz
   and macOS Accessibility permission.
+- `README.md` documents `Ctrl+C` as the V1 emergency stop and includes `pkill`
+  fallbacks for both `human_mouse.py` and `pointerflow`.
 
 ## Milestone 5: Make QA The Release Gate
 
