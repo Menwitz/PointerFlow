@@ -209,7 +209,7 @@ Make generated movement easier to review by humans and scripts.
       `reports/runs/<timestamp>/`.
 - [x] Add tests for CSV output.
 - [x] Add tests for JSON output.
-- [ ] Add tests for report metadata.
+- [x] Add tests for report metadata.
 
 ### Acceptance Checks
 
@@ -239,6 +239,8 @@ Make generated movement easier to review by humans and scripts.
   `--output` is omitted.
 - `tests/test_cli.py` covers explicit `dry-run --format csv` output.
 - `tests/test_cli.py` parses and validates `dry-run --format json` output.
+- `tests/test_cli.py` validates JSON output-file metadata for seed, bounds,
+  sample count, and duration.
 
 ## Milestone 4: Add Runtime Safety Controls
 

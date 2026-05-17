@@ -92,6 +92,35 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertEqual(payload["samples"][-1]["y"], 240.0)
         self.assertEqual(payload["samples"][-1]["delay"], 0.0)
 
+    def test_dry_run_json_output_file_contains_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "path.json"
+
+            result = self.run_cli(
+                "dry-run",
+                "--format",
+                "json",
+                "--output",
+                str(output_path),
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+            )
+            payload = json.loads(output_path.read_text(encoding="utf-8"))
+
+        self.assertIn(str(output_path), result.stdout)
+        self.assertEqual(payload["metadata"]["seed"], 42)
+        self.assertEqual(payload["metadata"]["bounds"], [0.0, 0.0, 1440.0, 900.0])
+        self.assertEqual(payload["metadata"]["sample_count"], len(payload["samples"]))
+        self.assertGreater(payload["metadata"]["duration"], 0.0)
+
     def test_help_documents_available_modes_and_options(self):
         result = self.run_cli("--help")
 
