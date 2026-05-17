@@ -263,7 +263,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] Add an emergency-stop behavior that is documented and easy to trigger.
 - [x] Ensure `KeyboardInterrupt` exits without a traceback.
 - [x] Add tests for argument validation.
-- [ ] Add tests for bounded run-loop behavior using mocked event posting.
+- [x] Add tests for bounded run-loop behavior using mocked event posting.
 
 ### Acceptance Checks
 
@@ -291,6 +291,8 @@ Bound real cursor movement and make failures safer to understand.
   fallbacks for both `human_mouse.py` and `pointerflow`.
 - `tests/test_cli.py` covers invalid `--count` and `--max-duration` parser
   errors.
+- `tests/test_cli.py` covers `--once`, `--count`, and `--max-duration` run-loop
+  bounds with a mocked macOS event API.
 
 ## Milestone 5: Make QA The Release Gate
 

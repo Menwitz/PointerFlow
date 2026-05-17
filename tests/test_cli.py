@@ -167,6 +167,43 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("argument --max-duration: expected a positive number", result.stderr)
 
+    def test_run_once_stops_after_one_mocked_movement(self):
+        args = pointerflow_cli.build_parser().parse_args(["run", "--once", "--no-idle"])
+
+        with mock.patch.object(pointerflow_cli, "macos_event_api", return_value=self.fake_event_api()):
+            with mock.patch.object(pointerflow_cli, "human_move") as human_move:
+                pointerflow_cli.run_real_cursor(args)
+
+        self.assertEqual(human_move.call_count, 1)
+
+    def test_run_count_stops_after_requested_mocked_movements(self):
+        args = pointerflow_cli.build_parser().parse_args(
+            ["run", "--count", "2", "--no-idle", "--seed", "1"]
+        )
+
+        with mock.patch.object(pointerflow_cli, "macos_event_api", return_value=self.fake_event_api()):
+            with mock.patch.object(pointerflow_cli, "human_move") as human_move:
+                pointerflow_cli.run_real_cursor(args)
+
+        self.assertEqual(human_move.call_count, 2)
+
+    def test_run_max_duration_can_stop_before_mocked_movement(self):
+        args = pointerflow_cli.build_parser().parse_args(["run", "--max-duration", "1"])
+
+        with mock.patch.object(pointerflow_cli, "macos_event_api", return_value=self.fake_event_api()):
+            with mock.patch.object(pointerflow_cli, "human_move") as human_move:
+                with mock.patch.object(pointerflow_cli.time, "monotonic", side_effect=[0.0, 2.0]):
+                    pointerflow_cli.run_real_cursor(args)
+
+        human_move.assert_not_called()
+
+    def fake_event_api(self):
+        return (
+            lambda: (100.0, 100.0),
+            lambda: (0.0, 0.0, 1000.0, 700.0),
+            lambda x, y: None,
+        )
+
     def test_plot_writes_svg_report(self):
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "path.svg"
