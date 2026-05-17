@@ -11,6 +11,20 @@
 - Profile comparison SVG reports through `pointerflow compare`.
 - Optional PDF export for `pointerflow plot` and `pointerflow compare`.
 - Native macOS wrapper readiness criteria in `docs/native-wrapper.md`.
+- V2 autonomy roadmap and CLI preview with `agent`, `observe`, `actions`, and
+  `memory` command surfaces.
+- Validated action primitives for move, click, double-click, right-click, drag,
+  scroll, typing, key press, hotkey, wait, app open, menu click, and agent stop.
+- macOS observation model with focused app/window metadata, visible windows,
+  normalized AX controls, screenshot artifacts, and mocked fixture tests.
+- Provider-neutral planner adapter with strict JSON action parsing, fake test
+  provider, and environment-based provider configuration.
+- Bounded autonomous agent loop with action budget, retry policy, local memory,
+  full trace artifacts, and mocked non-live tests.
+- Core macOS navigation helpers for apps, windows, menus, dialogs, Finder,
+  file pickers, and System Settings flows.
+- Autonomy release-gate steps and report summary fields in
+  `reports/checks/latest.json`.
 
 ## 0.1.0 - PointerFlow V1
 

@@ -433,5 +433,12 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 8. [x] Add Core Mac navigation skills.
 9. [x] Extend the release gate.
 10. [ ] Run manual live acceptance.
-11. [ ] Update docs and changelog.
+11. [x] Update docs and changelog.
 12. [ ] Mark V2 release definition complete.
+
+### Task 11 Record
+
+- Task 11/12 updated `README.md` and `CHANGELOG.md`.
+- `docs/agent.md` remains the detailed V2 command and manual acceptance guide.
+- Manual live acceptance remains unchecked until it is run on a permissioned
+  macOS session with a configured planner provider.

@@ -59,6 +59,39 @@ pointerflow run --once --target 900,240
 Run the `dry-run` and `plot` commands first when validating a profile or target.
 Use the real `run` command only after granting macOS Accessibility permission.
 
+## V2 Autonomy Preview
+
+PointerFlow V2 adds a pure CLI autonomy layer for observing macOS UI, planning
+one validated action at a time, executing pointer/keyboard actions, storing
+local memory, and writing full run traces. There is no GUI, installer, menu bar
+app, or native wrapper in this roadmap.
+
+Core V2 commands:
+
+```bash
+pointerflow actions --list
+pointerflow observe --json
+pointerflow observe --screenshot --json
+pointerflow agent "<task>"
+pointerflow memory --list
+```
+
+`pointerflow agent` is full autopilot: it does not ask for confirmation between
+planned actions. Runs are bounded by a default 300-action budget, a three-retry
+policy, `Ctrl+C`, and a trace report under `reports/agent/<timestamp>/`.
+
+Planner configuration is environment-based:
+
+```bash
+export POINTERFLOW_LLM_PROVIDER=openai
+export POINTERFLOW_LLM_MODEL=<model-name>
+export OPENAI_API_KEY=<api-key>
+```
+
+Manual live agent acceptance still requires macOS Accessibility and Screen
+Recording permissions. See `docs/agent.md` and `ROADMAP_V2_AUTONOMY.md` before
+running live desktop-control scenarios.
+
 Install only the legacy script dependencies when you do not need the packaged
 `pointerflow` command:
 
