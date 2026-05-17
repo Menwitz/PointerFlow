@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from pointerflow.actions import ActionExecutor
-from pointerflow.agent import AgentConfig, AgentRunner, default_agent_trace_dir
+from pointerflow.agent import AgentConfig, AgentRunner, _is_stale_observation, default_agent_trace_dir
 from pointerflow.llm import FakePlannerProvider, LLMPlanner
 from pointerflow.perception import AppSnapshot, ControlSnapshot, Observation, WindowSnapshot
 
@@ -148,8 +148,20 @@ class AgentLoopTests(unittest.TestCase):
 
         self.assertEqual(trace_dir.parts[0:2], ("reports", "agent"))
 
+    def test_stale_detection_ignores_capture_artifact_metadata(self):
+        before = observation("same", captured_at="before", screenshot_path="reports/a.png", errors=("old",))
+        after = observation("same", captured_at="after", screenshot_path="reports/b.png", errors=("new",))
 
-def observation(label):
+        self.assertTrue(_is_stale_observation(before, after))
+
+    def test_stale_detection_compares_ui_state(self):
+        before = observation("before")
+        after = observation("after")
+
+        self.assertFalse(_is_stale_observation(before, after))
+
+
+def observation(label, captured_at="2026-05-17T00:00:00+00:00", screenshot_path=None, errors=()):
     return Observation(
         app=AppSnapshot(name="Finder", pid=42, bundle_id="com.apple.finder"),
         window=WindowSnapshot(title=label, bounds=(0.0, 0.0, 100.0, 100.0)),
@@ -163,6 +175,9 @@ def observation(label):
                 path="/0",
             ),
         ),
+        screenshot_path=screenshot_path,
+        errors=errors,
+        captured_at=captured_at,
     )
 
 

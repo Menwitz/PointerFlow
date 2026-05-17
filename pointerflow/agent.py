@@ -334,4 +334,15 @@ def empty_memory_retriever(_task: str, _observation: Mapping[str, Any]) -> Seque
 
 
 def _is_stale_observation(before: Observation, after: Observation) -> bool:
-    return before.as_dict() == after.as_dict()
+    return _stable_observation_state(before) == _stable_observation_state(after)
+
+
+def _stable_observation_state(observation: Observation) -> dict[str, Any]:
+    payload = observation.as_dict()
+    # Capture timestamps, screenshot file paths, and screenshot warnings can
+    # change even when the UI did not. Stale-state detection should compare the
+    # planner-visible UI shape, not per-capture artifact metadata.
+    return {
+        key: payload[key]
+        for key in ("app", "window", "windows", "controls", "menu_items", "dialogs")
+    }
