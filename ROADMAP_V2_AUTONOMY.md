@@ -19,7 +19,7 @@ PointerFlow V2 is complete when:
 - [x] The agent runs in full autopilot without confirmation prompts.
 - [x] Every run is bounded by a default 300-action budget.
 - [x] The agent retries failed or uncertain steps up to three times.
-- [ ] The agent stores local memory across runs.
+- [x] The agent stores local memory across runs.
 - [ ] Every run writes a full trace with actions, observations, screenshots, planner decisions, errors, and final report.
 - [ ] The release gate verifies all non-live behavior with one command.
 - [ ] Manual live macOS acceptance scenarios are documented.
@@ -59,8 +59,8 @@ PointerFlow V2 is complete when:
 - [x] Add `pointerflow observe --json`.
 - [x] Add `pointerflow observe --screenshot`.
 - [x] Add `pointerflow actions --list`.
-- [ ] Add `pointerflow memory --list`.
-- [ ] Add `pointerflow memory --clear`.
+- [x] Add `pointerflow memory --list`.
+- [x] Add `pointerflow memory --clear`.
 
 ### Environment Configuration
 
@@ -272,27 +272,35 @@ Let the agent improve across runs.
 
 ### Tasks
 
-- [ ] Add `pointerflow/memory.py`.
-- [ ] Create memory root at `~/.pointerflow/memory/`.
-- [ ] Store successful control selectors in `controls.jsonl`.
-- [ ] Store successful workflow summaries in `workflows.jsonl`.
-- [ ] Store failed recovery patterns in `failures.jsonl`.
-- [ ] Add memory lookup by app name.
-- [ ] Add memory lookup by task intent.
-- [ ] Add memory lookup by control label/role.
-- [ ] Include memory hits in planner context.
-- [ ] Add `pointerflow memory --list`.
-- [ ] Add `pointerflow memory --clear`.
-- [ ] Add tests using temporary memory directories.
-- [ ] Document memory files and privacy implications.
+- [x] Add `pointerflow/memory.py`.
+- [x] Create memory root at `~/.pointerflow/memory/`.
+- [x] Store successful control selectors in `controls.jsonl`.
+- [x] Store successful workflow summaries in `workflows.jsonl`.
+- [x] Store failed recovery patterns in `failures.jsonl`.
+- [x] Add memory lookup by app name.
+- [x] Add memory lookup by task intent.
+- [x] Add memory lookup by control label/role.
+- [x] Include memory hits in planner context.
+- [x] Add `pointerflow memory --list`.
+- [x] Add `pointerflow memory --clear`.
+- [x] Add tests using temporary memory directories.
+- [x] Document memory files and privacy implications.
 
 ### Acceptance Checks
 
-- [ ] Memory persists across runs.
-- [ ] Memory can be disabled or cleared.
-- [ ] Memory never stores screenshots by default.
-- [ ] Planner receives relevant memory hits.
-- [ ] Corrupt memory records are skipped with a warning.
+- [x] Memory persists across runs.
+- [x] Memory can be disabled or cleared.
+- [x] Memory never stores screenshots by default.
+- [x] Planner receives relevant memory hits.
+- [x] Corrupt memory records are skipped with a warning.
+
+### Task 6 Record
+
+- Task 6/12 release gate: `python3 scripts/run_checks.py` passed 19/19.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `memory_tests`.
+- Focused checks: `python3 -m unittest tests.test_memory tests.test_agent`
+  and `python3 -m pointerflow.cli memory --help`.
 
 ## Milestone 6: Full Trace And Reports
 
@@ -362,7 +370,7 @@ Extend the release gate for autonomy.
 - [x] Add perception fixture tests to `scripts/run_checks.py`.
 - [x] Add planner parser tests to `scripts/run_checks.py`.
 - [x] Add agent loop tests to `scripts/run_checks.py`.
-- [ ] Add memory tests to `scripts/run_checks.py`.
+- [x] Add memory tests to `scripts/run_checks.py`.
 - [ ] Add trace schema tests to `scripts/run_checks.py`.
 - [ ] Add mocked skill tests to `scripts/run_checks.py`.
 - [ ] Keep existing V1 checks in the release gate.
@@ -396,7 +404,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 3. [x] Add perception and observation commands.
 4. [x] Add provider-neutral LLM adapter.
 5. [x] Add autonomous agent loop.
-6. [ ] Add local memory.
+6. [x] Add local memory.
 7. [ ] Add full trace artifacts.
 8. [ ] Add Core Mac navigation skills.
 9. [ ] Extend the release gate.

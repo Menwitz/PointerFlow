@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any, Callable, Mapping, Protocol, Sequence
 
 from pointerflow.actions import ActionExecutionError, ActionExecutor, ActionValidationError
 from pointerflow.llm import LLMPlanner, PlannerError, PlannerRequest
@@ -18,6 +18,30 @@ DEFAULT_AGENT_ROOT = Path("reports") / "agent"
 
 ObservationCallable = Callable[[], Observation]
 MemoryRetriever = Callable[[str, Mapping[str, Any]], Sequence[Mapping[str, Any]]]
+
+
+class AgentMemory(Protocol):
+    """Memory interface used by the agent without owning storage details."""
+
+    def retrieve(self, task: str, observation: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+        """Return relevant memory hits for the planner context."""
+
+    def record_success(
+        self,
+        task: str,
+        observation: Mapping[str, Any],
+        history: Sequence[Mapping[str, Any]],
+        reason: str,
+    ) -> None:
+        """Persist successful workflow and control hints."""
+
+    def record_failure(
+        self,
+        task: str,
+        reason: str,
+        observation: Mapping[str, Any] | None = None,
+    ) -> None:
+        """Persist failed recovery patterns."""
 
 
 @dataclass(frozen=True)
@@ -85,6 +109,7 @@ class AgentRunner:
     config: AgentConfig = field(default_factory=AgentConfig)
     observer: ObservationCallable = lambda: observe(screenshot=True)
     memory_retriever: MemoryRetriever = lambda _task, _observation: ()
+    memory: AgentMemory | None = None
 
     def run(self, task: str) -> AgentRunResult:
         trace_dir = self.config.trace_dir or default_agent_trace_dir()
@@ -93,13 +118,15 @@ class AgentRunner:
         action_count = 0
         retries = 0
         last_error: str | None = None
+        last_observation: dict[str, Any] | None = None
 
         try:
             while action_count < self.config.budget:
                 step_number = action_count + 1
                 try:
                     before = self.observer()
-                    memory_hits = list(self.memory_retriever(task, before.as_dict()))
+                    last_observation = before.as_dict()
+                    memory_hits = self._memory_hits(task, last_observation)
                     decision = self.planner.plan(
                         PlannerRequest(
                             task=task,
@@ -112,14 +139,6 @@ class AgentRunner:
                     action = decision.action
 
                     if action.type == "done":
-                        result = self._finish(
-                            task=task,
-                            status="success" if action.payload["success"] else "failed",
-                            action_count=action_count,
-                            retries=retries,
-                            reason=action.payload["reason"],
-                            recorder=recorder,
-                        )
                         recorder.record(
                             {
                                 "event": "done",
@@ -129,11 +148,22 @@ class AgentRunner:
                                 "planner": decision.as_dict(),
                             }
                         )
+                        result = self._finish(
+                            task=task,
+                            status="success" if action.payload["success"] else "failed",
+                            action_count=action_count,
+                            retries=retries,
+                            reason=action.payload["reason"],
+                            recorder=recorder,
+                            history=history,
+                            observation=last_observation,
+                        )
                         return result
 
                     execution = self.action_executor.execute(action.as_dict())
                     action_count += 1
                     after = self.observer()
+                    last_observation = after.as_dict()
                     stale = _is_stale_observation(before, after)
                     recorder.record(
                         {
@@ -161,6 +191,8 @@ class AgentRunner:
                                 retries,
                                 "retry limit exceeded after stale observations",
                                 recorder,
+                                history,
+                                last_observation,
                             )
                         continue
 
@@ -177,6 +209,8 @@ class AgentRunner:
                             retries,
                             "retry limit exceeded",
                             recorder,
+                            history,
+                            last_observation,
                         )
 
             return self._finish(
@@ -186,6 +220,8 @@ class AgentRunner:
                 retries,
                 f"action budget exhausted at {self.config.budget}",
                 recorder,
+                history,
+                last_observation,
             )
         except KeyboardInterrupt:
             return self._finish(
@@ -195,6 +231,8 @@ class AgentRunner:
                 retries,
                 "interrupted by Ctrl+C",
                 recorder,
+                history,
+                last_observation,
             )
 
     def _record_retry(
@@ -223,6 +261,8 @@ class AgentRunner:
         retries: int,
         reason: str,
         recorder: AgentTraceRecorder,
+        history: Sequence[Mapping[str, Any]] | None = None,
+        observation: Mapping[str, Any] | None = None,
     ) -> AgentRunResult:
         result = AgentRunResult(
             task=task,
@@ -235,7 +275,26 @@ class AgentRunner:
         )
         recorder.write_final(result)
         recorder.record({"event": "final", **result.as_dict()})
+        self._record_memory_result(result, history or (), observation)
         return result
+
+    def _memory_hits(self, task: str, observation: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+        if self.memory is not None:
+            return list(self.memory.retrieve(task, observation))
+        return list(self.memory_retriever(task, observation))
+
+    def _record_memory_result(
+        self,
+        result: AgentRunResult,
+        history: Sequence[Mapping[str, Any]],
+        observation: Mapping[str, Any] | None,
+    ) -> None:
+        if self.memory is None:
+            return
+        if result.status == "success" and observation is not None:
+            self.memory.record_success(result.task, observation, history, result.reason)
+        elif result.status == "failed":
+            self.memory.record_failure(result.task, result.reason, observation)
 
 
 def default_agent_trace_dir(now: datetime | None = None) -> Path:

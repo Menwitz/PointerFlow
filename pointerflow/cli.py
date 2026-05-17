@@ -364,6 +364,7 @@ def run_agent_command(args):
     from pointerflow.actions import ActionExecutor
     from pointerflow.agent import AgentConfig, AgentRunner, empty_memory_retriever, format_agent_result
     from pointerflow.llm import LLMPlanner, PlannerError, load_provider_from_env
+    from pointerflow.memory import PointerFlowMemory
 
     task = read_agent_task(args)
     try:
@@ -380,6 +381,7 @@ def run_agent_command(args):
             dry_run_actions=args.dry_run_actions,
         ),
         memory_retriever=empty_memory_retriever,
+        memory=PointerFlowMemory.from_env(),
     )
     result = runner.run(task)
     print(format_agent_result(result))
@@ -400,6 +402,28 @@ def read_agent_task(args):
     if task == "":
         raise ConfigError("agent requires a task string or --task-file")
     return task
+
+
+def run_memory_command(args):
+    from pointerflow.memory import PointerFlowMemory
+
+    memory = PointerFlowMemory.from_env()
+    if args.clear:
+        memory.clear()
+        print(json.dumps({"cleared": True, "root": str(memory.root)}, indent=2))
+        return
+    result = memory.list_records()
+    print(
+        json.dumps(
+            {
+                "root": str(memory.root),
+                "enabled": memory.enabled,
+                "records": list(result.records),
+                "warnings": list(result.warnings),
+            },
+            indent=2,
+        )
+    )
 
 
 def replay_saved_path(args):
@@ -736,6 +760,13 @@ def build_parser():
         help="validate planned actions without posting macOS events",
     )
 
+    memory_parser = subparsers.add_parser(
+        "memory",
+        help="inspect or clear local PointerFlow agent memory",
+    )
+    memory_parser.add_argument("--list", action="store_true", help="list local memory records as JSON")
+    memory_parser.add_argument("--clear", action="store_true", help="clear local memory files")
+
     replay_parser = subparsers.add_parser(
         "replay",
         help="replay saved JSON path samples through the real macOS cursor",
@@ -792,6 +823,8 @@ def main(argv=None):
         print_observation(args)
     elif args.command == "agent":
         run_agent_command(args)
+    elif args.command == "memory":
+        run_memory_command(args)
     elif args.command == "replay":
         replay_saved_path(args)
     else:

@@ -39,6 +39,7 @@ def main() -> int:
                 "pointerflow/idle.py",
                 "pointerflow/llm.py",
                 "pointerflow/macos_events.py",
+                "pointerflow/memory.py",
                 "pointerflow/motion.py",
                 "pointerflow/motion_quality.py",
                 "pointerflow/pdf_export.py",
@@ -54,6 +55,7 @@ def main() -> int:
                 "tests/test_actions.py",
                 "tests/test_idle.py",
                 "tests/test_llm.py",
+                "tests/test_memory.py",
                 "tests/test_motion_quality.py",
                 "tests/test_perception.py",
                 "tests/test_targeting.py",
@@ -85,6 +87,10 @@ def main() -> int:
         (
             "agent_loop_tests",
             [sys.executable, "-m", "unittest", "tests.test_agent"],
+        ),
+        (
+            "memory_tests",
+            [sys.executable, "-m", "unittest", "tests.test_memory"],
         ),
         (
             "pointerflow_help",

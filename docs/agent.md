@@ -95,6 +95,26 @@ The planner prompt includes the task, latest observation, memory hits, action
 history, last error, and the current action schema catalog. Model responses must
 be exactly one JSON object that validates as a supported action.
 
+## Local Memory
+
+Agent memory is stored locally under `~/.pointerflow/memory/` by default:
+
+- `controls.jsonl` stores successful control labels, roles, paths, and bounds.
+- `workflows.jsonl` stores successful task summaries.
+- `failures.jsonl` stores failed task reasons for recovery context.
+
+Screenshots are not stored in memory by default. They remain trace artifacts
+under `reports/agent/`.
+
+```bash
+pointerflow memory --list
+pointerflow memory --clear
+```
+
+Set `POINTERFLOW_MEMORY_DISABLED=1` to disable reads and writes. Set
+`POINTERFLOW_MEMORY_ROOT=<path>` to use a different memory directory for tests
+or isolated runs.
+
 ## Autopilot Contract
 
 V2 targets literal full autopilot from the CLI. Once started, the agent should
