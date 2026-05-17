@@ -13,3 +13,4 @@ dist/
 
 # Generated path reports are reproducible from the CLI.
 reports/
+/.venv311
