@@ -29,7 +29,7 @@ PointerFlow V1 is complete when:
 
 - [x] Package the existing Python implementation as the source of truth.
 - [x] Keep deterministic path generation and fixture-based quality checks.
-- [ ] Support real cursor replay on macOS through the existing Quartz event
+- [x] Support real cursor replay on macOS through the existing Quartz event
       adapter.
 - [ ] Support safe inspection before real cursor movement.
 - [ ] Make profiles and runtime options easier to share and review.
