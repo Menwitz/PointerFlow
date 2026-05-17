@@ -323,7 +323,7 @@ Make V1 understandable without reading the implementation.
 ### Tasks
 
 - [x] Update `README.md` around the new `pointerflow` command.
-- [ ] Add installation instructions for editable local development.
+- [x] Add installation instructions for editable local development.
 - [ ] Add configuration examples.
 - [ ] Add inspection workflow examples.
 - [ ] Add bounded real-run examples.

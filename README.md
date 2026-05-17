@@ -28,11 +28,22 @@ until a native binary is required.
 - PyObjC with Quartz bindings for real cursor movement
 - macOS Accessibility permission for the terminal or app running the script
 
+## Installation
+
 Install PointerFlow in editable mode for local development:
 
 ```bash
 python3 -m pip install -e .
 ```
+
+Verify the installed package entry point:
+
+```bash
+pointerflow --help
+```
+
+Editable mode keeps the `pointerflow` command connected to this checkout while
+you change code, tests, profiles, and reports.
 
 Install only the legacy script dependencies when you do not need the packaged
 `pointerflow` command:
