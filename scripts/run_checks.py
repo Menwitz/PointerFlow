@@ -11,6 +11,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = PROJECT_ROOT / "reports" / "checks" / "latest.json"
 PLOT_PATH = PROJECT_ROOT / "reports" / "checks" / "path.svg"
+PROFILE_COMPARISON_PATH = PROJECT_ROOT / "reports" / "checks" / "profile-comparison.svg"
 DRY_RUN_JSON_PATH = PROJECT_ROOT / "reports" / "checks" / "path.json"
 
 
@@ -197,6 +198,27 @@ def main() -> int:
                 "42",
                 "--output",
                 str(PLOT_PATH),
+            ],
+        ),
+        (
+            "profile_comparison_report",
+            [
+                sys.executable,
+                "-m",
+                "pointerflow.cli",
+                "compare",
+                "--profiles",
+                "subtle,normal,exaggerated",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--seed",
+                "42",
+                "--output",
+                str(PROFILE_COMPARISON_PATH),
             ],
         ),
         (

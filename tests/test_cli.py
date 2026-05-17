@@ -125,6 +125,7 @@ class PointerFlowCliTests(unittest.TestCase):
         result = self.run_cli("--help")
 
         self.assertIn("PointerFlow", result.stdout)
+        self.assertIn("compare", result.stdout)
         self.assertIn("dry-run", result.stdout)
         self.assertIn("plot", result.stdout)
         self.assertIn("replay", result.stdout)
@@ -133,6 +134,7 @@ class PointerFlowCliTests(unittest.TestCase):
         run_help = self.run_cli("run", "--help")
         dry_run_help = self.run_cli("dry-run", "--help")
         plot_help = self.run_cli("plot", "--help")
+        compare_help = self.run_cli("compare", "--help")
         replay_help = self.run_cli("replay", "--help")
 
         self.assertIn("--margin", run_help.stdout)
@@ -147,6 +149,8 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("--speed-scale", dry_run_help.stdout)
         self.assertIn("--target", dry_run_help.stdout)
         self.assertIn("--output", plot_help.stdout)
+        self.assertIn("--profiles", compare_help.stdout)
+        self.assertIn("--output", compare_help.stdout)
         self.assertIn("--input", replay_help.stdout)
         self.assertIn("--delay-scale", replay_help.stdout)
 
@@ -345,6 +349,31 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("<svg", svg)
         self.assertIn("<polyline", svg)
         self.assertIn("PointerFlow path inspection", svg)
+
+    def test_compare_writes_profile_comparison_svg(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "profile-comparison.svg"
+
+            result = self.run_cli(
+                "compare",
+                "--profiles",
+                "subtle,normal",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--seed",
+                "42",
+                "--output",
+                str(output_path),
+            )
+            svg = output_path.read_text(encoding="utf-8")
+
+        self.assertIn(str(output_path), result.stdout)
+        self.assertIn("PointerFlow profile comparison", svg)
+        self.assertIn("profiles=subtle, normal", svg)
 
     def test_keyboard_interrupt_exits_without_traceback(self):
         with mock.patch.object(pointerflow_cli, "main", side_effect=KeyboardInterrupt):

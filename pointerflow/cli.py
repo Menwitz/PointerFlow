@@ -11,13 +11,14 @@ from pathlib import Path
 from pointerflow.config import ConfigError, load_profiles
 from pointerflow.idle import choose_idle_action
 from pointerflow.motion import generate_human_path
-from pointerflow.plotting import render_path_svg
+from pointerflow.plotting import render_path_svg, render_profile_comparison_svg
 
 SCREEN_MARGIN = 100
 DEFAULT_BOUNDS = (0.0, 0.0, 1440.0, 900.0)
 DEFAULT_START = (120.0, 400.0)
 DEFAULT_TARGET = (900.0, 240.0)
 DEFAULT_PLOT_FILENAME = "path.svg"
+DEFAULT_PROFILE_COMPARISON_FILENAME = "profile-comparison.svg"
 BRAND_NAME = "PointerFlow"
 BRAND_DESCRIPTION = "generate, inspect, and replay natural macOS cursor motion"
 ACCESSIBILITY_HELP = (
@@ -186,6 +187,13 @@ def parse_display_selector(value):
     return display_index
 
 
+def parse_profile_names(value):
+    profile_names = [part.strip() for part in value.split(",") if part.strip()]
+    if not profile_names:
+        raise argparse.ArgumentTypeError("expected at least one profile name")
+    return profile_names
+
+
 def print_dry_run(args):
     path = generate_path_from_args(args)
 
@@ -282,6 +290,34 @@ def write_plot(args):
     path = generate_path_from_args(args)
     output = args.output or default_report_path(DEFAULT_PLOT_FILENAME)
     output_path = render_path_svg(path, args.bounds, output)
+    print(output_path)
+
+
+def write_profile_comparison(args):
+    profiles = load_profiles(args.config)
+    requested_profiles = args.profiles or sorted(profiles)
+    unknown_profiles = sorted(set(requested_profiles) - set(profiles))
+    if unknown_profiles:
+        allowed = ", ".join(sorted(profiles))
+        unknown = ", ".join(unknown_profiles)
+        raise ConfigError(f"unknown comparison profile(s): {unknown}. Expected one of: {allowed}")
+
+    profile_paths = {}
+    for profile_name in requested_profiles:
+        profile_paths[profile_name] = generate_human_path(
+            start=args.start,
+            end=args.target,
+            bounds=args.bounds,
+            profile=profile_name,
+            seed=args.seed,
+            overshoot_probability=args.overshoot_probability,
+            hesitation_probability=args.hesitation_probability,
+            speed_scale=args.speed_scale,
+            profiles=profiles,
+        )
+
+    output = args.output or default_report_path(DEFAULT_PROFILE_COMPARISON_FILENAME)
+    output_path = render_profile_comparison_svg(profile_paths, args.bounds, output)
     print(output_path)
 
 
@@ -558,6 +594,26 @@ def build_parser():
     add_path_arguments(plot_parser)
     plot_parser.add_argument("--output", default=None)
 
+    compare_parser = subparsers.add_parser(
+        "compare",
+        help="write an SVG comparison of generated paths across profiles",
+    )
+    compare_parser.add_argument("--config", default=None)
+    compare_parser.add_argument("--seed", type=int, default=None)
+    compare_parser.add_argument("--profiles", type=parse_profile_names, default=None)
+    compare_parser.add_argument("--overshoot-probability", type=float, default=None)
+    compare_parser.add_argument("--hesitation-probability", type=float, default=None)
+    compare_parser.add_argument("--speed-scale", type=float, default=1.0)
+    compare_parser.add_argument("--start", type=parse_point, default=DEFAULT_START)
+    compare_parser.add_argument("--target", type=parse_point, default=DEFAULT_TARGET)
+    compare_parser.add_argument(
+        "--bounds",
+        type=parse_bounds,
+        default=DEFAULT_BOUNDS,
+        help="screen bounds as min_x,min_y,max_x,max_y",
+    )
+    compare_parser.add_argument("--output", default=None)
+
     replay_parser = subparsers.add_parser(
         "replay",
         help="replay saved JSON path samples through the real macOS cursor",
@@ -606,6 +662,8 @@ def main(argv=None):
         print_dry_run(args)
     elif args.command == "plot":
         write_plot(args)
+    elif args.command == "compare":
+        write_profile_comparison(args)
     elif args.command == "replay":
         replay_saved_path(args)
     else:

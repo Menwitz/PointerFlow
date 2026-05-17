@@ -357,6 +357,6 @@ These are good follow-up tasks after V1 ships.
 - [x] Add multi-display awareness beyond the main display.
 - [x] Add saved path replay from JSON sample files.
 - [x] Add richer statistical quality reports across many seeds.
-- [ ] Add profile comparison plots.
+- [x] Add profile comparison plots.
 - [ ] Add optional report export to PNG or PDF.
 - [ ] Add a native macOS wrapper only if the CLI contract has stabilized.

@@ -179,8 +179,16 @@ Write an SVG path report without moving the cursor:
 pointerflow plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42 --output reports/path.svg
 ```
 
+Compare multiple profiles in one SVG report:
+
+```bash
+pointerflow compare --profiles subtle,normal,exaggerated --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42 --output reports/profile-comparison.svg
+```
+
 When `plot --output` is omitted, PointerFlow writes the SVG report to
-`reports/runs/<timestamp>/path.svg`.
+`reports/runs/<timestamp>/path.svg`. When `compare --output` is omitted,
+PointerFlow writes the SVG report to
+`reports/runs/<timestamp>/profile-comparison.svg`.
 
 Inspect a path with a profile loaded from a TOML config file:
 
@@ -452,9 +460,10 @@ Troubleshooting failed checks:
   profile names, numeric ranges, and probability values in `examples/`.
 - `motion_quality_report`: open `reports/checks/motion_quality.json` and compare
   the failed metric with the deterministic fixtures in `tests/fixtures/`.
-- `dry_run`, `json_dry_run`, `json_dry_run_file`, or `plot_report`: rerun the
-  matching `pointerflow dry-run` or `pointerflow plot` command shown in the
-  captured `command` field.
+- `dry_run`, `json_dry_run`, `json_dry_run_file`, `plot_report`, or
+  `profile_comparison_report`: rerun the matching `pointerflow dry-run`,
+  `pointerflow plot`, or `pointerflow compare` command shown in the captured
+  `command` field.
 - `swift_build_check`: install or repair the Xcode command line tools, or remove
   the Swift reference from the V1 contract if it is no longer shipped.
 

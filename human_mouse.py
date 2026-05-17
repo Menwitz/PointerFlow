@@ -8,6 +8,7 @@ from pointerflow.cli import (
     human_move,
     main,
     parse_bounds,
+    parse_profile_names,
     parse_point,
     perform_idle_behavior,
     print_dry_run,
@@ -17,6 +18,7 @@ from pointerflow.cli import (
     run_real_cursor,
     RuntimeSafetyError,
     write_plot,
+    write_profile_comparison,
 )
 
 # Keep the historical script import-compatible while the packaged
@@ -28,6 +30,7 @@ __all__ = [
     "human_move",
     "main",
     "parse_bounds",
+    "parse_profile_names",
     "parse_point",
     "perform_idle_behavior",
     "print_dry_run",
@@ -38,6 +41,7 @@ __all__ = [
     "ReplayInputError",
     "RuntimeSafetyError",
     "write_plot",
+    "write_profile_comparison",
 ]
 
 
