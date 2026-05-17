@@ -142,7 +142,7 @@ Let users tune motion without editing `motion.py`.
 
 - [x] Choose the V1 config format: TOML is preferred if using `pyproject.toml`
       conventions, JSON is acceptable if avoiding a new dependency.
-- [ ] Add a default config file example, such as `examples/pointerflow.toml`.
+- [x] Add a default config file example, such as `examples/pointerflow.toml`.
 - [ ] Add a config loader module with validation and helpful error messages.
 - [ ] Support loading profiles from `--config`.
 - [ ] Keep built-in `subtle`, `normal`, and `exaggerated` profiles as defaults.
@@ -166,6 +166,7 @@ Let users tune motion without editing `motion.py`.
 - V1 config format: TOML.
 - Rationale: aligns with `pyproject.toml` and can be read with Python 3.11
   `tomllib` without adding a runtime parser dependency.
+- `examples/pointerflow.toml` defines a complete `profiles.careful` example.
 
 ## Milestone 3: Improve Inspection Outputs
 
