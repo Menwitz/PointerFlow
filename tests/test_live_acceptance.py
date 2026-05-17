@@ -15,8 +15,10 @@ from scripts.run_live_acceptance import (
     check_llm_provider,
     check_observe,
     exit_code_for_report,
+    load_env_file,
     preflight_ready,
     run_scenarios,
+    selected_scenarios,
     scenario_check,
     trim_output,
 )
@@ -114,6 +116,7 @@ class LiveAcceptanceTests(unittest.TestCase):
             python="python",
             execute=False,
             dry_run_actions=False,
+            scenario_names=None,
             runner=lambda _command, _timeout: fake_result(),
             timeout=1,
             started_at=datetime(2026, 5, 17, tzinfo=timezone.utc),
@@ -137,6 +140,8 @@ class LiveAcceptanceTests(unittest.TestCase):
             python="python",
             execute=False,
             dry_run_actions=False,
+            scenario_names=None,
+            env_file=None,
             preflight=preflight,
             scenarios=scenarios,
         )
@@ -144,6 +149,55 @@ class LiveAcceptanceTests(unittest.TestCase):
         self.assertTrue(report["live_acceptance_ready"])
         self.assertFalse(report["live_acceptance_ok"])
         self.assertEqual(report["blocked_requirements"], [])
+        self.assertFalse(report["env_file_loaded"])
+
+    def test_selected_scenarios_filters_by_name(self) -> None:
+        scenarios = selected_scenarios(["finder_downloads"])
+
+        self.assertEqual([scenario["name"] for scenario in scenarios], ["finder_downloads"])
+
+    def test_run_scenarios_limits_pending_selection(self) -> None:
+        scenarios = run_scenarios(
+            python="python",
+            execute=False,
+            dry_run_actions=False,
+            scenario_names=["file_picker_tmp"],
+            runner=lambda _command, _timeout: fake_result(),
+            timeout=1,
+            started_at=datetime(2026, 5, 17, tzinfo=timezone.utc),
+            preflight=[],
+        )
+
+        self.assertEqual([result.name for result in scenarios], ["file_picker_tmp"])
+
+    def test_load_env_file_reads_key_values_without_committing_secrets(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            env_path = Path(temp_dir) / "live.env"
+            env_path.write_text(
+                "\n".join(
+                    [
+                        "# local provider config",
+                        "POINTERFLOW_LLM_PROVIDER=openai",
+                        "POINTERFLOW_LLM_MODEL='gpt-test'",
+                        'OPENAI_API_KEY="secret"',
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            values = load_env_file(str(env_path))
+
+        self.assertEqual(values["POINTERFLOW_LLM_PROVIDER"], "openai")
+        self.assertEqual(values["POINTERFLOW_LLM_MODEL"], "gpt-test")
+        self.assertEqual(values["OPENAI_API_KEY"], "secret")
+
+    def test_load_env_file_rejects_malformed_lines(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            env_path = Path(temp_dir) / "live.env"
+            env_path.write_text("POINTERFLOW_LLM_PROVIDER\n", encoding="utf-8")
+
+            with self.assertRaises(SystemExit):
+                load_env_file(str(env_path))
 
     def test_trim_output_caps_large_ax_snapshots(self) -> None:
         trimmed = trim_output("x" * 5000)

@@ -168,6 +168,18 @@ The preflight exits successfully only when live acceptance is ready to run.
 The `fake` planner provider is rejected here because it is only valid for
 mocked tests.
 
+Provider variables can also be loaded from a private local file:
+
+```bash
+cat > .pointerflow-live.env <<'EOF'
+POINTERFLOW_LLM_PROVIDER=openai
+POINTERFLOW_LLM_MODEL=<model-name>
+OPENAI_API_KEY=<api-key>
+EOF
+
+python3 scripts/run_live_acceptance.py --env-file .pointerflow-live.env
+```
+
 After preflight is ready, run the real desktop-control scenarios:
 
 ```bash
@@ -177,6 +189,11 @@ python3 scripts/run_live_acceptance.py --execute
 Executed scenarios are counted as passing only when `pointerflow agent` exits
 successfully and the scenario trace directory contains both `final.json` and
 `trace.jsonl` with a successful final status.
+Run one scenario at a time while debugging live desktop behavior:
+
+```bash
+python3 scripts/run_live_acceptance.py --execute --scenario finder_downloads
+```
 
 The scenario set matches the manual checklist:
 

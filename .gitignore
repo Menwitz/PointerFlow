@@ -2,6 +2,9 @@ __pycache__/
 *.py[cod]
 .venv/
 
+# Local live-acceptance provider secrets.
+.pointerflow-live.env
+
 # Local build outputs used for verification should not be committed.
 *.build
 *.tmp

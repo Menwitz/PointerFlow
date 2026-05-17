@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -71,6 +72,9 @@ Runner = Callable[[Sequence[str], float], CommandResult]
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    env_updates = load_env_file(args.env_file) if args.env_file else {}
+    if env_updates:
+        os.environ.update(env_updates)
 
     python = str(Path(args.python).expanduser()) if args.python else sys.executable
     started_at = datetime.now(timezone.utc)
@@ -81,6 +85,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         python=python,
         execute=args.execute,
         dry_run_actions=args.dry_run_actions,
+        scenario_names=args.scenario,
         runner=runner,
         timeout=args.timeout,
         started_at=started_at,
@@ -91,6 +96,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         python=python,
         execute=args.execute,
         dry_run_actions=args.dry_run_actions,
+        scenario_names=args.scenario,
+        env_file=args.env_file,
         preflight=preflight,
         scenarios=scenario_results,
     )
@@ -106,6 +113,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--python", default=sys.executable, help="Python interpreter used to run pointerflow")
     parser.add_argument("--timeout", type=float, default=60.0, help="timeout per preflight command")
     parser.add_argument(
+        "--env-file",
+        default=None,
+        help="load provider environment variables from a local KEY=value file before running checks",
+    )
+    parser.add_argument(
+        "--scenario",
+        action="append",
+        choices=[scenario["name"] for scenario in LIVE_SCENARIOS],
+        help="run only the named live scenario; repeat to select multiple scenarios",
+    )
+    parser.add_argument(
         "--execute",
         action="store_true",
         help="run the live macOS agent scenarios after preflight passes",
@@ -116,6 +134,34 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="pass --dry-run-actions to live scenario agent runs",
     )
     return parser.parse_args(argv)
+
+
+def load_env_file(path: str) -> dict[str, str]:
+    env_path = Path(path).expanduser()
+    values: dict[str, str] = {}
+    try:
+        lines = env_path.read_text(encoding="utf-8").splitlines()
+    except OSError as error:
+        raise SystemExit(f"could not read env file {env_path}: {error}") from error
+
+    for line_number, raw_line in enumerate(lines, start=1):
+        line = raw_line.strip()
+        if line == "" or line.startswith("#"):
+            continue
+        if "=" not in line:
+            raise SystemExit(f"invalid env file line {line_number}: expected KEY=value")
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not key or not key.replace("_", "").isalnum() or key[0].isdigit():
+            raise SystemExit(f"invalid env file line {line_number}: invalid key {key!r}")
+        values[key] = _strip_optional_quotes(value.strip())
+    return values
+
+
+def _strip_optional_quotes(value: str) -> str:
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+        return value[1:-1]
+    return value
 
 
 def run_preflight(*, python: str, runner: Runner, timeout: float) -> list[CheckResult]:
@@ -247,11 +293,13 @@ def run_scenarios(
     python: str,
     execute: bool,
     dry_run_actions: bool,
+    scenario_names: Sequence[str] | None,
     runner: Runner,
     timeout: float,
     started_at: datetime,
     preflight: Sequence[CheckResult],
 ) -> list[CheckResult]:
+    scenarios = selected_scenarios(scenario_names)
     if not execute:
         return [
             CheckResult(
@@ -259,7 +307,7 @@ def run_scenarios(
                 status="pending",
                 reason="run with --execute after preflight passes",
             )
-            for scenario in LIVE_SCENARIOS
+            for scenario in scenarios
         ]
 
     if not preflight_ready(preflight):
@@ -269,12 +317,12 @@ def run_scenarios(
                 status="skipped",
                 reason="preflight failed",
             )
-            for scenario in LIVE_SCENARIOS
+            for scenario in scenarios
         ]
 
     run_root = PROJECT_ROOT / "reports" / "agent" / "live_acceptance" / started_at.strftime("%Y%m%dT%H%M%SZ")
     results = []
-    for scenario in LIVE_SCENARIOS:
+    for scenario in scenarios:
         trace_dir = run_root / scenario["name"]
         command = [
             python,
@@ -304,6 +352,8 @@ def build_report(
     python: str,
     execute: bool,
     dry_run_actions: bool,
+    scenario_names: Sequence[str] | None,
+    env_file: str | None,
     preflight: Sequence[CheckResult],
     scenarios: Sequence[CheckResult],
 ) -> dict[str, object]:
@@ -315,12 +365,21 @@ def build_report(
         "python": python,
         "execute": execute,
         "dry_run_actions": dry_run_actions,
+        "selected_scenarios": list(scenario_names or []),
+        "env_file_loaded": env_file is not None,
         "live_acceptance_ready": preflight_ready_value,
         "live_acceptance_ok": preflight_ready_value and scenarios_ok,
         "blocked_requirements": blocked_requirements(preflight),
         "preflight": [asdict(result) for result in preflight],
         "scenarios": [asdict(result) for result in scenarios],
     }
+
+
+def selected_scenarios(scenario_names: Sequence[str] | None) -> list[dict[str, str]]:
+    if not scenario_names:
+        return list(LIVE_SCENARIOS)
+    requested = set(scenario_names)
+    return [scenario for scenario in LIVE_SCENARIOS if scenario["name"] in requested]
 
 
 def preflight_ready(preflight: Sequence[CheckResult]) -> bool:
