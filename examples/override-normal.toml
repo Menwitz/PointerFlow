@@ -1,0 +1,6 @@
+# Override selected fields on the built-in normal profile.
+# Any field not listed here inherits the built-in normal value.
+
+[profiles.normal]
+tremor_strength = 0.35
+overshoot_probability = 0.05

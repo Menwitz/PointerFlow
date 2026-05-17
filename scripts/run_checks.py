@@ -102,6 +102,27 @@ def main() -> int:
             ],
         ),
         (
+            "config_override_dry_run",
+            [
+                sys.executable,
+                "-m",
+                "pointerflow.cli",
+                "dry-run",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--config",
+                "examples/override-normal.toml",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+            ],
+        ),
+        (
             "plot_report",
             [
                 sys.executable,
