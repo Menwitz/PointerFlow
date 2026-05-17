@@ -6,10 +6,10 @@ can be tested, plotted, and reviewed before it controls the real pointer.
 
 ## Brand Direction
 
-PointerFlow should read as an engineering tool, not a cursor bot. Public copy
-should emphasize natural cursor motion, path inspection, configurable profiles,
-and safe replay of generated samples. See `BRANDING.md` for the working brand
-guide, terminology, and visual direction.
+PointerFlow should read as a focused engineering tool. Public copy should
+emphasize natural cursor motion, path inspection, configurable profiles, and
+safe replay of generated samples. See `BRANDING.md` for the working brand guide,
+terminology, and visual direction.
 
 ## Runtime Decision
 

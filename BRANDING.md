@@ -8,8 +8,8 @@ direction, not a trademark-vetted name.
 PointerFlow is a macOS cursor motion lab for generating, inspecting, and
 replaying natural pointer paths before any real cursor event is posted.
 
-The project should feel like an engineering tool: precise, inspectable, and
-calm. It should not sound like stealth automation or a cursor bot.
+The project should feel like an engineering tool: precise, inspectable, calm,
+and limited to reviewed pointer-path work.
 
 ## Tagline
 
@@ -44,7 +44,8 @@ can be reviewed before they control the real pointer.
 
 ## Avoid
 
-- Claims about being undetectable, stealthy, or bypassing bot detection.
+- Claims about hidden operation, platform-rule workarounds, or unsupported
+  automation behavior.
 - Overpromising realism.
 - Copy that makes the tool sound random or uncontrolled.
 
