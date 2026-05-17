@@ -15,11 +15,11 @@ guide, terminology, and visual direction.
 
 Python is the source of truth for the next implementation phase.
 
-The Python implementation in `human_mouse.py` already contains Bezier paths,
-timing variation, and idle pauses, so it is the fastest place to evolve the
-motion model. The Swift file in `legacy/` is kept as a small macOS reference
-implementation for now, but normal development should happen in Python until a
-native binary is required.
+The packaged Python implementation under `pointerflow/` is the source of truth.
+It contains the CLI, path generator, timing variation, idle pauses, reports, and
+macOS event adapter. The Swift file in `legacy/` is kept as a small macOS
+reference implementation for now, but normal development should happen in Python
+until a native binary is required.
 
 ## Requirements
 
@@ -55,20 +55,25 @@ If real cursor replay fails before or during movement, PointerFlow prints a
 runtime error that points back to the Quartz dependency and Accessibility
 permission requirement.
 
-## Running The Current Prototype
+## Using The PointerFlow CLI
 
 Move the real cursor continuously:
 
 ```bash
-python3 human_mouse.py run
+pointerflow run
 ```
 
-The script runs continuously, reads the current cursor position before each movement, detects the main display bounds, and chooses random targets inside a screen margin. Running `python3 human_mouse.py` without a command defaults to `run`.
+The CLI runs continuously, reads the current cursor position before each
+movement, detects the main display bounds, and chooses random targets inside a
+screen margin. Running `pointerflow` without a command defaults to `run`.
+
+`python3 human_mouse.py ...` remains available as a compatibility shim for older
+scripts, but new documentation and examples use `pointerflow`.
 
 Move once to a specific target:
 
 ```bash
-python3 human_mouse.py run --target 900,240
+pointerflow run --target 900,240
 ```
 
 Move once to a random target and then stop:
@@ -98,13 +103,13 @@ pointerflow run --count 3 --no-idle
 Constrain random run targets to a region and avoid another:
 
 ```bash
-python3 human_mouse.py run --target-region 100,100,900,700 --avoid-region 420,260,620,460
+pointerflow run --target-region 100,100,900,700 --avoid-region 420,260,620,460
 ```
 
 Print generated path samples as CSV without moving the cursor:
 
 ```bash
-python3 human_mouse.py dry-run --format csv --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
+pointerflow dry-run --format csv --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
 ```
 
 Print generated path samples as structured JSON:
@@ -122,7 +127,7 @@ pointerflow dry-run --format json --output reports/path.json --start 120,400 --t
 Write an SVG path report without moving the cursor:
 
 ```bash
-python3 human_mouse.py plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42 --output reports/path.svg
+pointerflow plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42 --output reports/path.svg
 ```
 
 When `plot --output` is omitted, PointerFlow writes the SVG report to
@@ -137,19 +142,19 @@ pointerflow dry-run --config examples/pointerflow.toml --profile careful --start
 Force overshoot in dry-run output when inspecting correction behavior:
 
 ```bash
-python3 human_mouse.py dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --overshoot-probability 1 --seed 5
+pointerflow dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --overshoot-probability 1 --seed 5
 ```
 
 Force an initial hesitation before movement:
 
 ```bash
-python3 human_mouse.py dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --hesitation-probability 1 --seed 5
+pointerflow dry-run --start 100,100 --target 500,100 --bounds 0,0,1000,500 --hesitation-probability 1 --seed 5
 ```
 
 Scale movement speed for inspection:
 
 ```bash
-python3 human_mouse.py dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --speed-scale 1.5 --seed 42
+pointerflow dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --speed-scale 1.5 --seed 42
 ```
 
 ## Stopping The Script
@@ -168,8 +173,10 @@ pkill -f pointerflow
 
 The current PointerFlow implementation:
 
-- Uses `motion.generate_human_path()` to create a reusable path before moving the cursor.
-- Reads the current cursor position and main display bounds through `macos_events.py`.
+- Uses `pointerflow.motion.generate_human_path()` to create a reusable path
+  before moving the cursor.
+- Reads the current cursor position and main display bounds through
+  `pointerflow/macos_events.py`.
 - Generates a cubic Bezier curve between the start and target.
 - Applies a minimum-jerk speed curve for natural acceleration and deceleration.
 - Adds low-frequency drift and small tremor while preserving exact endpoints.
