@@ -12,6 +12,8 @@ from pointerflow.cli import (
     perform_idle_behavior,
     print_dry_run,
     random_target,
+    replay_saved_path,
+    ReplayInputError,
     run_real_cursor,
     RuntimeSafetyError,
     write_plot,
@@ -30,8 +32,10 @@ __all__ = [
     "perform_idle_behavior",
     "print_dry_run",
     "random_target",
+    "replay_saved_path",
     "run_cli",
     "run_real_cursor",
+    "ReplayInputError",
     "RuntimeSafetyError",
     "write_plot",
 ]
@@ -46,6 +50,9 @@ def run_cli(argv=None):
     except RuntimeSafetyError as error:
         print(f"Runtime error: {error}", file=sys.stderr)
         return 1
+    except ReplayInputError as error:
+        print(f"Replay input error: {error}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("\nInterrupted by user.", file=sys.stderr)
         return 130

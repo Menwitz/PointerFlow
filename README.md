@@ -164,6 +164,15 @@ Write dry-run samples to a file:
 pointerflow dry-run --format json --output reports/path.json --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
 ```
 
+Replay saved JSON samples through the real cursor:
+
+```bash
+pointerflow replay --input reports/path.json
+```
+
+`replay` validates the full sample file before posting events. It requires the
+same Quartz dependency and macOS Accessibility permission as `run`.
+
 Write an SVG path report without moving the cursor:
 
 ```bash

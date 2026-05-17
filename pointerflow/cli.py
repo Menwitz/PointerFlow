@@ -30,6 +30,10 @@ class RuntimeSafetyError(RuntimeError):
     """Raised when real cursor replay cannot safely access macOS events."""
 
 
+class ReplayInputError(ValueError):
+    """Raised when a saved replay file is missing or malformed."""
+
+
 def random_target(bounds, margin, rng, target_region=None, avoid_region=None):
     target_bounds = _intersect_bounds(bounds, target_region or bounds)
     min_x, min_y, max_x, max_y = target_bounds
@@ -281,6 +285,52 @@ def write_plot(args):
     print(output_path)
 
 
+def replay_saved_path(args):
+    samples = load_replay_samples(args.input)
+    _get_cursor_position, _get_active_display_bounds, post_mouse_move = macos_event_api()
+    post_checked = checked_mouse_poster(post_mouse_move)
+
+    for sample in samples:
+        post_checked(sample["x"], sample["y"])
+        time.sleep(sample["delay"] * args.delay_scale)
+
+
+def load_replay_samples(input_path):
+    try:
+        payload = json.loads(Path(input_path).read_text(encoding="utf-8"))
+    except OSError as error:
+        raise ReplayInputError(f"could not read replay input {input_path!r}") from error
+    except json.JSONDecodeError as error:
+        raise ReplayInputError(f"replay input {input_path!r} is not valid JSON") from error
+
+    samples = payload.get("samples") if isinstance(payload, dict) else payload
+    if not isinstance(samples, list) or not samples:
+        raise ReplayInputError("replay input must contain a non-empty samples list")
+
+    # Validate the whole saved path before posting any events so malformed input
+    # cannot move the cursor partway through a replay.
+    validated_samples = []
+    for index, sample in enumerate(samples):
+        if not isinstance(sample, dict):
+            raise ReplayInputError(f"sample {index} must be an object")
+
+        try:
+            x = float(sample["x"])
+            y = float(sample["y"])
+            delay = float(sample.get("delay", 0.0))
+        except (KeyError, TypeError, ValueError) as error:
+            raise ReplayInputError(
+                f"sample {index} must include numeric x, y, and delay values"
+            ) from error
+
+        if delay < 0.0:
+            raise ReplayInputError(f"sample {index} delay must be non-negative")
+
+        validated_samples.append({"x": x, "y": y, "delay": delay})
+
+    return validated_samples
+
+
 def run_real_cursor(args):
     profiles = profiles_from_args(args)
     get_cursor_position, get_active_display_bounds, post_mouse_move = macos_event_api()
@@ -508,6 +558,18 @@ def build_parser():
     add_path_arguments(plot_parser)
     plot_parser.add_argument("--output", default=None)
 
+    replay_parser = subparsers.add_parser(
+        "replay",
+        help="replay saved JSON path samples through the real macOS cursor",
+    )
+    replay_parser.add_argument("--input", required=True)
+    replay_parser.add_argument(
+        "--delay-scale",
+        type=parse_positive_float,
+        default=1.0,
+        help="multiply saved sample delays before replaying",
+    )
+
     return parser
 
 
@@ -544,6 +606,8 @@ def main(argv=None):
         print_dry_run(args)
     elif args.command == "plot":
         write_plot(args)
+    elif args.command == "replay":
+        replay_saved_path(args)
     else:
         parser.error(f"unknown command {args.command}")
 
@@ -557,6 +621,9 @@ def run_cli(argv=None):
     except RuntimeSafetyError as error:
         print(f"Runtime error: {error}", file=sys.stderr)
         return 1
+    except ReplayInputError as error:
+        print(f"Replay input error: {error}", file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("\nInterrupted by user.", file=sys.stderr)
         return 130

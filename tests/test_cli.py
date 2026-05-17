@@ -127,11 +127,13 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("PointerFlow", result.stdout)
         self.assertIn("dry-run", result.stdout)
         self.assertIn("plot", result.stdout)
+        self.assertIn("replay", result.stdout)
         self.assertIn("run", result.stdout)
 
         run_help = self.run_cli("run", "--help")
         dry_run_help = self.run_cli("dry-run", "--help")
         plot_help = self.run_cli("plot", "--help")
+        replay_help = self.run_cli("replay", "--help")
 
         self.assertIn("--margin", run_help.stdout)
         self.assertIn("--target", run_help.stdout)
@@ -145,6 +147,8 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("--speed-scale", dry_run_help.stdout)
         self.assertIn("--target", dry_run_help.stdout)
         self.assertIn("--output", plot_help.stdout)
+        self.assertIn("--input", replay_help.stdout)
+        self.assertIn("--delay-scale", replay_help.stdout)
 
     def test_run_rejects_non_positive_count(self):
         result = subprocess.run(
@@ -255,6 +259,54 @@ class PointerFlowCliTests(unittest.TestCase):
                 pointerflow_cli.run_real_cursor(args)
 
         self.assertIn("display 3 requested", str(context.exception))
+
+    def test_replay_saved_json_posts_samples_with_mocked_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "path.json"
+            input_path.write_text(
+                json.dumps(
+                    {
+                        "samples": [
+                            {"x": 120.0, "y": 400.0, "delay": 0.01},
+                            {"x": 900.0, "y": 240.0, "delay": 0.0},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            args = pointerflow_cli.build_parser().parse_args(
+                ["replay", "--input", str(input_path)]
+            )
+            post_mouse_move = mock.Mock()
+
+            with mock.patch.object(
+                pointerflow_cli,
+                "macos_event_api",
+                return_value=(
+                    lambda: (0.0, 0.0),
+                    lambda: [(0.0, 0.0, 1440.0, 900.0)],
+                    post_mouse_move,
+                ),
+            ):
+                with mock.patch.object(pointerflow_cli.time, "sleep") as sleep:
+                    pointerflow_cli.replay_saved_path(args)
+
+        self.assertEqual(
+            post_mouse_move.call_args_list,
+            [mock.call(120.0, 400.0), mock.call(900.0, 240.0)],
+        )
+        self.assertEqual(sleep.call_args_list, [mock.call(0.01), mock.call(0.0)])
+
+    def test_replay_rejects_malformed_json_before_posting_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "path.json"
+            input_path.write_text(
+                json.dumps({"samples": [{"x": 120.0, "delay": 0.01}]}),
+                encoding="utf-8",
+            )
+
+            with self.assertRaises(pointerflow_cli.ReplayInputError):
+                pointerflow_cli.load_replay_samples(input_path)
 
     def fake_event_api(
         self,
