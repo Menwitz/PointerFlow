@@ -209,8 +209,27 @@ def main() -> int:
 
     report["finished_at"] = datetime.now(timezone.utc).isoformat()
     report["ok"] = success
+    report["summary"] = build_summary(report["steps"], success)
     write_report(report)
     return 0 if success else 1
+
+
+def build_summary(
+    steps: list[dict[str, object]],
+    success: bool,
+) -> dict[str, object]:
+    failed_steps = [
+        step["name"]
+        for step in steps
+        if step["returncode"] != 0
+    ]
+    passed_steps = len(steps) - len(failed_steps)
+    return {
+        "status": "ok" if success else "failed",
+        "total_steps": len(steps),
+        "passed_steps": passed_steps,
+        "failed_steps": failed_steps,
+    }
 
 
 def run_step(name: str, command: list[str]) -> dict[str, object]:
@@ -246,6 +265,11 @@ def print_step_summary(step_result: dict[str, object]) -> None:
 def write_report(report: dict[str, object]) -> None:
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    summary = report["summary"]
+    print(
+        f"summary: {summary['status']} "
+        f"({summary['passed_steps']}/{summary['total_steps']} steps passed)"
+    )
     print(f"report: {REPORT_PATH}")
 
 
