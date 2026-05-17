@@ -66,7 +66,7 @@ Install only the legacy script dependencies when you do not need the packaged
 python3 -m pip install -r requirements.txt
 ```
 
-## macOS Accessibility Permission
+## Safety And Accessibility
 
 Real cursor movement requires Accessibility access.
 
@@ -78,7 +78,8 @@ Real cursor movement requires Accessibility access.
 
 If real cursor replay fails before or during movement, PointerFlow prints a
 runtime error that points back to the Quartz dependency and Accessibility
-permission requirement.
+permission requirement. For manual stop guidance, see
+`Stopping The Script`.
 
 ## Using The PointerFlow CLI
 

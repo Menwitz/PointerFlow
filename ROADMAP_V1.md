@@ -335,7 +335,7 @@ Make V1 understandable without reading the implementation.
 ### Acceptance Checks
 
 - [x] A new user can install, inspect, and replay from documentation alone.
-- [ ] Safety and Accessibility permission guidance is easy to find.
+- [x] Safety and Accessibility permission guidance is easy to find.
 - [ ] V1 limitations are explicit.
 - [ ] Public copy avoids stealth or bot-detection language.
 
