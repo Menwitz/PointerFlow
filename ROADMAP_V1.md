@@ -199,7 +199,7 @@ Make generated movement easier to review by humans and scripts.
 
 - [x] Add `dry-run --format csv`.
 - [x] Add `dry-run --format json`.
-- [ ] Keep the current CSV-like output as the default or document any change.
+- [x] Keep the current CSV-like output as the default or document any change.
 - [ ] Add a `--output` option to dry-run so samples can be written to a file.
 - [ ] Add duration, sample count, bounds, profile, and seed metadata to JSON
       output.
@@ -226,6 +226,7 @@ Make generated movement easier to review by humans and scripts.
   exercised by `scripts/run_checks.py`.
 - `dry-run --format json` emits metadata and samples, and is exercised by the
   `json_dry_run` QA step.
+- Plain `dry-run` still emits `index,x,y,delay,progress` CSV output by default.
 
 ## Milestone 4: Add Runtime Safety Controls
 
