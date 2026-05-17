@@ -413,9 +413,10 @@ Extend the release gate for autonomy.
 
 Run only on a macOS session with Accessibility and screen-recording permissions granted.
 
-Live preflight on 2026-05-17 passed Python/PyObjC runtime and Accessibility
-observation checks, but blocked live acceptance on missing LLM provider
-configuration and missing Screen Recording permission for screenshot evidence.
+Live preflight on 2026-05-17 passed Python/PyObjC runtime, macOS input-event
+permission, and Accessibility observation checks, but blocked live acceptance on
+missing LLM provider configuration and missing Screen Recording permission for
+screenshot evidence.
 
 - [ ] `pointerflow agent "open Finder and go to Downloads"`
 - [ ] `pointerflow agent "create a folder named PointerFlow Test in /tmp and rename it PointerFlow Done"`
