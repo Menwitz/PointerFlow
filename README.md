@@ -73,10 +73,10 @@ Constrain random run targets to a region and avoid another:
 python3 human_mouse.py run --target-region 100,100,900,700 --avoid-region 420,260,620,460
 ```
 
-Print a generated path without moving the cursor:
+Print generated path samples as CSV without moving the cursor:
 
 ```bash
-python3 human_mouse.py dry-run --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
+python3 human_mouse.py dry-run --format csv --start 120,400 --target 900,240 --bounds 0,0,1440,900 --profile normal --seed 42
 ```
 
 Write an SVG path report without moving the cursor:

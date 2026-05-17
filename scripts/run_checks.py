@@ -69,6 +69,8 @@ def main() -> int:
                 "-m",
                 "pointerflow.cli",
                 "dry-run",
+                "--format",
+                "csv",
                 "--start",
                 "120,400",
                 "--target",

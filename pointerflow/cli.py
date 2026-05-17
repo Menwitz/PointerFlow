@@ -133,6 +133,9 @@ def parse_bounds(value):
 def print_dry_run(args):
     path = generate_path_from_args(args)
 
+    if args.format != "csv":
+        raise ValueError(f"unknown dry-run format {args.format!r}")
+
     print("index,x,y,delay,progress")
     for index, sample in enumerate(path):
         print(
@@ -295,6 +298,7 @@ def add_path_arguments(parser):
     parser.add_argument("--profile", default="normal")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--config", default=None)
+    parser.add_argument("--format", choices=("csv",), default="csv")
     parser.add_argument("--overshoot-probability", type=float, default=None)
     parser.add_argument("--hesitation-probability", type=float, default=None)
     parser.add_argument("--speed-scale", type=float, default=1.0)

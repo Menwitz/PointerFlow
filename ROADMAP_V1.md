@@ -197,7 +197,7 @@ Make generated movement easier to review by humans and scripts.
 
 ### Tasks
 
-- [ ] Add `dry-run --format csv`.
+- [x] Add `dry-run --format csv`.
 - [ ] Add `dry-run --format json`.
 - [ ] Keep the current CSV-like output as the default or document any change.
 - [ ] Add a `--output` option to dry-run so samples can be written to a file.
@@ -219,6 +219,11 @@ Make generated movement easier to review by humans and scripts.
 - [ ] Quality metrics in reports match `motion_quality.py`.
 - [ ] Inspection commands do not require Quartz or macOS Accessibility
       permission.
+
+### Inspection Evidence
+
+- `dry-run --format csv` is supported, remains the default output shape, and is
+  exercised by `scripts/run_checks.py`.
 
 ## Milestone 4: Add Runtime Safety Controls
 
