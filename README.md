@@ -254,6 +254,37 @@ Example files:
 - `examples/pointerflow.toml` defines a complete `careful` profile.
 - `examples/override-normal.toml` overrides selected `normal` profile fields.
 
+Create a complete custom profile:
+
+```toml
+[profiles.review]
+min_duration = 0.45
+max_duration = 1.2
+speed_range = [650, 1200]
+sample_rate_range = [70, 95]
+curve_strength = 0.2
+drift_strength = 0.04
+tremor_strength = 0.01
+overshoot_probability = 0.1
+overshoot_distance_range = [0.03, 0.08]
+hesitation_probability = 0.08
+hesitation_range = [0.04, 0.18]
+```
+
+Inspect that profile without moving the cursor:
+
+```bash
+pointerflow dry-run --config examples/pointerflow.toml --profile careful --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42
+```
+
+Override selected built-in profile values:
+
+```toml
+[profiles.normal]
+overshoot_probability = 0.0
+hesitation_probability = 0.0
+```
+
 Profile fields:
 
 - `min_duration`: shortest movement duration in seconds; must be greater than
