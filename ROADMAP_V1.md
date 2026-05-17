@@ -38,7 +38,7 @@ PointerFlow V1 is complete when:
 
 - [x] Do not add click, drag, typing, or broader workflow automation in V1.
 - [x] Do not make claims about stealth, bot detection, or bypass behavior.
-- [ ] Do not rewrite the engine in Swift unless Python becomes a measured
+- [x] Do not rewrite the engine in Swift unless Python becomes a measured
       bottleneck.
 - [ ] Do not build a GUI before the CLI and reporting contract are stable.
 
