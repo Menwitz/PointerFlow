@@ -1,6 +1,7 @@
 """Command-line implementation for PointerFlow."""
 
 import argparse
+import json
 import random
 import sys
 import time
@@ -133,8 +134,9 @@ def parse_bounds(value):
 def print_dry_run(args):
     path = generate_path_from_args(args)
 
-    if args.format != "csv":
-        raise ValueError(f"unknown dry-run format {args.format!r}")
+    if args.format == "json":
+        print_json_dry_run(args, path)
+        return
 
     print("index,x,y,delay,progress")
     for index, sample in enumerate(path):
@@ -142,6 +144,33 @@ def print_dry_run(args):
             f"{index},{sample.x:.3f},{sample.y:.3f},"
             f"{sample.delay:.6f},{sample.progress:.6f}"
         )
+
+
+def print_json_dry_run(args, path):
+    payload = {
+        "metadata": {
+            "profile": args.profile,
+            "seed": args.seed,
+            "bounds": list(args.bounds),
+            "start": list(args.start),
+            "target": list(args.target),
+            "config": args.config,
+            "sample_count": len(path),
+            "duration": sum(sample.delay for sample in path),
+        },
+        "samples": [
+            {
+                "index": index,
+                "x": sample.x,
+                "y": sample.y,
+                "delay": sample.delay,
+                "progress": sample.progress,
+            }
+            for index, sample in enumerate(path)
+        ],
+    }
+    json.dump(payload, sys.stdout, indent=2)
+    print()
 
 
 def generate_path_from_args(args):
@@ -298,7 +327,7 @@ def add_path_arguments(parser):
     parser.add_argument("--profile", default="normal")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--config", default=None)
-    parser.add_argument("--format", choices=("csv",), default="csv")
+    parser.add_argument("--format", choices=("csv", "json"), default="csv")
     parser.add_argument("--overshoot-probability", type=float, default=None)
     parser.add_argument("--hesitation-probability", type=float, default=None)
     parser.add_argument("--speed-scale", type=float, default=1.0)

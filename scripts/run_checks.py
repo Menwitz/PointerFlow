@@ -126,6 +126,27 @@ def main() -> int:
             ],
         ),
         (
+            "json_dry_run",
+            [
+                sys.executable,
+                "-m",
+                "pointerflow.cli",
+                "dry-run",
+                "--format",
+                "json",
+                "--start",
+                "120,400",
+                "--target",
+                "900,240",
+                "--bounds",
+                "0,0,1440,900",
+                "--profile",
+                "normal",
+                "--seed",
+                "42",
+            ],
+        ),
+        (
             "plot_report",
             [
                 sys.executable,
