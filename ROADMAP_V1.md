@@ -147,7 +147,7 @@ Let users tune motion without editing `motion.py`.
 - [x] Support loading profiles from `--config`.
 - [x] Keep built-in `subtle`, `normal`, and `exaggerated` profiles as defaults.
 - [x] Allow config files to override profile values explicitly.
-- [ ] Validate probability fields stay between `0.0` and `1.0`.
+- [x] Validate probability fields stay between `0.0` and `1.0`.
 - [ ] Validate duration, speed, sample rate, and intensity ranges.
 - [ ] Add tests for valid config loading.
 - [ ] Add tests for invalid config errors.
@@ -175,6 +175,8 @@ Let users tune motion without editing `motion.py`.
   `exaggerated` profiles, and no-config dry-run still works.
 - `examples/override-normal.toml` demonstrates partial built-in profile
   overrides, monitored by `config_override_dry_run`.
+- `tests/test_config.py` covers probability values above `1.0` and below
+  `0.0`, and the compile pipeline includes the config tests.
 
 ## Milestone 3: Improve Inspection Outputs
 
