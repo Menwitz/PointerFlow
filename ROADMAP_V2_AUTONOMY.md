@@ -64,10 +64,10 @@ PointerFlow V2 is complete when:
 
 ### Environment Configuration
 
-- [ ] Support `POINTERFLOW_LLM_PROVIDER`.
-- [ ] Support `POINTERFLOW_LLM_MODEL`.
-- [ ] Support provider-specific API keys through environment variables.
-- [ ] Fail clearly when the LLM provider is not configured.
+- [x] Support `POINTERFLOW_LLM_PROVIDER`.
+- [x] Support `POINTERFLOW_LLM_MODEL`.
+- [x] Support provider-specific API keys through environment variables.
+- [x] Fail clearly when the LLM provider is not configured.
 - [x] Document required macOS Accessibility permission.
 - [x] Document required screen-recording permission for screenshots.
 
@@ -190,28 +190,36 @@ Add the intelligence layer without hardwiring one model provider.
 
 ### Tasks
 
-- [ ] Add `pointerflow/llm.py`.
-- [ ] Define provider adapter interface.
-- [ ] Load provider and model from environment variables.
-- [ ] Add request/response dataclasses or typed dictionaries.
-- [ ] Add planner prompt template for macOS navigation.
-- [ ] Require one JSON action per planner response.
-- [ ] Validate planner response against action schema.
-- [ ] Reject free-form or malformed planner responses.
-- [ ] Include task, observation, memory hits, history, and last error in planner input.
-- [ ] Add model-call timeout handling.
-- [ ] Add provider-not-configured error.
-- [ ] Add fake provider for tests.
-- [ ] Add parser tests for valid and invalid planner responses.
-- [ ] Add docs for provider configuration.
+- [x] Add `pointerflow/llm.py`.
+- [x] Define provider adapter interface.
+- [x] Load provider and model from environment variables.
+- [x] Add request/response dataclasses or typed dictionaries.
+- [x] Add planner prompt template for macOS navigation.
+- [x] Require one JSON action per planner response.
+- [x] Validate planner response against action schema.
+- [x] Reject free-form or malformed planner responses.
+- [x] Include task, observation, memory hits, history, and last error in planner input.
+- [x] Add model-call timeout handling.
+- [x] Add provider-not-configured error.
+- [x] Add fake provider for tests.
+- [x] Add parser tests for valid and invalid planner responses.
+- [x] Add docs for provider configuration.
 
 ### Acceptance Checks
 
-- [ ] Planner output is always validated before execution.
-- [ ] Invalid planner output counts as a retry.
-- [ ] Tests do not require a real API key.
-- [ ] Provider configuration errors are clear.
+- [x] Planner output is always validated before execution.
+- [x] Invalid planner output counts as a retry.
+- [x] Tests do not require a real API key.
+- [x] Provider configuration errors are clear.
 - [ ] Agent code depends on the adapter, not a specific vendor SDK.
+
+### Task 4 Record
+
+- Task 4/12 release gate: `python3 scripts/run_checks.py` passed 17/17.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `planner_parser_tests`.
+- Focused checks: `python3 -m unittest tests.test_llm` and direct
+  `parse_planner_action` smoke validation.
 
 ## Milestone 4: Agent Loop
 
@@ -344,7 +352,7 @@ Extend the release gate for autonomy.
 
 - [x] Add action primitive tests to `scripts/run_checks.py`.
 - [x] Add perception fixture tests to `scripts/run_checks.py`.
-- [ ] Add planner parser tests to `scripts/run_checks.py`.
+- [x] Add planner parser tests to `scripts/run_checks.py`.
 - [ ] Add agent loop tests to `scripts/run_checks.py`.
 - [ ] Add memory tests to `scripts/run_checks.py`.
 - [ ] Add trace schema tests to `scripts/run_checks.py`.
@@ -378,7 +386,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 1. [x] Lock baseline and add this roadmap.
 2. [x] Add input action primitives.
 3. [x] Add perception and observation commands.
-4. [ ] Add provider-neutral LLM adapter.
+4. [x] Add provider-neutral LLM adapter.
 5. [ ] Add autonomous agent loop.
 6. [ ] Add local memory.
 7. [ ] Add full trace artifacts.

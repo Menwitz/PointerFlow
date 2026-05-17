@@ -36,6 +36,7 @@ def main() -> int:
                 "pointerflow/config.py",
                 "pointerflow/cli.py",
                 "pointerflow/idle.py",
+                "pointerflow/llm.py",
                 "pointerflow/macos_events.py",
                 "pointerflow/motion.py",
                 "pointerflow/motion_quality.py",
@@ -50,6 +51,7 @@ def main() -> int:
                 "tests/test_motion.py",
                 "tests/test_actions.py",
                 "tests/test_idle.py",
+                "tests/test_llm.py",
                 "tests/test_motion_quality.py",
                 "tests/test_perception.py",
                 "tests/test_targeting.py",
@@ -73,6 +75,10 @@ def main() -> int:
         (
             "perception_fixture_tests",
             [sys.executable, "-m", "unittest", "tests.test_perception"],
+        ),
+        (
+            "planner_parser_tests",
+            [sys.executable, "-m", "unittest", "tests.test_llm"],
         ),
         (
             "pointerflow_help",

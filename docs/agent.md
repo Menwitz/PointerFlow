@@ -73,6 +73,27 @@ Screenshots are written below `reports/observe/<timestamp>/` by default. If
 screen capture fails, AX-only observation should still return and include a
 warning in the observation errors.
 
+## Planner Provider Configuration
+
+The planner loads providers from environment variables:
+
+```bash
+export POINTERFLOW_LLM_PROVIDER=openai
+export POINTERFLOW_LLM_MODEL=<model-name>
+export OPENAI_API_KEY=<api-key>
+```
+
+Supported provider names:
+
+- `openai` uses `OPENAI_API_KEY`.
+- `anthropic` uses `ANTHROPIC_API_KEY`.
+- `command` uses `POINTERFLOW_LLM_COMMAND` for a local JSON-in/stdout adapter.
+- `fake` is reserved for tests and non-live fixtures.
+
+The planner prompt includes the task, latest observation, memory hits, action
+history, last error, and the current action schema catalog. Model responses must
+be exactly one JSON object that validates as a supported action.
+
 ## Autopilot Contract
 
 V2 targets literal full autopilot from the CLI. Once started, the agent should
