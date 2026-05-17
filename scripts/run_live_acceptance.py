@@ -96,7 +96,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     REPORT_PATH.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print_summary(report)
-    return 0 if report["live_acceptance_ready"] and report["live_acceptance_ok"] else 1
+    return exit_code_for_report(report)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -151,13 +151,21 @@ def check_llm_provider(*, python: str, runner: Runner, timeout: float) -> CheckR
         "-c",
         (
             "from pointerflow.llm import load_provider_from_env; "
+            "import sys; "
             "provider = load_provider_from_env(); "
+            "name = getattr(provider, 'name', ''); "
+            "sys.exit('fake provider is for tests only and is not valid for live acceptance') if name == 'fake' else None; "
             "print(f'{provider.name}:{provider.model}')"
         ),
     ]
     result = runner(command, timeout)
     status = "pass" if result.returncode == 0 else "fail"
-    reason = "LLM planner provider is configured" if status == "pass" else "LLM planner provider is not configured"
+    if status == "pass":
+        reason = "LLM planner provider is configured"
+    elif "fake provider" in f"{result.stdout}\n{result.stderr}":
+        reason = "fake planner provider is not valid for live acceptance"
+    else:
+        reason = "LLM planner provider is not configured"
     return command_check("llm_provider", status, reason, result)
 
 
@@ -248,15 +256,11 @@ def run_scenarios(
         if dry_run_actions:
             command.append("--dry-run-actions")
         result = runner(command, timeout)
-        status = "pass" if result.returncode == 0 else "fail"
-        reason = "scenario completed" if status == "pass" else "scenario failed"
         results.append(
-            command_check(
+            scenario_check(
                 scenario["name"],
-                status,
-                reason,
                 result,
-                artifacts={"trace_dir": str(trace_dir)},
+                trace_dir=trace_dir,
             )
         )
     return results
@@ -281,6 +285,7 @@ def build_report(
         "dry_run_actions": dry_run_actions,
         "live_acceptance_ready": preflight_ready_value,
         "live_acceptance_ok": preflight_ready_value and scenarios_ok,
+        "blocked_requirements": blocked_requirements(preflight),
         "preflight": [asdict(result) for result in preflight],
         "scenarios": [asdict(result) for result in scenarios],
     }
@@ -290,6 +295,56 @@ def preflight_ready(preflight: Sequence[CheckResult]) -> bool:
     required = {"python_runtime", "llm_provider", "accessibility_observe", "screenshot_observe"}
     passed = {result.name for result in preflight if result.status == "pass"}
     return required.issubset(passed)
+
+
+def blocked_requirements(preflight: Sequence[CheckResult]) -> list[dict[str, str]]:
+    remedies = {
+        "python_runtime": "Use Python 3.11+ and run `python -m pip install -e .` so PyObjC ApplicationServices and Quartz are installed.",
+        "llm_provider": "Set POINTERFLOW_LLM_PROVIDER, POINTERFLOW_LLM_MODEL, and the provider API key. The fake provider is not valid for live acceptance.",
+        "accessibility_observe": "Grant Accessibility permission to the terminal or Codex app running PointerFlow, then restart that app.",
+        "screenshot_observe": "Grant Screen Recording permission to the terminal or Codex app running PointerFlow, then restart that app.",
+    }
+    return [
+        {
+            "name": result.name,
+            "reason": result.reason,
+            "remedy": remedies.get(result.name, "Resolve the failing preflight check and rerun live acceptance."),
+        }
+        for result in preflight
+        if result.status != "pass"
+    ]
+
+
+def scenario_check(name: str, result: CommandResult, *, trace_dir: Path) -> CheckResult:
+    artifacts = {
+        "trace_dir": str(trace_dir),
+        "final_json": str(trace_dir / "final.json"),
+        "trace_jsonl": str(trace_dir / "trace.jsonl"),
+    }
+    if result.returncode != 0:
+        return command_check(name, "fail", "scenario command failed", result, artifacts=artifacts)
+
+    final_path = trace_dir / "final.json"
+    trace_path = trace_dir / "trace.jsonl"
+    if not final_path.exists() or not trace_path.exists():
+        return command_check(name, "fail", "scenario did not write final.json and trace.jsonl", result, artifacts=artifacts)
+
+    try:
+        final = json.loads(final_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return command_check(name, "fail", "scenario final.json is unreadable", result, artifacts=artifacts)
+
+    if final.get("status") != "success":
+        reason = str(final.get("reason") or "scenario final status was not success")
+        return command_check(name, "fail", reason, result, artifacts=artifacts)
+
+    return command_check(name, "pass", "scenario completed with trace artifacts", result, artifacts=artifacts)
+
+
+def exit_code_for_report(report: dict[str, object]) -> int:
+    if report["execute"]:
+        return 0 if report["live_acceptance_ok"] else 1
+    return 0 if report["live_acceptance_ready"] else 1
 
 
 def command_check(
@@ -352,6 +407,8 @@ def print_summary(report: dict[str, object]) -> None:
     print(f"preflight: {'ready' if report['live_acceptance_ready'] else 'blocked'}")
     for result in report["preflight"]:
         print(f"{result['name']}: {result['status']} - {result['reason']}")
+    for blocked in report["blocked_requirements"]:
+        print(f"blocked: {blocked['name']} - {blocked['remedy']}")
     if report["execute"]:
         print(f"live acceptance: {'ok' if report['live_acceptance_ok'] else 'failed'}")
         for result in report["scenarios"]:

@@ -163,12 +163,19 @@ python3 scripts/run_live_acceptance.py
 The preflight checks the Python/PyObjC runtime, planner provider environment,
 Accessibility observation, and screenshot capture. It writes a structured
 readiness report to `reports/agent/live_acceptance/latest.json`.
+The preflight exits successfully only when live acceptance is ready to run.
+The `fake` planner provider is rejected here because it is only valid for
+mocked tests.
 
 After preflight is ready, run the real desktop-control scenarios:
 
 ```bash
 python3 scripts/run_live_acceptance.py --execute
 ```
+
+Executed scenarios are counted as passing only when `pointerflow agent` exits
+successfully and the scenario trace directory contains both `final.json` and
+`trace.jsonl` with a successful final status.
 
 The scenario set matches the manual checklist:
 

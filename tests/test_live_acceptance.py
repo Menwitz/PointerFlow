@@ -2,15 +2,21 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+from pathlib import Path
+import tempfile
 import unittest
 
 from scripts.run_live_acceptance import (
     CheckResult,
     CommandResult,
     build_report,
+    blocked_requirements,
+    check_llm_provider,
     check_observe,
+    exit_code_for_report,
     preflight_ready,
     run_scenarios,
+    scenario_check,
     trim_output,
 )
 
@@ -55,6 +61,19 @@ class LiveAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.status, "fail")
         self.assertIn("Screen Recording", result.reason)
 
+    def test_llm_provider_command_is_valid_python(self) -> None:
+        captured = {}
+
+        def runner(command, _timeout):
+            captured["snippet"] = command[2]
+            compile(command[2], "<live-acceptance-llm-check>", "exec")
+            return fake_result("openai:model\n")
+
+        result = check_llm_provider(python="python", runner=runner, timeout=1)
+
+        self.assertEqual(result.status, "pass")
+        self.assertIn("load_provider_from_env", captured["snippet"])
+
     def test_preflight_ready_requires_all_live_dependencies(self) -> None:
         preflight = [
             CheckResult("python_runtime", "pass", ""),
@@ -98,12 +117,71 @@ class LiveAcceptanceTests(unittest.TestCase):
 
         self.assertTrue(report["live_acceptance_ready"])
         self.assertFalse(report["live_acceptance_ok"])
+        self.assertEqual(report["blocked_requirements"], [])
 
     def test_trim_output_caps_large_ax_snapshots(self) -> None:
         trimmed = trim_output("x" * 5000)
 
         self.assertLess(len(trimmed), 4100)
         self.assertIn("truncated", trimmed)
+
+    def test_blocked_requirements_include_remedies(self) -> None:
+        blocked = blocked_requirements(
+            [
+                CheckResult("llm_provider", "fail", "missing env"),
+                CheckResult("accessibility_observe", "pass", "ok"),
+            ]
+        )
+
+        self.assertEqual(blocked[0]["name"], "llm_provider")
+        self.assertIn("POINTERFLOW_LLM_PROVIDER", blocked[0]["remedy"])
+
+    def test_preflight_exit_code_passes_when_ready_without_execution(self) -> None:
+        report = {
+            "execute": False,
+            "live_acceptance_ready": True,
+            "live_acceptance_ok": False,
+        }
+
+        self.assertEqual(exit_code_for_report(report), 0)
+
+    def test_execute_exit_code_requires_live_acceptance_ok(self) -> None:
+        report = {
+            "execute": True,
+            "live_acceptance_ready": True,
+            "live_acceptance_ok": False,
+        }
+
+        self.assertEqual(exit_code_for_report(report), 1)
+
+    def test_scenario_check_requires_trace_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            result = scenario_check(
+                "finder_downloads",
+                fake_result(returncode=0),
+                trace_dir=Path(temp_dir),
+            )
+
+        self.assertEqual(result.status, "fail")
+        self.assertIn("final.json", result.reason)
+
+    def test_scenario_check_passes_with_success_final_and_trace(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            trace_dir = Path(temp_dir)
+            (trace_dir / "trace.jsonl").write_text('{"event": "final"}\n', encoding="utf-8")
+            (trace_dir / "final.json").write_text(
+                json.dumps({"status": "success", "reason": "done"}),
+                encoding="utf-8",
+            )
+
+            result = scenario_check(
+                "finder_downloads",
+                fake_result(returncode=0),
+                trace_dir=trace_dir,
+            )
+
+        self.assertEqual(result.status, "pass")
+        self.assertIn("trace_jsonl", result.artifacts)
 
 
 if __name__ == "__main__":
