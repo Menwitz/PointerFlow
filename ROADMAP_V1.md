@@ -336,7 +336,7 @@ Make V1 understandable without reading the implementation.
 
 - [x] A new user can install, inspect, and replay from documentation alone.
 - [x] Safety and Accessibility permission guidance is easy to find.
-- [ ] V1 limitations are explicit.
+- [x] V1 limitations are explicit.
 - [ ] Public copy avoids stealth or bot-detection language.
 
 ## Suggested V1 Work Order

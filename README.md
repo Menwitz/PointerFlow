@@ -231,6 +231,13 @@ Add `--config` and `--profile` when replaying a reviewed profile:
 pointerflow run --count 3 --config examples/pointerflow.toml --profile careful
 ```
 
+## V1 Limits
+
+PointerFlow V1 is limited to generating, inspecting, reporting, and replaying
+cursor movement paths. It does not click, drag, type, automate broader
+workflows, target multiple displays, or ship a GUI. See `docs/v1.md` for the
+full supported behavior and non-goals.
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script. This is the V1 emergency
