@@ -191,6 +191,30 @@ Use this sequence before real cursor replay:
    python3 scripts/run_checks.py
    ```
 
+## Bounded Real Replay
+
+Use bounded commands for V1 replay work so the run stops without manual
+intervention:
+
+```bash
+pointerflow run --once
+pointerflow run --count 3
+pointerflow run --max-duration 30
+pointerflow run --count 3 --no-idle
+```
+
+Add a fixed target when validating one inspected movement:
+
+```bash
+pointerflow run --once --target 900,240
+```
+
+Add `--config` and `--profile` when replaying a reviewed profile:
+
+```bash
+pointerflow run --count 3 --config examples/pointerflow.toml --profile careful
+```
+
 ## Stopping The Script
 
 Use `Ctrl+C` in the terminal that started the script. This is the V1 emergency

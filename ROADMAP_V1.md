@@ -326,7 +326,7 @@ Make V1 understandable without reading the implementation.
 - [x] Add installation instructions for editable local development.
 - [x] Add configuration examples.
 - [x] Add inspection workflow examples.
-- [ ] Add bounded real-run examples.
+- [x] Add bounded real-run examples.
 - [ ] Add a `CHANGELOG.md` with an initial V1 section.
 - [ ] Add `docs/v1.md` describing supported behavior and non-goals.
 - [ ] Add a migration note from `human_mouse.py` to `pointerflow`.
