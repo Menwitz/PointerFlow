@@ -145,6 +145,28 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("--target", dry_run_help.stdout)
         self.assertIn("--output", plot_help.stdout)
 
+    def test_run_rejects_non_positive_count(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "pointerflow.cli", "run", "--count", "0"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("argument --count: expected a positive integer", result.stderr)
+
+    def test_run_rejects_non_positive_max_duration(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "pointerflow.cli", "run", "--max-duration", "-1"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("argument --max-duration: expected a positive number", result.stderr)
+
     def test_plot_writes_svg_report(self):
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "path.svg"

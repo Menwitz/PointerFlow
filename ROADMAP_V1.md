@@ -262,7 +262,7 @@ Bound real cursor movement and make failures safer to understand.
       error.
 - [x] Add an emergency-stop behavior that is documented and easy to trigger.
 - [x] Ensure `KeyboardInterrupt` exits without a traceback.
-- [ ] Add tests for argument validation.
+- [x] Add tests for argument validation.
 - [ ] Add tests for bounded run-loop behavior using mocked event posting.
 
 ### Acceptance Checks
@@ -289,6 +289,8 @@ Bound real cursor movement and make failures safer to understand.
   and macOS Accessibility permission.
 - `README.md` documents `Ctrl+C` as the V1 emergency stop and includes `pkill`
   fallbacks for both `human_mouse.py` and `pointerflow`.
+- `tests/test_cli.py` covers invalid `--count` and `--max-duration` parser
+  errors.
 
 ## Milestone 5: Make QA The Release Gate
 
