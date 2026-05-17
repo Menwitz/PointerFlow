@@ -163,6 +163,25 @@ def parse_positive_float(value):
     return parsed
 
 
+def parse_display_selector(value):
+    normalized = value.lower()
+    if normalized in {"main", "cursor", "all"}:
+        return normalized
+
+    try:
+        display_index = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(
+            "expected main, cursor, all, or a positive display index"
+        ) from error
+
+    if display_index <= 0:
+        raise argparse.ArgumentTypeError(
+            "expected main, cursor, all, or a positive display index"
+        )
+    return display_index
+
+
 def print_dry_run(args):
     path = generate_path_from_args(args)
 
@@ -264,7 +283,7 @@ def write_plot(args):
 
 def run_real_cursor(args):
     profiles = profiles_from_args(args)
-    get_cursor_position, get_main_display_bounds, post_mouse_move = macos_event_api()
+    get_cursor_position, get_active_display_bounds, post_mouse_move = macos_event_api()
 
     rng = random.Random(args.seed)
     movements_completed = 0
@@ -274,8 +293,12 @@ def run_real_cursor(args):
         if max_duration_elapsed(args, started_at):
             return
 
-        display_bounds = read_main_display_bounds(get_main_display_bounds)
         current_x, current_y = read_cursor_position(get_cursor_position)
+        display_bounds = select_display_bounds(
+            read_active_display_bounds(get_active_display_bounds),
+            cursor=(current_x, current_y),
+            selector=args.display,
+        )
 
         if args.target is None:
             target_x, target_y = random_target(
@@ -355,21 +378,69 @@ def macos_event_api():
     # that have not installed PyObjC or granted Accessibility permission yet.
     try:
         from pointerflow.macos_events import (
+            get_active_display_bounds,
             get_cursor_position,
-            get_main_display_bounds,
             post_mouse_move,
         )
-    except ModuleNotFoundError as error:
+    except (ImportError, ModuleNotFoundError) as error:
         raise RuntimeSafetyError(ACCESSIBILITY_HELP) from error
 
-    return get_cursor_position, get_main_display_bounds, post_mouse_move
+    return get_cursor_position, get_active_display_bounds, post_mouse_move
 
 
-def read_main_display_bounds(get_main_display_bounds):
+def read_active_display_bounds(get_active_display_bounds):
     try:
-        return get_main_display_bounds()
+        return get_active_display_bounds()
     except Exception as error:
         raise RuntimeSafetyError(ACCESSIBILITY_HELP) from error
+
+
+def select_display_bounds(display_bounds, cursor, selector):
+    displays = normalize_display_bounds(display_bounds)
+
+    if selector == "main":
+        return displays[0]
+    if selector == "all":
+        return union_display_bounds(displays)
+    if selector == "cursor":
+        for bounds in displays:
+            if _point_in_bounds(cursor, bounds):
+                return bounds
+        return displays[0]
+    if isinstance(selector, int):
+        if selector > len(displays):
+            raise RuntimeSafetyError(
+                f"display {selector} requested but only {len(displays)} active "
+                "display(s) were reported."
+            )
+        return displays[selector - 1]
+
+    raise RuntimeSafetyError(f"unsupported display selector: {selector!r}")
+
+
+def normalize_display_bounds(display_bounds):
+    if not display_bounds:
+        raise RuntimeSafetyError("no active display bounds were reported.")
+
+    first_item = display_bounds[0]
+    if isinstance(first_item, (int, float)):
+        return [tuple(float(value) for value in display_bounds)]
+
+    return [
+        tuple(float(value) for value in bounds)
+        for bounds in display_bounds
+    ]
+
+
+def union_display_bounds(displays):
+    # The union lets fixed-target replays cross display boundaries when the user
+    # explicitly chooses all active displays.
+    return (
+        min(bounds[0] for bounds in displays),
+        min(bounds[1] for bounds in displays),
+        max(bounds[2] for bounds in displays),
+        max(bounds[3] for bounds in displays),
+    )
 
 
 def read_cursor_position(get_cursor_position):
@@ -408,6 +479,12 @@ def build_parser():
     run_parser.add_argument("--count", type=parse_positive_int, default=None)
     run_parser.add_argument("--max-duration", type=parse_positive_float, default=None)
     run_parser.add_argument("--no-idle", action="store_false", dest="idle")
+    run_parser.add_argument(
+        "--display",
+        type=parse_display_selector,
+        default="cursor",
+        help="active display to target: cursor, main, all, or 1-based index",
+    )
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)

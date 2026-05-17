@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Multi-display real replay selection with `--display cursor`, `--display main`,
+  `--display all`, and 1-based active display indexes.
+
 ## 0.1.0 - PointerFlow V1
 
 Initial V1 release candidate.

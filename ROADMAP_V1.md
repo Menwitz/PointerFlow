@@ -354,7 +354,7 @@ Make V1 understandable without reading the implementation.
 
 These are good follow-up tasks after V1 ships.
 
-- [ ] Add multi-display awareness beyond the main display.
+- [x] Add multi-display awareness beyond the main display.
 - [ ] Add saved path replay from JSON sample files.
 - [ ] Add richer statistical quality reports across many seeds.
 - [ ] Add profile comparison plots.

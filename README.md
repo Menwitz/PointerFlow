@@ -90,8 +90,9 @@ pointerflow run
 ```
 
 The CLI runs continuously, reads the current cursor position before each
-movement, detects the main display bounds, and chooses random targets inside a
-screen margin. Running `pointerflow` without a command defaults to `run`.
+movement, detects active display bounds, and chooses random targets inside a
+screen margin. By default, real replay uses the display that currently contains
+the cursor. Running `pointerflow` without a command defaults to `run`.
 
 `python3 human_mouse.py ...` remains available as a compatibility shim for older
 scripts, but new documentation and examples use `pointerflow`. See
@@ -126,6 +127,18 @@ Skip idle pauses and hover behavior between bounded random movements:
 ```bash
 pointerflow run --count 3 --no-idle
 ```
+
+Choose which active display a real replay should target:
+
+```bash
+pointerflow run --once --display cursor
+pointerflow run --once --display main
+pointerflow run --once --display all
+pointerflow run --once --display 2
+```
+
+`--display cursor` is the default. Use `all` only when a fixed target or
+target-region intentionally spans more than one active display.
 
 Constrain random run targets to a region and avoid another:
 
@@ -235,8 +248,8 @@ pointerflow run --count 3 --config examples/pointerflow.toml --profile careful
 
 PointerFlow V1 is limited to generating, inspecting, reporting, and replaying
 cursor movement paths. It does not click, drag, type, automate broader
-workflows, target multiple displays, or ship a GUI. See `docs/v1.md` for the
-full supported behavior and non-goals.
+workflows, or ship a GUI. See `docs/v1.md` for the full supported behavior and
+non-goals.
 
 ## Stopping The Script
 

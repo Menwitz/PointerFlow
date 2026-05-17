@@ -137,6 +137,7 @@ class PointerFlowCliTests(unittest.TestCase):
         self.assertIn("--target", run_help.stdout)
         self.assertIn("--target-region", run_help.stdout)
         self.assertIn("--avoid-region", run_help.stdout)
+        self.assertIn("--display", run_help.stdout)
         self.assertIn("--profile", dry_run_help.stdout)
         self.assertIn("--seed", dry_run_help.stdout)
         self.assertIn("--overshoot-probability", dry_run_help.stdout)
@@ -197,10 +198,72 @@ class PointerFlowCliTests(unittest.TestCase):
 
         human_move.assert_not_called()
 
-    def fake_event_api(self):
+    def test_run_cursor_display_uses_display_containing_cursor(self):
+        args = pointerflow_cli.build_parser().parse_args(
+            ["run", "--once", "--no-idle", "--display", "cursor", "--seed", "1"]
+        )
+        display_bounds = [
+            (0.0, 0.0, 1000.0, 700.0),
+            (1000.0, 0.0, 2000.0, 700.0),
+        ]
+
+        with mock.patch.object(
+            pointerflow_cli,
+            "macos_event_api",
+            return_value=self.fake_event_api(cursor=(1500.0, 100.0), display_bounds=display_bounds),
+        ):
+            with mock.patch.object(pointerflow_cli, "human_move") as human_move:
+                pointerflow_cli.run_real_cursor(args)
+
+        self.assertEqual(human_move.call_args.args[4], display_bounds[1])
+
+    def test_run_display_all_uses_union_of_active_displays(self):
+        args = pointerflow_cli.build_parser().parse_args(
+            ["run", "--once", "--no-idle", "--display", "all", "--seed", "1"]
+        )
+        display_bounds = [
+            (0.0, 0.0, 1000.0, 700.0),
+            (1000.0, -100.0, 2200.0, 800.0),
+        ]
+
+        with mock.patch.object(
+            pointerflow_cli,
+            "macos_event_api",
+            return_value=self.fake_event_api(display_bounds=display_bounds),
+        ):
+            with mock.patch.object(pointerflow_cli, "human_move") as human_move:
+                pointerflow_cli.run_real_cursor(args)
+
+        self.assertEqual(human_move.call_args.args[4], (0.0, -100.0, 2200.0, 800.0))
+
+    def test_run_display_index_rejects_missing_display(self):
+        args = pointerflow_cli.build_parser().parse_args(
+            ["run", "--once", "--display", "3"]
+        )
+
+        with mock.patch.object(
+            pointerflow_cli,
+            "macos_event_api",
+            return_value=self.fake_event_api(
+                display_bounds=[
+                    (0.0, 0.0, 1000.0, 700.0),
+                    (1000.0, 0.0, 2000.0, 700.0),
+                ]
+            ),
+        ):
+            with self.assertRaises(pointerflow_cli.RuntimeSafetyError) as context:
+                pointerflow_cli.run_real_cursor(args)
+
+        self.assertIn("display 3 requested", str(context.exception))
+
+    def fake_event_api(
+        self,
+        cursor=(100.0, 100.0),
+        display_bounds=(0.0, 0.0, 1000.0, 700.0),
+    ):
         return (
-            lambda: (100.0, 100.0),
-            lambda: (0.0, 0.0, 1000.0, 700.0),
+            lambda: cursor,
+            lambda: display_bounds,
             lambda x, y: None,
         )
 
