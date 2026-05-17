@@ -208,7 +208,7 @@ Make generated movement easier to review by humans and scripts.
 - [x] Add a timestamped report output convention, such as
       `reports/runs/<timestamp>/`.
 - [x] Add tests for CSV output.
-- [ ] Add tests for JSON output.
+- [x] Add tests for JSON output.
 - [ ] Add tests for report metadata.
 
 ### Acceptance Checks
@@ -238,6 +238,7 @@ Make generated movement easier to review by humans and scripts.
 - Default plot output now uses `reports/runs/<timestamp>/path.svg` when
   `--output` is omitted.
 - `tests/test_cli.py` covers explicit `dry-run --format csv` output.
+- `tests/test_cli.py` parses and validates `dry-run --format json` output.
 
 ## Milestone 4: Add Runtime Safety Controls
 

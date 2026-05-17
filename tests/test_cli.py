@@ -1,6 +1,7 @@
 import contextlib
 import datetime
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,30 @@ class PointerFlowCliTests(unittest.TestCase):
 
         self.assertTrue(result.stdout.startswith("index,x,y,delay,progress\n"))
         self.assertIn(",900.000,240.000,0.000000,1.000000", result.stdout)
+
+    def test_dry_run_format_json_prints_structured_samples(self):
+        result = self.run_cli(
+            "dry-run",
+            "--format",
+            "json",
+            "--start",
+            "120,400",
+            "--target",
+            "900,240",
+            "--bounds",
+            "0,0,1440,900",
+            "--profile",
+            "normal",
+            "--seed",
+            "42",
+        )
+
+        payload = json.loads(result.stdout)
+
+        self.assertEqual(payload["metadata"]["profile"], "normal")
+        self.assertEqual(payload["samples"][0]["x"], 120.0)
+        self.assertEqual(payload["samples"][-1]["y"], 240.0)
+        self.assertEqual(payload["samples"][-1]["delay"], 0.0)
 
     def test_help_documents_available_modes_and_options(self):
         result = self.run_cli("--help")
