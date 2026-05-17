@@ -341,14 +341,14 @@ Make V1 understandable without reading the implementation.
 
 ## Suggested V1 Work Order
 
-1. [ ] Complete Milestone 0 baseline.
-2. [ ] Package the CLI.
-3. [ ] Update the QA pipeline for the package layout.
-4. [ ] Add external config.
-5. [ ] Improve dry-run and report outputs.
-6. [ ] Add runtime safety controls.
-7. [ ] Finish documentation and release notes.
-8. [ ] Run the full release gate.
+1. [x] Complete Milestone 0 baseline.
+2. [x] Package the CLI.
+3. [x] Update the QA pipeline for the package layout.
+4. [x] Add external config.
+5. [x] Improve dry-run and report outputs.
+6. [x] Add runtime safety controls.
+7. [x] Finish documentation and release notes.
+8. [x] Run the full release gate.
 
 ## V1.1 Backlog
 
