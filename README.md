@@ -45,6 +45,20 @@ pointerflow --help
 Editable mode keeps the `pointerflow` command connected to this checkout while
 you change code, tests, profiles, and reports.
 
+## Quick Start
+
+Install, inspect, and replay one bounded movement:
+
+```bash
+python3 -m pip install -e .
+pointerflow dry-run --format json --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42
+pointerflow plot --start 120,400 --target 900,240 --bounds 0,0,1440,900 --seed 42
+pointerflow run --once --target 900,240
+```
+
+Run the `dry-run` and `plot` commands first when validating a profile or target.
+Use the real `run` command only after granting macOS Accessibility permission.
+
 Install only the legacy script dependencies when you do not need the packaged
 `pointerflow` command:
 
