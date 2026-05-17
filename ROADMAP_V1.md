@@ -257,7 +257,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] Add `run --max-duration <seconds>` to stop after a wall-clock limit.
 - [x] Add `run --idle` or equivalent control if continuous idle behavior remains
       optional.
-- [ ] Add validation that `--count` and `--max-duration` are positive.
+- [x] Add validation that `--count` and `--max-duration` are positive.
 - [ ] Add an Accessibility permission preflight check or a clear permission
       error.
 - [ ] Add an emergency-stop behavior that is documented and easy to trigger.
@@ -282,6 +282,8 @@ Bound real cursor movement and make failures safer to understand.
   between movements.
 - `run --no-idle` disables idle pauses and hover movement between bounded
   random movements.
+- `--count` and `--max-duration` use positive-value parsers and fail during
+  argument parsing when non-positive.
 
 ## Milestone 5: Make QA The Release Gate
 

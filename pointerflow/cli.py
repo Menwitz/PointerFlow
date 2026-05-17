@@ -133,6 +133,28 @@ def parse_bounds(value):
     return tuple(parts)
 
 
+def parse_positive_int(value):
+    try:
+        parsed = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected a positive integer") from error
+
+    if parsed <= 0:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return parsed
+
+
+def parse_positive_float(value):
+    try:
+        parsed = float(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected a positive number") from error
+
+    if parsed <= 0.0:
+        raise argparse.ArgumentTypeError("expected a positive number")
+    return parsed
+
+
 def print_dry_run(args):
     path = generate_path_from_args(args)
 
@@ -343,8 +365,8 @@ def build_parser():
     run_parser.add_argument("--profile", default="normal")
     run_parser.add_argument("--config", default=None)
     run_parser.add_argument("--once", action="store_true")
-    run_parser.add_argument("--count", type=int, default=None)
-    run_parser.add_argument("--max-duration", type=float, default=None)
+    run_parser.add_argument("--count", type=parse_positive_int, default=None)
+    run_parser.add_argument("--max-duration", type=parse_positive_float, default=None)
     run_parser.add_argument("--no-idle", action="store_false", dest="idle")
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
