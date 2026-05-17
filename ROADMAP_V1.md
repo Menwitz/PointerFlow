@@ -204,7 +204,7 @@ Make generated movement easier to review by humans and scripts.
 - [x] Add duration, sample count, bounds, profile, and seed metadata to JSON
       output.
 - [x] Extend SVG reports with basic quality metrics.
-- [ ] Add velocity or pacing summary data to plot reports.
+- [x] Add velocity or pacing summary data to plot reports.
 - [ ] Add a timestamped report output convention, such as
       `reports/runs/<timestamp>/`.
 - [ ] Add tests for CSV output.
@@ -233,6 +233,8 @@ Make generated movement easier to review by humans and scripts.
   `profile`, and `seed`.
 - SVG path reports include sample rate, max step distance, and backward-step
   quality metrics.
+- SVG path reports include start and landing speed ratios as pacing summary
+  data.
 
 ## Milestone 4: Add Runtime Safety Controls
 

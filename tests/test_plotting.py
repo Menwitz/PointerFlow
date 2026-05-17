@@ -34,6 +34,8 @@ class PathPlottingTests(unittest.TestCase):
         self.assertIn("sample_rate=", svg)
         self.assertIn("max_step=", svg)
         self.assertIn("backward_steps=", svg)
+        self.assertIn("start_speed_ratio=", svg)
+        self.assertIn("landing_speed_ratio=", svg)
 
     def test_render_path_svg_rejects_empty_path(self):
         with tempfile.TemporaryDirectory() as directory:

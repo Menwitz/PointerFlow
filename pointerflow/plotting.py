@@ -95,5 +95,7 @@ def _quality_summary(path: Sequence[PathSample]) -> str:
         f"samples={len(path)} duration={quality.duration:.3f}s "
         f"sample_rate={quality.sample_rate:.1f}/s "
         f"max_step={quality.max_step_distance:.1f}px "
-        f"backward_steps={quality.backward_steps}"
+        f"backward_steps={quality.backward_steps} "
+        f"start_speed_ratio={quality.initial_speed_ratio:.2f} "
+        f"landing_speed_ratio={quality.final_speed_ratio:.2f}"
     )
