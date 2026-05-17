@@ -55,9 +55,9 @@ PointerFlow V2 is complete when:
 - [ ] Add `pointerflow agent --task-file <path>`.
 - [ ] Add `pointerflow agent --budget <n>`.
 - [ ] Add `pointerflow agent --trace-dir <path>`.
-- [ ] Add `pointerflow observe`.
-- [ ] Add `pointerflow observe --json`.
-- [ ] Add `pointerflow observe --screenshot`.
+- [x] Add `pointerflow observe`.
+- [x] Add `pointerflow observe --json`.
+- [x] Add `pointerflow observe --screenshot`.
 - [x] Add `pointerflow actions --list`.
 - [ ] Add `pointerflow memory --list`.
 - [ ] Add `pointerflow memory --clear`.
@@ -150,31 +150,39 @@ Create a reliable observation model for native macOS UI.
 
 ### Tasks
 
-- [ ] Add `pointerflow/perception.py`.
-- [ ] Capture focused app name and process id.
-- [ ] Capture focused window title and bounds.
-- [ ] Capture visible window list.
-- [ ] Capture Accessibility tree for focused app.
-- [ ] Normalize AX roles, labels, values, enabled state, and bounds.
-- [ ] Include stable element paths where possible.
-- [ ] Capture menu bar items when available.
-- [ ] Capture dialogs and sheets.
-- [ ] Capture screenshots to report artifacts.
-- [ ] Add screenshot crop helpers for focused window and target bounds.
-- [ ] Add `pointerflow observe`.
-- [ ] Add `pointerflow observe --json`.
-- [ ] Add `pointerflow observe --screenshot`.
-- [ ] Add fallback observation when AX is incomplete.
-- [ ] Add saved AX fixture tests.
-- [ ] Add screenshot artifact tests that mock the capture backend.
+- [x] Add `pointerflow/perception.py`.
+- [x] Capture focused app name and process id.
+- [x] Capture focused window title and bounds.
+- [x] Capture visible window list.
+- [x] Capture Accessibility tree for focused app.
+- [x] Normalize AX roles, labels, values, enabled state, and bounds.
+- [x] Include stable element paths where possible.
+- [x] Capture menu bar items when available.
+- [x] Capture dialogs and sheets.
+- [x] Capture screenshots to report artifacts.
+- [x] Add screenshot crop helpers for focused window and target bounds.
+- [x] Add `pointerflow observe`.
+- [x] Add `pointerflow observe --json`.
+- [x] Add `pointerflow observe --screenshot`.
+- [x] Add fallback observation when AX is incomplete.
+- [x] Add saved AX fixture tests.
+- [x] Add screenshot artifact tests that mock the capture backend.
 
 ### Acceptance Checks
 
-- [ ] Observation works without moving the cursor.
-- [ ] Observation JSON includes app, window, controls, bounds, roles, labels, and screenshot path.
-- [ ] Missing Accessibility permission produces an actionable error.
-- [ ] Screenshot capture failure does not crash AX-only observation.
+- [x] Observation works without moving the cursor.
+- [x] Observation JSON includes app, window, controls, bounds, roles, labels, and screenshot path.
+- [x] Missing Accessibility permission produces an actionable error.
+- [x] Screenshot capture failure does not crash AX-only observation.
 - [ ] Observations are saved in traces during agent runs.
+
+### Task 3 Record
+
+- Task 3/12 release gate: `python3 scripts/run_checks.py` passed 16/16.
+- Latest report: `reports/checks/latest.json`.
+- New monitored step: `perception_fixture_tests`.
+- Focused checks: `python3 -m unittest tests.test_perception` and
+  `python3 -m pointerflow.cli observe --help`.
 
 ## Milestone 3: Provider-Neutral LLM Planner
 
@@ -335,7 +343,7 @@ Extend the release gate for autonomy.
 ### Tasks
 
 - [x] Add action primitive tests to `scripts/run_checks.py`.
-- [ ] Add perception fixture tests to `scripts/run_checks.py`.
+- [x] Add perception fixture tests to `scripts/run_checks.py`.
 - [ ] Add planner parser tests to `scripts/run_checks.py`.
 - [ ] Add agent loop tests to `scripts/run_checks.py`.
 - [ ] Add memory tests to `scripts/run_checks.py`.
@@ -369,7 +377,7 @@ Run only on a macOS session with Accessibility and screen-recording permissions 
 
 1. [x] Lock baseline and add this roadmap.
 2. [x] Add input action primitives.
-3. [ ] Add perception and observation commands.
+3. [x] Add perception and observation commands.
 4. [ ] Add provider-neutral LLM adapter.
 5. [ ] Add autonomous agent loop.
 6. [ ] Add local memory.

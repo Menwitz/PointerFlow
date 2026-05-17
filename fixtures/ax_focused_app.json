@@ -1,0 +1,91 @@
+{
+  "app": {
+    "name": "Finder",
+    "pid": 4242,
+    "bundle_id": "com.apple.finder"
+  },
+  "window": {
+    "title": "Downloads",
+    "bounds": [100, 80, 900, 700],
+    "app_name": "Finder",
+    "pid": 4242,
+    "window_id": 7
+  },
+  "windows": [
+    {
+      "title": "Downloads",
+      "bounds": [100, 80, 900, 700],
+      "app_name": "Finder",
+      "pid": 4242,
+      "window_id": 7
+    }
+  ],
+  "controls": [
+    {
+      "role": "AXWindow",
+      "label": "Downloads",
+      "value": null,
+      "enabled": true,
+      "bounds": [100, 80, 900, 700],
+      "path": "/0",
+      "children": [
+        {
+          "role": "AXButton",
+          "label": "Back",
+          "value": null,
+          "enabled": true,
+          "bounds": [120, 96, 152, 128],
+          "path": "/0/0",
+          "children": []
+        },
+        {
+          "role": "AXTextField",
+          "label": "Search",
+          "value": "",
+          "enabled": true,
+          "bounds": [650, 94, 880, 128],
+          "path": "/0/1",
+          "children": []
+        },
+        {
+          "role": "AXDialog",
+          "label": "Replace existing item?",
+          "value": null,
+          "enabled": true,
+          "bounds": [250, 220, 760, 420],
+          "path": "/0/2",
+          "children": [
+            {
+              "role": "AXButton",
+              "label": "Cancel",
+              "value": null,
+              "enabled": true,
+              "bounds": [520, 360, 610, 392],
+              "path": "/0/2/0",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "AXMenuBar",
+      "label": "Menu Bar",
+      "value": null,
+      "enabled": true,
+      "bounds": [0, 0, 1440, 24],
+      "path": "/1",
+      "children": [
+        {
+          "role": "AXMenuBarItem",
+          "label": "File",
+          "value": null,
+          "enabled": true,
+          "bounds": [40, 0, 80, 24],
+          "path": "/1/0",
+          "children": []
+        }
+      ]
+    }
+  ]
+}

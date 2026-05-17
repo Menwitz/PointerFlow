@@ -339,6 +339,27 @@ def list_action_schemas(args):
     print(json.dumps({"actions": action_schema_catalog()}, indent=2))
 
 
+def print_observation(args):
+    from pointerflow.perception import (
+        AccessibilityPermissionError,
+        PerceptionError,
+        format_observation_text,
+        observe,
+    )
+
+    try:
+        observation = observe(screenshot=args.screenshot)
+    except AccessibilityPermissionError as error:
+        raise RuntimeSafetyError(str(error)) from error
+    except PerceptionError as error:
+        raise RuntimeSafetyError(str(error)) from error
+
+    if args.json:
+        print(json.dumps(observation.as_dict(), indent=2))
+    else:
+        print(format_observation_text(observation))
+
+
 def replay_saved_path(args):
     samples = load_replay_samples(args.input)
     _get_cursor_position, _get_active_display_bounds, post_mouse_move = macos_event_api()
@@ -644,6 +665,21 @@ def build_parser():
         help="list supported action schemas as JSON",
     )
 
+    observe_parser = subparsers.add_parser(
+        "observe",
+        help="observe the focused macOS app without moving the cursor",
+    )
+    observe_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the normalized observation as JSON",
+    )
+    observe_parser.add_argument(
+        "--screenshot",
+        action="store_true",
+        help="save a screenshot artifact and include its path",
+    )
+
     replay_parser = subparsers.add_parser(
         "replay",
         help="replay saved JSON path samples through the real macOS cursor",
@@ -696,6 +732,8 @@ def main(argv=None):
         write_profile_comparison(args)
     elif args.command == "actions":
         list_action_schemas(args)
+    elif args.command == "observe":
+        print_observation(args)
     elif args.command == "replay":
         replay_saved_path(args)
     else:

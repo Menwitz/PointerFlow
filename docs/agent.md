@@ -57,6 +57,22 @@ The available schema catalog is exposed through:
 pointerflow actions --list
 ```
 
+## Observation Examples
+
+The observation command captures the focused app, focused window, visible
+windows, normalized Accessibility controls, menu-related controls when
+available, dialogs or sheets, and optional screenshot evidence.
+
+```bash
+pointerflow observe
+pointerflow observe --json
+pointerflow observe --screenshot --json
+```
+
+Screenshots are written below `reports/observe/<timestamp>/` by default. If
+screen capture fails, AX-only observation should still return and include a
+warning in the observation errors.
+
 ## Autopilot Contract
 
 V2 targets literal full autopilot from the CLI. Once started, the agent should
