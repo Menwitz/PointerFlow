@@ -4,6 +4,8 @@ from pathlib import Path
 
 from pointerflow.config import ConfigError, load_profiles
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 
 class ConfigLoadingTests(unittest.TestCase):
     def write_config(self, text):
@@ -12,6 +14,23 @@ class ConfigLoadingTests(unittest.TestCase):
         path = Path(directory.name) / "pointerflow.toml"
         path.write_text(text, encoding="utf-8")
         return path
+
+    def test_example_config_loads_custom_profile_with_built_ins(self):
+        profiles = load_profiles(PROJECT_ROOT / "examples" / "pointerflow.toml")
+
+        self.assertIn("careful", profiles)
+        self.assertIn("normal", profiles)
+        self.assertEqual(profiles["careful"].speed_range, (760.0, 1280.0))
+        self.assertEqual(profiles["careful"].sample_rate_range, (72, 112))
+
+    def test_override_config_preserves_unspecified_built_in_fields(self):
+        built_in = load_profiles(None)["normal"]
+        profiles = load_profiles(PROJECT_ROOT / "examples" / "override-normal.toml")
+
+        self.assertEqual(profiles["normal"].tremor_strength, 0.35)
+        self.assertEqual(profiles["normal"].overshoot_probability, 0.05)
+        self.assertEqual(profiles["normal"].min_duration, built_in.min_duration)
+        self.assertEqual(profiles["normal"].speed_range, built_in.speed_range)
 
     def test_probability_fields_must_be_between_zero_and_one(self):
         config_path = self.write_config(

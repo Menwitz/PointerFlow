@@ -149,7 +149,7 @@ Let users tune motion without editing `motion.py`.
 - [x] Allow config files to override profile values explicitly.
 - [x] Validate probability fields stay between `0.0` and `1.0`.
 - [x] Validate duration, speed, sample rate, and intensity ranges.
-- [ ] Add tests for valid config loading.
+- [x] Add tests for valid config loading.
 - [ ] Add tests for invalid config errors.
 - [ ] Document all V1 config fields.
 
@@ -179,6 +179,8 @@ Let users tune motion without editing `motion.py`.
   `0.0`, and the compile pipeline includes the config tests.
 - `tests/test_config.py` covers ordered durations, positive speed ranges,
   positive integer sample rates, and non-negative intensity fields.
+- `tests/test_config.py` covers the complete example profile and partial
+  built-in override loading.
 
 ## Milestone 3: Improve Inspection Outputs
 
