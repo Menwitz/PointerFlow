@@ -41,6 +41,63 @@ class ConfigLoadingTests(unittest.TestCase):
         self.assertIn("hesitation_probability", str(context.exception))
         self.assertIn("between 0.0 and 1.0", str(context.exception))
 
+    def test_duration_range_must_be_ordered(self):
+        config_path = self.write_config(
+            """
+            [profiles.normal]
+            min_duration = 2.0
+            max_duration = 1.0
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("min_duration", str(context.exception))
+        self.assertIn("max_duration", str(context.exception))
+
+    def test_speed_range_must_be_positive(self):
+        config_path = self.write_config(
+            """
+            [profiles.normal]
+            speed_range = [0.0, 1200.0]
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("speed_range", str(context.exception))
+        self.assertIn("positive", str(context.exception))
+
+    def test_sample_rate_range_must_be_positive_integers(self):
+        config_path = self.write_config(
+            """
+            [profiles.normal]
+            sample_rate_range = [0, 100]
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("sample_rate_range", str(context.exception))
+        self.assertIn("positive", str(context.exception))
+
+    def test_intensity_fields_cannot_be_negative(self):
+        config_path = self.write_config(
+            """
+            [profiles.normal]
+            tremor_strength = -0.2
+            """
+        )
+
+        with self.assertRaises(ConfigError) as context:
+            load_profiles(config_path)
+
+        self.assertIn("tremor_strength", str(context.exception))
+        self.assertIn("cannot be negative", str(context.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
