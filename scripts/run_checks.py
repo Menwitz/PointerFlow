@@ -51,6 +51,7 @@ def main() -> int:
                 "tests/test_config.py",
                 "tests/test_plotting.py",
                 "tests/test_fixtures.py",
+                "tests/test_run_checks.py",
                 "scripts/check_package_metadata.py",
                 "scripts/run_checks.py",
                 "scripts/write_quality_report.py",

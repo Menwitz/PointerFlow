@@ -313,7 +313,7 @@ Turn the current check script into the official V1 verification contract.
 
 - [x] One command verifies compile, tests, quality metrics, dry-run, plot, and
   packaging.
-- [ ] Failed checks include enough captured output to diagnose the issue.
+- [x] Failed checks include enough captured output to diagnose the issue.
 - [ ] The generated report clearly states whether the release candidate is OK.
 
 ## Milestone 6: Documentation And Release Notes
