@@ -21,7 +21,7 @@ PointerFlow V1 is complete when:
 - [x] Real cursor replay has bounded run controls and safer failure messages.
 - [x] Documentation explains installation, configuration, verification, and V1
       non-goals.
-- [ ] The release passes the local QA pipeline with one documented command.
+- [x] The release passes the local QA pipeline with one documented command.
 
 ## Product Boundaries
 
