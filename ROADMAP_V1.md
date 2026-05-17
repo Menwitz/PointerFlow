@@ -300,7 +300,7 @@ Turn the current check script into the official V1 verification contract.
 
 ### Tasks
 
-- [ ] Review `scripts/run_checks.py` and update it for the packaged CLI.
+- [x] Review `scripts/run_checks.py` and update it for the packaged CLI.
 - [ ] Add config loader tests to the QA pipeline.
 - [ ] Add dry-run JSON and CSV checks to the QA pipeline.
 - [ ] Add bounded run-loop tests to the QA pipeline.
