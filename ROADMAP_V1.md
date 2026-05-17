@@ -27,7 +27,7 @@ PointerFlow V1 is complete when:
 
 ### In Scope
 
-- [ ] Package the existing Python implementation as the source of truth.
+- [x] Package the existing Python implementation as the source of truth.
 - [ ] Keep deterministic path generation and fixture-based quality checks.
 - [ ] Support real cursor replay on macOS through the existing Quartz event
       adapter.
