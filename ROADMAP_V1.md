@@ -217,7 +217,7 @@ Make generated movement easier to review by humans and scripts.
       text.
 - [x] SVG reports still render a clear path with start and end markers.
 - [x] Quality metrics in reports match `motion_quality.py`.
-- [ ] Inspection commands do not require Quartz or macOS Accessibility
+- [x] Inspection commands do not require Quartz or macOS Accessibility
       permission.
 
 ### Inspection Evidence
