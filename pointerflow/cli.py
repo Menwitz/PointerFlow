@@ -244,6 +244,7 @@ def run_real_cursor(args):
     )
 
     rng = random.Random(args.seed)
+    movements_completed = 0
 
     while True:
         display_bounds = get_main_display_bounds()
@@ -274,8 +275,11 @@ def run_real_cursor(args):
             speed_scale=args.speed_scale,
             profiles=profiles,
         )
+        movements_completed += 1
 
-        if args.target is not None or args.once:
+        if args.target is not None or args.once or (
+            args.count is not None and movements_completed >= args.count
+        ):
             return
 
         idle_x, idle_y = get_cursor_position()
@@ -327,6 +331,7 @@ def build_parser():
     run_parser.add_argument("--profile", default="normal")
     run_parser.add_argument("--config", default=None)
     run_parser.add_argument("--once", action="store_true")
+    run_parser.add_argument("--count", type=int, default=None)
     run_parser.add_argument("--seed", type=int, default=None)
     run_parser.add_argument("--margin", type=float, default=SCREEN_MARGIN)
     run_parser.add_argument("--target", type=parse_point, default=None)

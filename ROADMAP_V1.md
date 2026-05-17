@@ -253,7 +253,7 @@ Bound real cursor movement and make failures safer to understand.
 ### Tasks
 
 - [x] Add `run --once` as an explicit alias for one movement.
-- [ ] Add `run --count <n>` to stop after a fixed number of movements.
+- [x] Add `run --count <n>` to stop after a fixed number of movements.
 - [ ] Add `run --max-duration <seconds>` to stop after a wall-clock limit.
 - [ ] Add `run --idle` or equivalent control if continuous idle behavior remains
       optional.
@@ -276,6 +276,8 @@ Bound real cursor movement and make failures safer to understand.
 ### Runtime Safety Evidence
 
 - `run --once` stops after one movement, including random-target runs.
+- `run --count <n>` stops random-target runs after the requested movement
+  count.
 
 ## Milestone 5: Make QA The Release Gate
 

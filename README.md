@@ -73,6 +73,12 @@ Move once to a random target and then stop:
 pointerflow run --once
 ```
 
+Run a bounded random-target session:
+
+```bash
+pointerflow run --count 3
+```
+
 Constrain random run targets to a region and avoid another:
 
 ```bash
