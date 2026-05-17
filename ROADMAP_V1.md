@@ -271,7 +271,7 @@ Bound real cursor movement and make failures safer to understand.
 - [x] A user can run a bounded session that stops on its own.
 - [x] Missing macOS permission produces an actionable message.
 - [x] Runtime safety controls are documented in `README.md`.
-- [ ] Tests cover bounded loop behavior without moving the real cursor.
+- [x] Tests cover bounded loop behavior without moving the real cursor.
 
 ### Runtime Safety Evidence
 
